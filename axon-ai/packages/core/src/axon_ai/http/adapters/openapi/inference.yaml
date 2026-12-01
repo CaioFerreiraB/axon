@@ -386,13 +386,17 @@ components:
       type: object
       description: |
         O uso desta resposta: todas as chamadas de modelo da execução (controller, geração e etapas), somadas. Vem na
-        resposta sem streaming e no último chunk, e falta só quando a execução não chamou modelo nenhum. O custo é o que
+        resposta sem streaming e no último chunk. Falta quando a execução não chamou modelo nenhum **ou** quando a
+        coleta do uso falhou: campo ausente não prova que nenhum modelo foi chamado (confira em
+        `GET /admin/v1/usage`). O custo é o que
         o provider informou mais, pela tabela de preços, os tokens das chamadas sem custo informado — a mesma regra de
         `GET /admin/v1/usage`. `cost` nulo: nenhuma parte teve custo; `priced` falso: alguma parte ficou sem custo, e
         `cost` é parcial.
       x-en: |
         This response's usage: every model call of the execution (controller, generation and steps), summed. It comes in
-        the non-streaming response and in the last chunk, and is missing only when the execution called no model. Cost
+        the non-streaming response and in the last chunk. It is missing when the execution called no model **or** when
+        collecting the usage failed: an absent field does not prove that no model was called (check
+        `GET /admin/v1/usage`). Cost
         is what the provider reported plus, from the price table, the tokens of calls without a reported cost — the same
         rule as `GET /admin/v1/usage`. Null `cost`: no part had a cost; false `priced`: some part had no cost, and
         `cost` is partial.

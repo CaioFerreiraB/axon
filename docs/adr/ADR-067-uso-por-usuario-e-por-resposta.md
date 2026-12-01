@@ -9,7 +9,7 @@
   - [008-core-http-api](../../specs/008-core-http-api/spec.md): `x_axon.usage`, o `usage` da OpenAI, `by=subject` e
     `subject=` em `/admin/v1/usage`.
   - [011-core-bootstrap](../../specs/011-core-bootstrap/spec.md): liga o seam à API e o pseudônimo ao apagamento.
-  - [013-admin-console](../../specs/013-admin-console/spec.md): o agrupamento "Por usuário" em Uso e custo.
+  - [013-core-admin-console](../../specs/013-core-admin-console/spec.md): o agrupamento "Por usuário" em Uso e custo.
 - **Resolve:** o que o ADR-040 deixou "para outro ADR" — o subject no trace e no uso. "Expiração" e "último uso" de
   chave continuam fora.
 - **Refina:** o ADR-034 (o uso guarda quem pediu), o ADR-035 (o custo informado também vale por resposta) e o ADR-059
@@ -47,8 +47,11 @@ modelo chegam ao destino de uso da 009 pelo trace, com o `request_id`, e o fan-o
      custo informado.
    - `cost` nulo quando nenhuma parte teve custo. `priced` falso quando alguma parte ficou sem custo, e aí `cost` é
      parcial.
-   - Sem `take`, a entrada expira com a execução (`EXECUTION_TTL`, 1 h), e o número de entradas tem o teto do buffer.
-     Isso cobre o eval e as conexões que caem.
+   - Sem `take`, a entrada de uma execução terminada expira em 5 min, e a de uma aberta, com a execução
+     (`EXECUTION_TTL`, 1 h). Isso cobre o eval e as conexões que caem. No teto de entradas (o do buffer), sai primeiro
+     a terminada mais antiga; uma aberta só sai sem nenhuma terminada, com aviso no log.
+   - O arredondamento é o do relatório: 6 casas por grupo de dia e modelo. Por isso a soma das respostas de um subject,
+     a linha dele no relatório e o total por modelo podem diferir em até US$ 0,000001 por grupo.
    - O fan-out é síncrono, então, quando a 008 recebe o `FinalEvent`, todas as chamadas da execução já foram somadas.
 5. **A 008 devolve o uso em dois formatos.**
    - `x_axon.usage`, na resposta sem streaming, no último chunk do streaming e no 502:
@@ -56,10 +59,13 @@ modelo chegam ao destino de uso da 009 pelo trace, com o `request_id`, e o fan-o
      como em `/admin/v1/usage`.
    - O `usage` da OpenAI (`prompt_tokens`, `completion_tokens`, `total_tokens`), só na resposta sem streaming. No
      streaming, a OpenAI só o manda com `stream_options.include_usage`, que a API não implementa.
-   - Uma falha em `take` não derruba a resposta: ela sai sem `usage`.
+   - Uma falha em `take` não derruba a resposta: ela sai sem `usage`. Campo ausente, portanto, não prova que nenhum
+     modelo foi chamado.
 6. **O apagamento troca o subject pelo pseudônimo** (ADR-058, ADR-059). `ObservabilityErasure.erase_subject` também
    troca o subject das linhas de uso pelo pseudônimo e conta essas linhas em `usage_rows`. Nenhuma linha é apagada, e
-   os números ficam. No servidor, o lote do destino de uso é gravado antes da troca.
+   os números ficam. No servidor, antes da troca no armazenamento, o destino de uso troca o subject no que ainda está na
+   memória — execuções abertas, o lote não gravado e as entradas de uso — e grava o lote; o `flush` é serializado, então
+   uma gravação em curso termina antes. Uma chamada da execução aberta que chega depois já sai com o pseudônimo.
 7. **A console** ganha a terceira opção do agrupamento, "Por usuário" (`por=subject` na URL). O `user:` some do rótulo,
    o `svc:` fica, e a chave nula aparece como "não registrado".
 
@@ -78,7 +84,7 @@ modelo chegam ao destino de uso da 009 pelo trace, com o `request_id`, e o fan-o
   `GET /admin/v1/usage?by=subject` (ou `?subject=user:<id>`).
 - O trace primário (memória ou JSONL) e o Langfuse passam a receber o subject no `execution_started`. O apagamento não
   alcança o que já saiu do processo, como já valia (ADR-058).
-- Quando a conta é apagada pela linha de comando com o servidor no ar, o buffer do servidor não é alcançável. Uma
-  chamada feita nos últimos 2 s antes do apagamento pode ser gravada com o subject antigo. O apagamento pela console
-  ou pela API, que roda no servidor, grava o lote antes de trocar.
+- Quando a conta é apagada pela linha de comando com o servidor no ar, a memória do servidor não é alcançável: o lote
+  ainda não gravado e as execuções abertas da conta podem ser gravados com o subject antigo. O apagamento pela console
+  ou pela API, que roda no servidor, não tem essa janela.
 - Contratos (`axon-ai-contracts`) e packs não mudam.

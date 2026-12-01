@@ -162,9 +162,9 @@
     "semantic_hash": "ec95561300879c714140f9972f0519b2"
   },
   "axon-ai/console/e2e/serve_platform.py": {
-    "mtime": 1793715075.325911,
-    "seen": 1793715087.7046666,
-    "ast_hash": "146bb50b27a4249b045294dd509e1152",
+    "mtime": 1796158425.7107747,
+    "seen": 1796158894.8219285,
+    "ast_hash": "57b7303e4e351f4a16a77f5d2092b406",
     "semantic_hash": ""
   },
   "axon-ai/console/e2e/serving.spec.ts": {
@@ -174,10 +174,10 @@
     "semantic_hash": ""
   },
   "axon-ai/console/e2e/usage.spec.ts": {
-    "mtime": 1792515263.933572,
-    "seen": 1792582365.2160575,
-    "ast_hash": "33b4c21b9f4f8e853349907d610626c4",
-    "semantic_hash": "33b4c21b9f4f8e853349907d610626c4"
+    "mtime": 1796158425.711476,
+    "seen": 1796158894.8219306,
+    "ast_hash": "cc115ba64ceb47da101830e369e04c41",
+    "semantic_hash": ""
   },
   "axon-ai/console/eslint.config.js": {
     "mtime": 1794159898.301121,
@@ -270,9 +270,9 @@
     "semantic_hash": "1c9b3bcdac98cb55e63d01c9c47a099b"
   },
   "axon-ai/console/src/api/schemas.ts": {
-    "mtime": 1793934073.1690795,
-    "seen": 1793934085.5260296,
-    "ast_hash": "d617654831cc0ea3a44ca60c707a4622",
+    "mtime": 1796158383.3550014,
+    "seen": 1796158894.8219504,
+    "ast_hash": "c44700c3dcf58bc67c6775d8a8d95355",
     "semantic_hash": ""
   },
   "axon-ai/console/src/app/AccessDenied.tsx": {
@@ -474,16 +474,16 @@
     "semantic_hash": ""
   },
   "axon-ai/console/src/features/usage/UsagePage.tsx": {
-    "mtime": 1793715075.332889,
-    "seen": 1793715087.705962,
-    "ast_hash": "3749587bb52d605fc249ae07b37b985c",
+    "mtime": 1796158383.355872,
+    "seen": 1796158894.8219962,
+    "ast_hash": "619775307c13ce64e8b2a34197f9b61f",
     "semantic_hash": ""
   },
   "axon-ai/console/src/features/usage/UsageTable.tsx": {
-    "mtime": 1792514945.1602507,
-    "seen": 1792582365.2160969,
-    "ast_hash": "afd481645e4a1c81f55d7aca97550f57",
-    "semantic_hash": "afd481645e4a1c81f55d7aca97550f57"
+    "mtime": 1796158383.356487,
+    "seen": 1796158894.8219972,
+    "ast_hash": "bbce0eb4efc1f431defc6649cb658ff8",
+    "semantic_hash": ""
   },
   "axon-ai/console/src/features/usage/period.ts": {
     "mtime": 1792010631.6542406,
@@ -492,10 +492,10 @@
     "semantic_hash": "bd007ed25f3468de6ebd7ffac909a787"
   },
   "axon-ai/console/src/features/usage/series.ts": {
-    "mtime": 1792514864.8367531,
-    "seen": 1792582365.216098,
-    "ast_hash": "e16380259b66ee1b322c35e3a13498dc",
-    "semantic_hash": "e16380259b66ee1b322c35e3a13498dc"
+    "mtime": 1796158383.355772,
+    "seen": 1796158894.8219986,
+    "ast_hash": "791154aab4b13961bc9e63a57a4bc670",
+    "semantic_hash": ""
   },
   "axon-ai/console/src/i18n/format.ts": {
     "mtime": 1793715075.3331568,
@@ -732,10 +732,10 @@
     "semantic_hash": "55e0e2496823d10e040ba7441a4ddc3b"
   },
   "axon-ai/console/tests/usage/usage.test.tsx": {
-    "mtime": 1792515059.425748,
-    "seen": 1792582365.216125,
-    "ast_hash": "f10485e775f3d62f37ba59c7afda070f",
-    "semantic_hash": "f10485e775f3d62f37ba59c7afda070f"
+    "mtime": 1796158404.485681,
+    "seen": 1796158894.8220422,
+    "ast_hash": "f1cb6cebc7089294f8c2b56da51a0b30",
+    "semantic_hash": ""
   },
   "axon-ai/console/tsconfig.json": {
     "mtime": 1792009800.9837148,
@@ -1140,9 +1140,9 @@
     "semantic_hash": "cca045a8e1983973ef30208d4243247f"
   },
   "axon-ai/packages/core/pyproject.toml": {
-    "mtime": 1794160814.3890524,
-    "seen": 1794160829.0758307,
-    "ast_hash": "15bbdf6316073722058fb5bee66b26fe",
+    "mtime": 1796158564.5538065,
+    "seen": 1796158894.8221028,
+    "ast_hash": "6040ec577c8c3cef1f83abb1817f7adc",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/__init__.py": {
@@ -1332,9 +1332,9 @@
     "semantic_hash": "3fa0516590dd972f3dd37e058b66e643"
   },
   "axon-ai/packages/core/src/axon_ai/bootstrap/observability.py": {
-    "mtime": 1793715075.3439534,
-    "seen": 1793715087.7105122,
-    "ast_hash": "9258ca05ca850732de7fafd1cd7e9884",
+    "mtime": 1796157803.6741333,
+    "seen": 1796158894.8221338,
+    "ast_hash": "572dffe180dc82a98adaa9ddd34da1d9",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/bootstrap/ports.py": {
@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/bootstrap/wiring.py": {
-    "mtime": 1793934073.1743908,
-    "seen": 1793934085.5321784,
-    "ast_hash": "749647db81987269c9326742da5df536",
+    "mtime": 1796157850.7006216,
+    "seen": 1796158894.822137,
+    "ast_hash": "d47531657558ab253567036c6299f259",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/capabilities/__init__.py": {
@@ -1698,9 +1698,9 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/graph/service.py": {
-    "mtime": 1793715075.357646,
-    "seen": 1793715087.712496,
-    "ast_hash": "2fcccc64b3a5912d7568af7924cf73ac",
+    "mtime": 1796157856.4335043,
+    "seen": 1796158894.8221967,
+    "ast_hash": "efe27ef4caeffd3496f82ebaf610f810",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/__init__.py": {
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/adapters/app.py": {
-    "mtime": 1796128495.1374059,
-    "seen": 1796131599.5498967,
-    "ast_hash": "9e3f2093f9b5f38db64fe173b3bcefa9",
+    "mtime": 1796157861.9431803,
+    "seen": 1796158894.8221998,
+    "ast_hash": "773ee0b369552f85c4f7ec02e7dc35f3",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/adapters/auth.py": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": "88ff8db266935010879cbb838a057fe5"
   },
   "axon-ai/packages/core/src/axon_ai/http/domain/admin_usage.py": {
-    "mtime": 1793715075.3670654,
-    "seen": 1793715087.7135003,
-    "ast_hash": "1816e62068e20e469668b471ea84a464",
+    "mtime": 1796157826.2458382,
+    "seen": 1796158894.8222232,
+    "ast_hash": "5689bef5eb9fda9cdac9edd3a5feaff2",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/domain/admission.py": {
@@ -1890,9 +1890,9 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/domain/openai_chunks.py": {
-    "mtime": 1793715075.3709042,
-    "seen": 1793715087.7138014,
-    "ast_hash": "ac01fbd1d435584c9dd7aa272be06c94",
+    "mtime": 1796157842.671237,
+    "seen": 1796158894.8222322,
+    "ast_hash": "5428537369aa8afc2304f15a3a9c3ad9",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/domain/private.py": {
@@ -1926,9 +1926,9 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/service.py": {
-    "mtime": 1793934073.1787817,
-    "seen": 1793934085.5358586,
-    "ast_hash": "ae912207769336325854881064f89126",
+    "mtime": 1796157861.9432588,
+    "seen": 1796158894.822241,
+    "ast_hash": "a4c6fa1d8b703a86975b2766603d3d16",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/identity/__init__.py": {
@@ -2394,15 +2394,15 @@
     "semantic_hash": "1edf4f9c264d87c31dd2f3e214ae1141"
   },
   "axon-ai/packages/core/src/axon_ai/observability/adapters/memory.py": {
-    "mtime": 1793934073.182365,
-    "seen": 1793934085.5387998,
-    "ast_hash": "f481db10a52c0f831c0d305fd1a3c5fa",
+    "mtime": 1796157766.7811422,
+    "seen": 1796158894.8223104,
+    "ast_hash": "1e505e4377d775b26d1e0ed3ced39797",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/adapters/postgres.py": {
-    "mtime": 1793934073.182643,
-    "seen": 1793934085.5388007,
-    "ast_hash": "58fc9625287e8753bbbaab92ea975ab1",
+    "mtime": 1796157772.239407,
+    "seen": 1796158894.822311,
+    "ast_hash": "d21b040dd8fac708e4a0fe71c8d6a25a",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/adapters/postgres_schema.py": {
@@ -2412,15 +2412,15 @@
     "semantic_hash": "2840b396d32d0b32cbd584cc5bd324f9"
   },
   "axon-ai/packages/core/src/axon_ai/observability/adapters/usage.py": {
-    "mtime": 1793715075.3828864,
-    "seen": 1793715087.7176163,
-    "ast_hash": "f4b128738bdf7fe5cc85e0ecf5011b43",
+    "mtime": 1796157748.8026564,
+    "seen": 1796158894.8223171,
+    "ast_hash": "133ddb5f5dd8682d7068cbf7ee107e93",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/api.py": {
-    "mtime": 1793934073.1829462,
-    "seen": 1793934085.5390825,
-    "ast_hash": "03b8bc3848aaf0b1617729c575d104ba",
+    "mtime": 1796158206.3153918,
+    "seen": 1796158894.8223178,
+    "ast_hash": "c988fc68503948b0d6ff64376f693b2e",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/domain/__init__.py": {
@@ -2460,27 +2460,27 @@
     "semantic_hash": "303521bbedf7052ede4cab39788c1ef6"
   },
   "axon-ai/packages/core/src/axon_ai/observability/domain/usage.py": {
-    "mtime": 1792528506.9981582,
-    "seen": 1792582365.216326,
-    "ast_hash": "59fe410443314238e2f36b61426e6475",
-    "semantic_hash": "59fe410443314238e2f36b61426e6475"
+    "mtime": 1796157861.9682586,
+    "seen": 1796158894.8223255,
+    "ast_hash": "f5d9774614ca86f2b846d8b5727764b7",
+    "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/domain/usage_records.py": {
-    "mtime": 1793715075.3841472,
-    "seen": 1793715087.717872,
-    "ast_hash": "22d77c23d9a3c29ed4cefa37a0764b25",
+    "mtime": 1796152116.811551,
+    "seen": 1796158894.8223262,
+    "ast_hash": "6ddf36f6a09a0d9ffe9285769937b591",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/ports.py": {
-    "mtime": 1793934073.183291,
-    "seen": 1793934085.539435,
-    "ast_hash": "6942d42419fe047d4f1545ae28519324",
+    "mtime": 1796157766.7804945,
+    "seen": 1796158894.8223274,
+    "ast_hash": "c6a1e67ec1a09ec813a14f65d784684c",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/observability/service.py": {
-    "mtime": 1793934073.1835856,
-    "seen": 1793934085.5394363,
-    "ast_hash": "aa54eef8a96ae4b6f199084f99005f05",
+    "mtime": 1796157800.3824952,
+    "seen": 1796158894.8223279,
+    "ast_hash": "91c70fdc2ba6ef962f8dc073c28de925",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/packs/__init__.py": {
@@ -3384,9 +3384,9 @@
     "semantic_hash": "500df4a3ece0f1f8e3d6c0e499cb9122"
   },
   "axon-ai/packages/core/tests/http/integration/test_http_end_to_end.py": {
-    "mtime": 1793064648.572545,
-    "seen": 1793064671.84369,
-    "ast_hash": "cedd94e67927fdf3ca2daed8eae33483",
+    "mtime": 1796157975.4202085,
+    "seen": 1796158894.8224764,
+    "ast_hash": "1655d5651e6fe166eb1ec2951820bfdf",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/http/integration/test_openai_sdk_client.py": {
@@ -3420,10 +3420,10 @@
     "semantic_hash": "702b07fe1cc12fb9779d76b97ce3f8f9"
   },
   "axon-ai/packages/core/tests/http/unit/test_admin_usage.py": {
-    "mtime": 1792528507.135684,
-    "seen": 1792582365.2164426,
-    "ast_hash": "f45612b75e97411314ab296c6cefb7e7",
-    "semantic_hash": "f45612b75e97411314ab296c6cefb7e7"
+    "mtime": 1796158155.0208387,
+    "seen": 1796158894.822483,
+    "ast_hash": "d5e5f61fdb0879388c6a662ac771b0cf",
+    "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/http/unit/test_admission_decision.py": {
     "mtime": 1792528507.136109,
@@ -3474,10 +3474,10 @@
     "semantic_hash": "575474c4222a28ab489366c95bd9326c"
   },
   "axon-ai/packages/core/tests/http/unit/test_openai_chunks.py": {
-    "mtime": 1792537102.2821283,
-    "seen": 1792582365.2164485,
-    "ast_hash": "db4ca21d746a05034ebe7f4a32a1e582",
-    "semantic_hash": "db4ca21d746a05034ebe7f4a32a1e582"
+    "mtime": 1796158155.0204203,
+    "seen": 1796158894.8224914,
+    "ast_hash": "8175e648fc70d9b76d6806f23208476d",
+    "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/http/unit/test_progress_text.py": {
     "mtime": 1792528507.1428218,
@@ -4026,9 +4026,9 @@
     "semantic_hash": "f2e64edf6aa9a9ccf61feafed57be3ef"
   },
   "axon-ai/packages/core/tests/observability/unit/test_observability_api.py": {
-    "mtime": 1793934073.1912985,
-    "seen": 1793934085.550165,
-    "ast_hash": "60e3a627a3586b7c3ef608bb1f8810e4",
+    "mtime": 1796157981.7704952,
+    "seen": 1796158894.822579,
+    "ast_hash": "4e476c5cca5a7c167380cb4e3c4975a0",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/observability/unit/test_observability_content.py": {
@@ -4380,9 +4380,9 @@
     "semantic_hash": "80aabb20dd39877a25a5c1ec7883a367"
   },
   "CLAUDE.md": {
-    "mtime": 1796129871.5184257,
-    "seen": 1796131599.5718105,
-    "ast_hash": "5710d55c5f949db6f971c6edd4bf32f1",
+    "mtime": 1796158602.2037225,
+    "seen": 1796158894.822821,
+    "ast_hash": "85066399acbe7dd0a4db763bb6954d42",
     "semantic_hash": ""
   },
   "axon-ai/console/index.html": {
@@ -4458,9 +4458,9 @@
     "semantic_hash": "21b6087dd60398bcf359c4240f1e6eaf"
   },
   "docs/roadmap.md": {
-    "mtime": 1794413234.6385934,
-    "seen": 1796119680.174959,
-    "ast_hash": "89b8b47c8013b09c69bb61925da61fa5",
+    "mtime": 1796158869.4145207,
+    "seen": 1796158894.8228984,
+    "ast_hash": "f536b74eb073af823d3ef6d63933f5f4",
     "semantic_hash": ""
   },
   "specs/001-core-contracts/spec.md": {
@@ -4554,15 +4554,15 @@
     "semantic_hash": "f66180102a86215d648139b15f111a6a"
   },
   "specs/005-core-execution-engine/research.md": {
-    "mtime": 1793715075.4350305,
-    "seen": 1793715087.7315154,
-    "ast_hash": "e498da4d5dc1ee652db997e06d84bfd8",
+    "mtime": 1796158544.948948,
+    "seen": 1796158894.8229718,
+    "ast_hash": "7d743305d48bf3b17742fb2a6fa1b1a4",
     "semantic_hash": ""
   },
   "specs/005-core-execution-engine/spec.md": {
-    "mtime": 1793715075.4355447,
-    "seen": 1793715087.7315161,
-    "ast_hash": "05c3670b550046d0abadd384887540ce",
+    "mtime": 1796158544.945948,
+    "seen": 1796158894.8229728,
+    "ast_hash": "8a56663507760dbd6084438e24d19337",
     "semantic_hash": ""
   },
   "specs/005-core-execution-engine/tasks.md": {
@@ -4656,15 +4656,15 @@
     "semantic_hash": "c9bf99068e14fb2ab8c3ebee6ea4c3a8"
   },
   "specs/008-core-http-api/research.md": {
-    "mtime": 1796128696.1007833,
-    "seen": 1796131599.5759544,
-    "ast_hash": "100e2dd36472a448523f5a247882dc1f",
+    "mtime": 1796158535.312796,
+    "seen": 1796158894.8230076,
+    "ast_hash": "f360d7e6ab4283313c8a10ecf433dab9",
     "semantic_hash": ""
   },
   "specs/008-core-http-api/spec.md": {
-    "mtime": 1796128696.1002915,
-    "seen": 1796131599.5759554,
-    "ast_hash": "35025648231c3aa2e731719593b13b51",
+    "mtime": 1796158535.310131,
+    "seen": 1796158894.8230083,
+    "ast_hash": "8a25864e28600b75496f7bb8c1dbcad1",
     "semantic_hash": ""
   },
   "specs/008-core-http-api/tasks.md": {
@@ -4710,9 +4710,9 @@
     "semantic_hash": ""
   },
   "specs/013-core-admin-console/spec.md": {
-    "mtime": 1794159898.3782125,
-    "seen": 1794160829.1071568,
-    "ast_hash": "a9a104129aa3d0c5321ba895c44e10b0",
+    "mtime": 1796158555.0612767,
+    "seen": 1796158894.8230567,
+    "ast_hash": "1d8f1e3c4a0405e18cfed2ddab1c9102",
     "semantic_hash": ""
   },
   "specs/101-scouting-pack/contracts/retrieval-filters.md": {
@@ -5088,9 +5088,9 @@
     "semantic_hash": "3fd7f38777665ad8b0db9b5abeae1945"
   },
   "README.md": {
-    "mtime": 1794160814.3890524,
-    "seen": 1794160829.1016586,
-    "ast_hash": "15be9b7e16fbf488f03f2ce9670821d7",
+    "mtime": 1796158861.9132278,
+    "seen": 1796158894.8228233,
+    "ast_hash": "a8673871718efdc109047495bfafdd3a",
     "semantic_hash": ""
   },
   "axon-ai/packages/contracts/CHANGELOG.md": {
@@ -5304,9 +5304,9 @@
     "semantic_hash": "ad14cf54e68f9f02410921b4d7be40dc"
   },
   "docs/adr/README.md": {
-    "mtime": 1796128696.0983622,
-    "seen": 1796131599.5734801,
-    "ast_hash": "08f8bb639f369efa5ab74309906697f4",
+    "mtime": 1796158503.4835596,
+    "seen": 1796158894.822891,
+    "ast_hash": "976199d74501b98c4069ac6e4eed9bdc",
     "semantic_hash": ""
   },
   "docs/archive/architecture-v0-chatgpt.md": {
@@ -5388,9 +5388,9 @@
     "semantic_hash": ""
   },
   "specs/009-core-observability-evaluation/spec.md": {
-    "mtime": 1793934073.2363877,
-    "seen": 1793934085.556636,
-    "ast_hash": "94d592d7e7dbdf2bac0070f5259a7b13",
+    "mtime": 1796158522.8955958,
+    "seen": 1796158894.8230193,
+    "ast_hash": "2911772f033ccea46f9619f41704ccc5",
     "semantic_hash": ""
   },
   "specs/011-core-bootstrap/spec.md": {
@@ -5400,9 +5400,9 @@
     "semantic_hash": ""
   },
   "specs/README.md": {
-    "mtime": 1794413240.975489,
-    "seen": 1796119680.1751585,
-    "ast_hash": "b5679bde8e3be65d767e0c80c58f7c2b",
+    "mtime": 1796158564.5493908,
+    "seen": 1796158894.823105,
+    "ast_hash": "546ae0c9da1f5190a9647fc78a9382dd",
     "semantic_hash": ""
   },
   ".impeccable/review/012-login-light-1440.png": {
@@ -5796,9 +5796,9 @@
     "semantic_hash": ""
   },
   "specs/009-core-observability-evaluation/research.md": {
-    "mtime": 1793934073.2361708,
-    "seen": 1793934085.5566351,
-    "ast_hash": "ec80e007dc647b3b4da3ac4c828836ba",
+    "mtime": 1796158522.897596,
+    "seen": 1796158894.8230186,
+    "ast_hash": "91e7a69b9dda492c3ccb24a26da8fc43",
     "semantic_hash": ""
   },
   "specs/009-core-observability-evaluation/tasks.md": {
@@ -5994,9 +5994,9 @@
     "semantic_hash": ""
   },
   "specs/013-core-admin-console/research.md": {
-    "mtime": 1794159898.3776329,
-    "seen": 1794160829.1071558,
-    "ast_hash": "cf1d5b44ba797105b0dd6b8976bc2033",
+    "mtime": 1796158555.0651045,
+    "seen": 1796158894.823056,
+    "ast_hash": "591caf9797101577904682268775aabc",
     "semantic_hash": ""
   },
   "specs/013-core-admin-console/tasks.md": {
@@ -7656,9 +7656,9 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/bootstrap/erasure.py": {
-    "mtime": 1793934073.1735387,
-    "seen": 1793934099.744028,
-    "ast_hash": "d67f6d841141bb24c492cb921a4a4683",
+    "mtime": 1796157800.38226,
+    "seen": 1796158894.822131,
+    "ast_hash": "34cb0b684423b85c1e7ce69a94d7a47a",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/api.py": {
@@ -7704,15 +7704,15 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/bootstrap/integration/test_platform_user_admin_scopes.py": {
-    "mtime": 1793934073.1866906,
-    "seen": 1793934099.7549446,
-    "ast_hash": "6b4a5a6934f15a76f9d91f7e12891ae1",
+    "mtime": 1796157887.5158403,
+    "seen": 1796158894.822388,
+    "ast_hash": "82e2cad4ddadc97a33279d513c52d0d9",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/bootstrap/unit/test_erasure.py": {
-    "mtime": 1793934073.1868374,
-    "seen": 1793934099.7550752,
-    "ast_hash": "f41d43465725b857d9cd90765bcfbd40",
+    "mtime": 1796157975.4203553,
+    "seen": 1796158894.8223922,
+    "ast_hash": "34421c94b1431c655437f45e7fc49de8",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/tests/capabilities/contract/test_audit_erasure.py": {
@@ -8850,21 +8850,21 @@
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/adapters/openapi/admin.yaml": {
-    "mtime": 1796128527.6159801,
-    "seen": 1796131599.5719836,
-    "ast_hash": "7a396f656eea9abf4ce4f0b4ae94eb92",
+    "mtime": 1796158352.711559,
+    "seen": 1796158894.8228283,
+    "ast_hash": "19860f2961cba53c8807d0285e7b3c60",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/adapters/openapi/document.yaml": {
-    "mtime": 1796140289.789919,
-    "seen": 1796141402.2428217,
-    "ast_hash": "37cf0f75f5738c4bca85507ea5b12e2d",
+    "mtime": 1796158352.711396,
+    "seen": 1796158894.822829,
+    "ast_hash": "fac2ad4451e2e0633b2d08817230ee2c",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/adapters/openapi/inference.yaml": {
-    "mtime": 1796140289.7929282,
-    "seen": 1796141402.2428224,
-    "ast_hash": "e7b155347e4a87fa90f7793c81839bc5",
+    "mtime": 1796158352.711017,
+    "seen": 1796158894.82283,
+    "ast_hash": "cde692ce0b243073b8b4e20479510365",
     "semantic_hash": ""
   },
   "axon-ai/packages/core/src/axon_ai/http/adapters/openapi/mcp.yaml": {
@@ -8910,9 +8910,9 @@
     "semantic_hash": ""
   },
   "site/src/content/tutorials/en/call-the-api.mdx": {
-    "mtime": 1796140527.2423344,
-    "seen": 1796141402.242902,
-    "ast_hash": "d31acbe22e0295ece1dee49c2114be90",
+    "mtime": 1796158588.0267587,
+    "seen": 1796158894.822902,
+    "ast_hash": "d12910476f39b66b9a1c42d6f69a5ae1",
     "semantic_hash": ""
   },
   "site/src/content/tutorials/en/connect-an-mcp-server.mdx": {
@@ -8946,9 +8946,9 @@
     "semantic_hash": ""
   },
   "site/src/content/tutorials/pt/chamar-a-api.mdx": {
-    "mtime": 1796140527.24005,
-    "seen": 1796141402.242913,
-    "ast_hash": "fca15ff51a0fb75e95772879d274be79",
+    "mtime": 1796158588.0266352,
+    "seen": 1796158894.822913,
+    "ast_hash": "2e79b35661c6b8ed65d1307a5aba17c9",
     "semantic_hash": ""
   },
   "site/src/content/tutorials/pt/conectar-um-servidor-mcp.mdx": {
@@ -9687,6 +9687,42 @@
     "mtime": 1796145254.889614,
     "seen": 1796146854.073789,
     "ast_hash": "763eab13631859ae56177417c80f5c14",
+    "semantic_hash": ""
+  },
+  "axon-ai/packages/core/src/axon_ai/http/domain/usage_json.py": {
+    "mtime": 1796157826.2483952,
+    "seen": 1796158894.8222387,
+    "ast_hash": "0da9cbbc76b9dcf697f33c67d570bbe1",
+    "semantic_hash": ""
+  },
+  "axon-ai/packages/core/src/axon_ai/observability/adapters/sql/006_subject.sql": {
+    "mtime": 1796157772.2430315,
+    "seen": 1796158894.8223162,
+    "ast_hash": "4c7efa80424737e6f4f25190deb23735",
+    "semantic_hash": ""
+  },
+  "axon-ai/packages/core/tests/bootstrap/integration/test_platform_usage_by_subject.py": {
+    "mtime": 1796158317.326962,
+    "seen": 1796158894.8223872,
+    "ast_hash": "439e1cb952c2b0daf9dcd25ebb23974e",
+    "semantic_hash": ""
+  },
+  "axon-ai/packages/core/tests/observability/contract/test_usage_by_subject.py": {
+    "mtime": 1796158110.4182768,
+    "seen": 1796158894.822569,
+    "ast_hash": "a174ef741e50b7b5a03f09c7e4cec6c4",
+    "semantic_hash": ""
+  },
+  "axon-ai/packages/core/tests/observability/unit/test_request_usage.py": {
+    "mtime": 1796158093.5783448,
+    "seen": 1796158894.8225856,
+    "ast_hash": "9ecffeba1008b44a019d08ada6738595",
+    "semantic_hash": ""
+  },
+  "docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md": {
+    "mtime": 1796158502.524419,
+    "seen": 1796158894.8228903,
+    "ast_hash": "92cbcd78b94b0c9c608c571a0ceb4bb0",
     "semantic_hash": ""
   }
 }

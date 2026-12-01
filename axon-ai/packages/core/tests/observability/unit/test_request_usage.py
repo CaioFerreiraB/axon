@@ -3,11 +3,13 @@ retirada única, expiração com a execução e teto de entradas."""
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 
 import pytest
-from trace_testkit import model_call, started
+from trace_testkit import finished, model_call, started
 
 from axon_ai.observability.adapters.memory import FixedClock, InMemoryUsageStore
 from axon_ai.observability.adapters.usage import UsageDestination
@@ -106,3 +108,60 @@ def test_destino_expira_e_tem_teto() -> None:
     assert destination.take_calls("b") == ()
     destination.export(to_record(model_call(request_id="z"), AT + timedelta(hours=2)))
     assert destination.take_calls("c") is None  # expirou com a execução
+
+
+def test_execucao_terminada_sai_primeiro_no_teto_e_expira_em_minutos() -> None:
+    destination = _destination(buffer=2)
+    destination.export(to_record(started(request_id="aberta"), AT))
+    destination.export(to_record(started(request_id="terminada"), AT))
+    destination.export(to_record(finished(request_id="terminada"), AT))
+    destination.export(to_record(started(request_id="nova"), AT))
+    assert destination.take_calls("terminada") is None  # saiu a terminada, não a aberta mais antiga
+    assert destination.take_calls("aberta") == ()
+    destination.export(to_record(finished(request_id="nova"), AT))
+    destination.export(to_record(model_call(request_id="outra"), AT + timedelta(minutes=6)))
+    assert destination.take_calls("nova") is None  # terminada há mais de 5 min
+
+
+def test_apagamento_troca_o_subject_da_execucao_aberta_e_do_lote() -> None:
+    """ADR-067, item 6: a chamada que chega depois do apagamento já sai com o pseudônimo."""
+    destination = _destination()
+    destination.export(to_record(started(request_id="r1", subject="user:ana"), AT))
+    destination.export(to_record(model_call(request_id="r1"), AT))
+    assert destination.replace_subject("user:ana", "deleted:0123456789abcdef") == 2  # a execução e a chamada no lote
+    destination.export(to_record(model_call(request_id="r1"), AT))
+    destination.export(to_record(finished(request_id="r1"), AT))
+    calls = destination.take_calls("r1")
+    assert calls is not None and {call.subject for call in calls} == {"deleted:0123456789abcdef"}
+    store = destination._store
+    asyncio.run(destination.flush())
+    assert {row.subject for row in store.calls} == {"deleted:0123456789abcdef"}  # type: ignore[attr-defined]
+    assert {row.subject for row in store.executions.values()} == {"deleted:0123456789abcdef"}  # type: ignore[attr-defined]
+
+
+def test_flush_espera_a_gravacao_em_curso() -> None:
+    """Um `flush` chamado durante outro só volta depois que o lote em gravação foi gravado (ADR-067, item 6)."""
+
+    class SlowStore(InMemoryUsageStore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.release = asyncio.Event()
+
+        async def append(self, calls: Any, executions: Any) -> None:
+            await self.release.wait()
+            await super().append(calls, executions)
+
+    async def scenario() -> None:
+        store = SlowStore()
+        destination = UsageDestination(store=store, origin="production", clock=FixedClock(AT))
+        destination.export(to_record(started(request_id="r1", subject="user:ana"), AT))
+        first = asyncio.create_task(destination.flush())
+        await asyncio.sleep(0)
+        second = asyncio.create_task(destination.flush())
+        await asyncio.sleep(0.01)
+        assert not second.done()
+        store.release.set()
+        await asyncio.gather(first, second)
+        assert store.executions
+
+    asyncio.run(scenario())

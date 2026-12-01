@@ -567,7 +567,7 @@ class SubjectPseudonymizer:
         prices: PriceStore,
         settings: DestinationSettingsStore,
         usage: UsageStore | None = None,
-        before: Callable[[], Awaitable[None]] | None = None,
+        before: Callable[[str, str], Awaitable[int]] | None = None,
     ) -> None:
         self._prices = prices
         self._settings = settings
@@ -579,10 +579,12 @@ class SubjectPseudonymizer:
             raise InvalidField(f"subject precisa ser 'user:<id>' ou 'svc:<id>': {subject!r}", field="subject")
         if not PSEUDONYM_PATTERN.fullmatch(pseudonym):
             raise InvalidField("pseudônimo fora do formato deleted:<16 hexadecimais>", field="pseudonym")
-        if self._before is not None:
-            await self._before()
+        # O que ainda está no processo (execuções abertas, lote não gravado) passa ao pseudônimo e é gravado antes da
+        # troca no armazenamento (ADR-067, item 6); as linhas trocadas na memória contam em `usage_rows`.
+        in_memory = await self._before(subject, pseudonym) if self._before is not None else 0
         return ObservabilityErasureReport(
             prices=await self._prices.pseudonymize(subject, pseudonym),
             destination_settings=await self._settings.pseudonymize(subject, pseudonym),
-            usage_rows=await self._usage.pseudonymize_subject(subject, pseudonym) if self._usage is not None else 0,
+            usage_rows=in_memory
+            + (await self._usage.pseudonymize_subject(subject, pseudonym) if self._usage is not None else 0),
         )

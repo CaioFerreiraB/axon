@@ -67,12 +67,13 @@ Para não gravar nada, mande `x-axon-store: false` (no SDK, `extra_headers={"x-a
 
 ## Uso e custo
 
-Cada resposta diz quanto gastou em `x_axon.usage`, somando todas as chamadas de modelo da execução: sem streaming, no
-corpo (com o `usage` padrão da OpenAI ao lado); com streaming, no último chunk.
+A resposta diz quanto gastou em `x_axon.usage`, somando todas as chamadas de modelo da execução: sem streaming, no
+corpo (com o `usage` padrão da OpenAI ao lado); com streaming, no último chunk. O campo falta quando nenhum modelo foi
+chamado ou quando a coleta do uso falhou, então leia-o como opcional; ausente não quer dizer custo zero.
 
 ```python
 answer = client.chat.completions.create(model="geral", messages=[{"role": "user", "content": "Oi!"}])
-usage = answer.model_extra["x_axon"]["usage"]
+usage = answer.model_extra["x_axon"].get("usage")  # pode faltar
 # {"input_tokens": 1200, "output_tokens": 170, "calls": 2, "cost": "0.001630", "currency": "USD", "priced": true}
 ```
 

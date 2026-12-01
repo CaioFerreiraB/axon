@@ -804,3 +804,8 @@ já repete o do pseudônimo (`identity/domain/accounts.py`).
 - **Alternatives**: somar no motor ou ler o trace por requisição. Rejeitadas no ADR.
 - **Notas**: o `api.py` só importa a stdlib básica (teste de contrato), então a forma do subject é conferida sem `re`.
   O arredondamento é o do relatório (meio-par, 6 casas) por grupo de modelo e dia.
+- **Revisão do PR #28 (CodeRabbit)**: o `flush` do destino de uso passou a ser serializado por um `asyncio.Lock` (um
+  segundo `flush` esperava nada e voltava antes de o lote em gravação chegar ao banco), o apagamento chama
+  `UsageDestination.replace_subject` antes do `flush` (execuções abertas, lote e entradas de uso passam ao
+  pseudônimo), a entrada de uso de uma execução terminada expira em 5 min e sai primeiro no teto, e o SC-013 ganhou a
+  tolerância do arredondamento do relatório, em vez de prometer igualdade exata.

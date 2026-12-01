@@ -36,7 +36,7 @@ def usage_query(params: Mapping[str, str], *, now: datetime, default_tz: str) ->
             tz=tz,
             by=params.get("by", "model"),  # type: ignore[arg-type]
             origin=params.get("origin", "production"),  # type: ignore[arg-type]
-            subject=params.get("subject") or None,
+            subject=params.get("subject"),  # `subject=` vazio chega à validação: 422, não o relatório inteiro
         )
     except InvalidQuery as error:
         field = {"start": "from", "end": "to"}.get(error.field, error.field)

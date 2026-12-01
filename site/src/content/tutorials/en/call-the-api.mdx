@@ -67,12 +67,13 @@ To store nothing, send `x-axon-store: false` (in the SDK, `extra_headers={"x-axo
 
 ## Usage and cost
 
-Each response says how much it used in `x_axon.usage`, summing every model call of the execution: without streaming,
-in the body (next to OpenAI's standard `usage`); with streaming, in the last chunk.
+The response says how much it used in `x_axon.usage`, summing every model call of the execution: without streaming,
+in the body (next to OpenAI's standard `usage`); with streaming, in the last chunk. The field is missing when no model
+was called or when collecting the usage failed, so read it as optional; absent does not mean zero cost.
 
 ```python
 answer = client.chat.completions.create(model="geral", messages=[{"role": "user", "content": "Hi!"}])
-usage = answer.model_extra["x_axon"]["usage"]
+usage = answer.model_extra["x_axon"].get("usage")  # may be missing
 # {"input_tokens": 1200, "output_tokens": 170, "calls": 2, "cost": "0.001630", "currency": "USD", "priced": true}
 ```
 

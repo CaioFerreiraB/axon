@@ -429,8 +429,11 @@ Postgres), e `tests/bootstrap/integration/test_platform_usage_by_subject.py` (po
   recusando, com o campo nomeado, o subject fora de `user:…`/`svc:…`.
 - **FR-035**: A 009 DEVE oferecer o uso de uma requisição (chamadas, tokens de entrada e saída, custo e se ficou
   completo), pela mesma regra de custo do relatório, retirado uma vez e descartado com a execução se ninguém o pedir.
-- **FR-036**: A troca pelo pseudônimo (FR-031) DEVE alcançar as linhas de uso do subject, sem mudar os números.
+- **FR-036**: A troca pelo pseudônimo (FR-031) DEVE alcançar as linhas de uso do subject, sem mudar os números — no
+  servidor, também as execuções abertas e o lote ainda não gravado, de modo que nenhuma linha gravada depois cite o
+  subject.
 
 ### Success Criteria (ADR-067)
 
-- **SC-013**: A soma de `x_axon.usage` das respostas de um subject é igual à linha dele no relatório por subject.
+- **SC-013**: A soma de `x_axon.usage` das respostas de um subject é igual à linha dele no relatório por subject, a
+  menos do arredondamento do relatório (6 casas por grupo de dia e modelo: até US$ 0,000001 por grupo).
