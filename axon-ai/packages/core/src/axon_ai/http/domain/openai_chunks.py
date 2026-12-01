@@ -15,6 +15,8 @@ from axon_ai.http.domain.charts import chart_json, charts_table
 from axon_ai.http.domain.images import images_markdown, summary
 from axon_ai.http.domain.progress_text import QUEUE_STAGE, progress_line, queue_line
 from axon_ai.http.domain.timeline import Status
+from axon_ai.http.domain.usage_json import openai_usage, usage_json
+from axon_ai.observability.api import RequestUsage
 
 CHUNK_OBJECT: Final = "chat.completion.chunk"
 COMPLETION_OBJECT: Final = "chat.completion"
@@ -120,21 +122,31 @@ def queue_progress(position: int) -> dict[str, Any]:
     return {"stage": QUEUE_STAGE, "detail": str(position)}
 
 
-def final_chunk(event: FinalEvent, *, request_id: str, model: str, created: datetime) -> dict[str, Any]:
+def final_chunk(
+    event: FinalEvent, *, request_id: str, model: str, created: datetime, usage: RequestUsage | None = None
+) -> dict[str, Any]:
+    """O último chunk: `finish_reason` e o campo extra, com o uso da resposta quando há (ADR-067)."""
     return _chunk(
         request_id=request_id,
         model=model,
         created=created,
         delta={},
         finish_reason=finish_reason(event),
-        **{EXTRA: extra_field(event, request_id=request_id)},
+        **{EXTRA: extra_field(event, request_id=request_id, usage=usage)},
     )
 
 
 def completion(
-    event: FinalEvent, *, request_id: str, model: str, created: datetime, conversation_id: str | None = None
+    event: FinalEvent,
+    *,
+    request_id: str,
+    model: str,
+    created: datetime,
+    conversation_id: str | None = None,
+    usage: RequestUsage | None = None,
 ) -> dict[str, Any]:
-    """Resposta sem streaming: um objeto só, com a resposta inteira."""
+    """Resposta sem streaming: um objeto só, com a resposta inteira — e, com o uso, o `usage` da OpenAI e o
+    `x_axon.usage` (ADR-067)."""
     body = _envelope(request_id=request_id, model=model, created=created, object_type=COMPLETION_OBJECT)
     body["choices"] = [
         {
@@ -143,7 +155,9 @@ def completion(
             "finish_reason": finish_reason(event),
         }
     ]
-    body[EXTRA] = extra_field(event, request_id=request_id)
+    if usage is not None:
+        body["usage"] = openai_usage(usage)
+    body[EXTRA] = extra_field(event, request_id=request_id, usage=usage)
     if conversation_id is not None:
         body[EXTRA]["conversation_id"] = conversation_id
     return body
@@ -166,9 +180,10 @@ def finish_reason(event: FinalEvent) -> str:
     return FINISH_ERROR if any(issue.severity == "error" for issue in event.errors) else FINISH_STOP
 
 
-def extra_field(event: FinalEvent, *, request_id: str) -> dict[str, Any]:
-    """Onde a plataforma diz o que o formato da OpenAI não tem onde dizer. Clientes padrão ignoram."""
-    return {
+def extra_field(event: FinalEvent, *, request_id: str, usage: RequestUsage | None = None) -> dict[str, Any]:
+    """Onde a plataforma diz o que o formato da OpenAI não tem onde dizer. Clientes padrão ignoram. `usage` só quando
+    a execução chamou algum modelo (ADR-067)."""
+    extra: dict[str, Any] = {
         "request_id": request_id,
         "citations": [dict(citation) for citation in event.citations],
         "flags": sorted(event.flags),
@@ -176,6 +191,9 @@ def extra_field(event: FinalEvent, *, request_id: str) -> dict[str, Any]:
         "attachments": summary(event.attachments),
         "charts": [chart_json(chart) for chart in event.charts],
     }
+    if usage is not None:
+        extra["usage"] = usage_json(usage)
+    return extra
 
 
 def _issues(issues: Sequence[ExecutionIssue]) -> list[dict[str, str]]:

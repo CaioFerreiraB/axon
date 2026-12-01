@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import pytest
 from http_testkit import CREATED, MODEL_ID
 
@@ -15,6 +17,7 @@ from axon_ai.http.domain.openai_chunks import (
     queue_chunk,
     token_chunk,
 )
+from axon_ai.observability.api import RequestUsage
 
 ENVELOPE = {"request_id": "req-1", "model": MODEL_ID, "created": CREATED}
 CITATION = {"chunk_id": "c1", "document": "doc"}
@@ -161,3 +164,35 @@ def test_status_da_timeline_vai_na_chave_event_com_delta_vazio() -> None:
     assert done["event"]["data"]["done"] is True
     assert "x_axon" not in done
     assert done["id"] == started["id"] and done["object"] == "chat.completion.chunk"
+
+
+# --- ADR-067: o uso da resposta ---------------------------------------------------------------------------------------
+
+USAGE = RequestUsage(calls=2, input_tokens=1200, output_tokens=170, cost=Decimal("0.001630"), priced=True)
+X_AXON_USAGE = {
+    "input_tokens": 1200,
+    "output_tokens": 170,
+    "calls": 2,
+    "cost": "0.001630",
+    "currency": "USD",
+    "priced": True,
+}
+
+
+def test_resposta_sem_streaming_traz_o_uso_nos_dois_formatos() -> None:
+    body = completion(FinalEvent(answer="ok"), **ENVELOPE, usage=USAGE)
+    assert body["usage"] == {"prompt_tokens": 1200, "completion_tokens": 170, "total_tokens": 1370}
+    assert body["x_axon"]["usage"] == X_AXON_USAGE
+
+
+def test_ultimo_chunk_traz_o_uso_no_campo_extra() -> None:
+    chunk = final_chunk(FinalEvent(answer="ok"), **ENVELOPE, usage=USAGE)
+    assert chunk["x_axon"]["usage"] == X_AXON_USAGE
+    assert "usage" not in chunk  # o `usage` da OpenAI no streaming só viria com `stream_options`
+
+
+def test_sem_uso_nenhum_campo_e_custo_desconhecido_e_nulo() -> None:
+    body = completion(FinalEvent(answer="ok"), **ENVELOPE)
+    assert "usage" not in body and "usage" not in body["x_axon"]
+    partial = RequestUsage(calls=1, input_tokens=5, output_tokens=1, cost=None, priced=False)
+    assert final_chunk(FinalEvent(answer="ok"), **ENVELOPE, usage=partial)["x_axon"]["usage"]["cost"] is None

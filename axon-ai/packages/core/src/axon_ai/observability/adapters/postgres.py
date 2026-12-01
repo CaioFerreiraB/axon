@@ -31,7 +31,7 @@ from axon_ai.observability.ports import (
     UsageAggregate,
 )
 
-_KEY: Final = {"model": "provider || '/' || model", "assistant": "assistant"}
+_KEY: Final = {"model": "provider || '/' || model", "assistant": "assistant", "subject": "subject"}
 
 _DAY: Final = "(at AT TIME ZONE %(tz)s)::date"
 _BUCKET: Final = {
@@ -78,15 +78,16 @@ class PostgresUsageStore:
         async with self._pool.connection() as connection, connection.transaction(), connection.cursor() as cursor:
             if calls:
                 await cursor.executemany(
-                    "INSERT INTO observability.model_calls (request_id, at, origin, assistant, provider, model, role, "
-                    "input_tokens, output_tokens, duration_ms, failed, reported_cost_usd, "
-                    f"{', '.join(_IMPACT)}) VALUES ({', '.join(['%s'] * (12 + len(_IMPACT)))})",
+                    "INSERT INTO observability.model_calls (request_id, at, origin, assistant, subject, provider, "
+                    "model, role, input_tokens, output_tokens, duration_ms, failed, reported_cost_usd, "
+                    f"{', '.join(_IMPACT)}) VALUES ({', '.join(['%s'] * (13 + len(_IMPACT)))})",
                     [
                         (
                             row.request_id,
                             row.at,
                             row.origin,
                             row.assistant,
+                            row.subject,
                             row.provider,
                             row.model,
                             row.role,
@@ -103,7 +104,7 @@ class PostgresUsageStore:
             if executions:
                 await cursor.executemany(
                     "INSERT INTO observability.executions (request_id, started_at, finished_at, origin, assistant, "
-                    "flow, ok, duration_ms) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+                    "flow, ok, duration_ms, subject) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
                     "ON CONFLICT (request_id) DO UPDATE SET "
                     "finished_at = COALESCE(EXCLUDED.finished_at, observability.executions.finished_at), "
                     "ok = COALESCE(EXCLUDED.ok, observability.executions.ok), "
@@ -118,17 +119,27 @@ class PostgresUsageStore:
                             row.flow,
                             row.ok,
                             row.duration_ms,
+                            row.subject,
                         )
                         for row in executions
                     ],
                 )
 
     async def daily(
-        self, *, start: datetime, end: datetime, tz: str, by: UsageGrouping, origin: UsageOrigin
+        self,
+        *,
+        start: datetime,
+        end: datetime,
+        tz: str,
+        by: UsageGrouping,
+        origin: UsageOrigin,
+        subject: str | None = None,
     ) -> UsageAggregate:
         key = _KEY[by]
         where = "at >= %(start)s AND at < %(end)s" + ("" if origin == "all" else " AND origin = %(origin)s")
-        params: dict[str, Any] = {"start": start, "end": end, "tz": tz, "origin": origin}
+        if subject is not None:
+            where += " AND subject = %(subject)s"
+        params: dict[str, Any] = {"start": start, "end": end, "tz": tz, "origin": origin, "subject": subject}
         day = "(at AT TIME ZONE %(tz)s)::date"
         reported = "FILTER (WHERE reported_cost_usd IS NOT NULL)"
         async with self._pool.connection() as connection:
@@ -281,6 +292,16 @@ class PostgresUsageStore:
             calls = await connection.execute("DELETE FROM observability.model_calls WHERE at < %s", (before,))
             executions = await connection.execute(
                 "DELETE FROM observability.executions WHERE started_at < %s", (before,)
+            )
+            return max(calls.rowcount, 0) + max(executions.rowcount, 0)
+
+    async def pseudonymize_subject(self, subject: str, pseudonym: str) -> int:
+        async with self._pool.connection() as connection, connection.transaction():
+            calls = await connection.execute(
+                "UPDATE observability.model_calls SET subject = %s WHERE subject = %s", (pseudonym, subject)
+            )
+            executions = await connection.execute(
+                "UPDATE observability.executions SET subject = %s WHERE subject = %s", (pseudonym, subject)
             )
             return max(calls.rowcount, 0) + max(executions.rowcount, 0)
 

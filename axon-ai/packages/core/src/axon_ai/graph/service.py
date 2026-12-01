@@ -117,6 +117,8 @@ class ExecutionService:
                 flow=plan.flow,
                 packs=plan.composition.packs,
                 reference_time=plan.reference_time,
+                # Quem pediu, para o uso por usuário (ADR-067).
+                subject=plan.grant.principal.subject if plan.grant is not None else None,
             )
         )
         started = self._clock.monotonic()

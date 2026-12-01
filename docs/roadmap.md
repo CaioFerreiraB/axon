@@ -161,6 +161,13 @@ de lado. Instalável como PWA (manifest `standalone`, ícones do símbolo, servi
 **Andamento**: 013 feita (2026-11-08: US13; PR #21). Core `0.7.0rc18` (tag `v0.7.0-rc18`). **Incremento 9.8
 implementado.**
 
+**Incremento 9.9, uso por usuário e por resposta (2026-12-01; ADR-067).** Para um sistema que usa o Axon como provedor
+e controla gasto por pessoa: o uso guarda quem pediu (o subject do grant), cada resposta de chat traz o próprio uso em
+`x_axon.usage` (tokens e custo, pela regra do relatório) e o `usage` da OpenAI sem streaming, e `GET /admin/v1/usage`
+agrupa e filtra por subject. Specs: 009 · US11 → 005 (FR-022a) → 008 (FR-056, FR-057) → 011 (montagem e apagamento) →
+013 (FR-054, "Por usuário"). **Andamento**: tudo feito no mesmo PR. Core `0.7.0rc19` (tag `v0.7.0-rc19`).
+**Incremento 9.9 implementado.**
+
 Itens de prioridade P3 não listados (ex.: 001 US5 rotina isolada, 002 US6 pack declarativo, 004 US6 catálogo mínimo, 005 US6) entram quando houver caso de uso.
 
 **Pendências entre specs resolvidas em 2026-10-07.** OpenAI como controller (ADR-023: o adapter converte o esquema

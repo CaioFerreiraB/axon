@@ -65,6 +65,21 @@ client.chat.completions.create(
 To store nothing, send `x-axon-store: false` (in the SDK, `extra_headers={"x-axon-store": "false"}`) and no
 `conversation_id`.
 
+## Usage and cost
+
+Each response says how much it used in `x_axon.usage`, summing every model call of the execution: without streaming,
+in the body (next to OpenAI's standard `usage`); with streaming, in the last chunk.
+
+```python
+answer = client.chat.completions.create(model="geral", messages=[{"role": "user", "content": "Hi!"}])
+usage = answer.model_extra["x_axon"]["usage"]
+# {"input_tokens": 1200, "output_tokens": 170, "calls": 2, "cost": "0.001630", "currency": "USD", "priced": true}
+```
+
+Cost comes as decimal text, in dollars: what the provider reported plus, from the price table, what it did not.
+`priced: false` means some call had no price, and `cost` is partial (or null). To check per person, the administration
+API has `GET /admin/v1/usage?by=subject` and the `subject=user:<id>` filter.
+
 ## Errors
 
 Every error comes in OpenAI's envelope, with `param` naming the field. Missing and not authorized answer the same 404;

@@ -6,7 +6,7 @@
  * mais de um modelo, e a barra é a das requisições distintas do dia.
  */
 
-import type { Provider, UsageReport, UsageRow } from "../../api/schemas";
+import type { Provider, UsageGrouping, UsageReport, UsageRow } from "../../api/schemas";
 
 export type Metric = "cost" | "requests" | "tokens";
 export type TokenKind = "total" | "input" | "output";
@@ -20,14 +20,23 @@ const COLORS = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--ser
 export const OTHERS = "__outros__";
 export const DISTINCT_REQUESTS = "__requisicoes__";
 
-export function keyLabel(key: string | null, by: "model" | "assistant"): string {
+/** Os textos de cada agrupamento: o nome na frase, o título da seção e a coluna da tabela. */
+export const GROUP_TEXT: Record<UsageGrouping, { noun: string; title: string; column: string }> = {
+  model: { noun: "modelo", title: "Por modelo", column: "Modelo" },
+  assistant: { noun: "Assistant", title: "Por Assistant", column: "Assistant" },
+  subject: { noun: "usuário", title: "Por usuário", column: "Usuário" },
+};
+
+/** O rótulo de uma chave. Por usuário (ADR-067), `user:ana` vira `ana` (o `svc:` fica, para distinguir sistemas), e a
+ * chave nula são as chamadas gravadas antes de o subject ser registrado. */
+export function keyLabel(key: string | null, by: UsageGrouping): string {
   if (key === null) {
-    return by === "assistant" ? "fora de Assistant" : "—";
+    return by === "assistant" ? "fora de Assistant" : by === "subject" ? "não registrado" : "—";
   }
-  return key;
+  return by === "subject" ? key.replace(/^user:/, "") : key;
 }
 
-function shortLabel(key: string, by: "model" | "assistant"): string {
+function shortLabel(key: string, by: UsageGrouping): string {
   return by === "model" ? (key.split("/").pop() ?? key) : key;
 }
 
@@ -55,7 +64,7 @@ function partial(row: UsageRow, view: ChartView): boolean {
   return view.metric === "cost" && !row.priced && row.cost !== null;
 }
 
-export function stacked(view: ChartView, by: "model" | "assistant"): boolean {
+export function stacked(view: ChartView, by: UsageGrouping): boolean {
   return !(view.metric === "requests" && by === "model");
 }
 

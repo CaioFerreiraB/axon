@@ -109,9 +109,28 @@ class InMemoryUsageStore:
             self.executions[row.request_id] = row
 
     async def daily(
-        self, *, start: datetime, end: datetime, tz: str, by: UsageGrouping, origin: UsageOrigin
+        self,
+        *,
+        start: datetime,
+        end: datetime,
+        tz: str,
+        by: UsageGrouping,
+        origin: UsageOrigin,
+        subject: str | None = None,
     ) -> UsageAggregate:
-        return aggregate(self.calls, start=start, end=end, tz=tz, by=by, origin=origin)
+        return aggregate(self.calls, start=start, end=end, tz=tz, by=by, origin=origin, subject=subject)
+
+    async def pseudonymize_subject(self, subject: str, pseudonym: str) -> int:
+        changed = 0
+        for index, row in enumerate(self.calls):
+            if row.subject == subject:
+                self.calls[index] = dataclasses.replace(row, subject=pseudonym)
+                changed += 1
+        for request_id, execution in self.executions.items():
+            if execution.subject == subject:
+                self.executions[request_id] = dataclasses.replace(execution, subject=pseudonym)
+                changed += 1
+        return changed
 
     async def impact(
         self, *, start: datetime, end: datetime, tz: str, grain: ImpactGrain, by: UsageGrouping, origin: UsageOrigin

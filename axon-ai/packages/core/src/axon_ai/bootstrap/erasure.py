@@ -95,7 +95,15 @@ def subject_erasers(parts: Mapping[str, Any], session: Mapping[str, Any]) -> tup
         return capabilities_service(parts, audit=session["audit"], mcp=mcp())
 
     def observability() -> Any:
-        return SubjectPseudonymizer(prices=session["price_store"], settings=session["destination_settings"])
+        # No servidor, o lote do destino de uso é gravado antes da troca (ADR-067): uma chamada da conta ainda no buffer
+        # não escapa do pseudônimo. Na linha de comando, o buffer do servidor não é alcançável (fica no ADR).
+        flush = parts["usage_destination"].flush if on_platform and "usage_destination" in parts else None
+        return SubjectPseudonymizer(
+            prices=session["price_store"],
+            settings=session["destination_settings"],
+            usage=session["usage_store"],
+            before=flush,
+        )
 
     return erasers(
         {

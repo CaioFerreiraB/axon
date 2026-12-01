@@ -281,7 +281,13 @@ async def _scenario(plataforma: Platform, *, users_key: str | None) -> None:
         assert modulos["mcp"] == {"servers": 1}
         assert modulos["conversations"] == {"conversations": 1, "attachments": 1}
         assert modulos["audit"] == {"audit_records": 1}
-        assert modulos["observability"] == {"prices": 1, "destination_settings": 1}
+        assert modulos["observability"]["prices"] == 1 and modulos["observability"]["destination_settings"] == 1
+        assert modulos["observability"]["usage_rows"] >= 1  # as chamadas dela ficam, com o pseudônimo (ADR-067)
+        uso = (
+            await admin.get("/admin/v1/usage", params={"by": "subject", "origin": "all"}, headers=bearer(root))
+        ).json()
+        quem = {row["key"] for row in uso["totals"]}
+        assert "user:ana" not in quem and any(key and key.startswith("deleted:") for key in quem)
         (assistants,) = [m for m in report["modules"] if m["name"] == "assistants"]
         assert assistants["warnings"] == ["referências na configuração (assistants.yaml): escritor"]
         assert report["identity"]["account"] == 1 and report["identity"]["authored"] >= 1

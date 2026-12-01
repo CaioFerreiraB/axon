@@ -188,8 +188,10 @@ export const usageReportSchema = z.object({
     from: z.string(),
     to: z.string(),
     tz: z.string(),
-    by: z.enum(["model", "assistant"]),
+    by: z.enum(["model", "assistant", "subject"]),
     origin: z.enum(["production", "evaluation", "all"]),
+    /** Filtro de quem pediu (ADR-067); ausente nas instalações de antes dele. */
+    subject: z.string().nullable().optional(),
   }),
   currency: z.literal("USD"),
   totals: z.array(usageRowSchema),

@@ -185,6 +185,9 @@ def _write(directory: Path) -> Settings:
     )
 
 
+SUBJECTS = ("user:ana", "user:bia", "svc:gris")
+
+
 async def _seed(plataforma: Platform) -> None:
     identity = plataforma.identity
     assistants = plataforma.assistants
@@ -277,6 +280,8 @@ async def _seed(plataforma: Platform) -> None:
                         at=day.replace(hour=12) + timedelta(minutes=index),
                         origin="production",
                         assistant=assistant,
+                        # Quem pediu (ADR-067): as linhas de mais de 60 dias são de antes do registro.
+                        subject=None if back > 60 else SUBJECTS[index % len(SUBJECTS)],
                         provider=provider,
                         model=model,
                         role="generation",

@@ -79,7 +79,7 @@ async def test_traduz_cada_relatorio_em_contagens_e_avisos() -> None:
         "mcp": ErasedData(counts={"servers": 1}),
         "conversations": ErasedData(counts={"conversations": 2, "attachments": 1}),
         "audit": ErasedData(counts={"audit_records": 4}),
-        "observability": ErasedData(counts={"prices": 1, "destination_settings": 1}),
+        "observability": ErasedData(counts={"prices": 1, "destination_settings": 1, "usage_rows": 0}),
     }
 
 

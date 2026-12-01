@@ -1227,3 +1227,16 @@ muda, e a expansão por prefixo evita copiar as rotas idênticas das duas superf
 (desatualiza); gerar o documento dos contratos em Markdown (não são máquina-legíveis); `servers` por caminho em vez de
 caminhos completos (colide `/v1/mcp` com o `/mcp` global da administração).
 
+
+## R74 — O uso de cada resposta e o relatório por subject (FR-056, FR-057; ADR-067)
+
+- **Decision**: o `ChatService` recebe o `RequestUsageSeam` da 009 (injetado pela 011 em `create_app(request_usage=…)`)
+  e chama `take(request_id)` depois do `FinalEvent` — no streaming, antes do último chunk; sem streaming, depois do
+  laço, e o mesmo corpo vai no 502. O JSON é puro em `http/domain/usage_json.py` (`usage_json`, `openai_usage`), com o
+  `decimal_text` da administração. `final_chunk`, `completion` e `extra_field` ganham `usage=None`. Uma exceção de
+  `take` é registrada e a resposta sai sem `usage`. Na administração, `usage_query` aceita `subject` e repassa
+  `by=subject`; a recusa vem do `UsageQuery` da 009 e vira 422 com `param`. O documento OpenAPI ganha `ResponseUsage`,
+  `OpenAIUsage`, `UsageBy` e `Subject` (o `By` do impacto continua só com `model` e `assistant`).
+- **Rationale (ADR)**: ADR-067, itens 4 e 5.
+- **Alternatives**: o `usage` da OpenAI também no streaming exigiria `stream_options.include_usage` e um chunk sem
+  `choices`; o `x_axon.usage` do último chunk já atende. Rejeitado no ADR.

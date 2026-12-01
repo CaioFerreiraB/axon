@@ -7,6 +7,7 @@ o fluxo de conversa (research R21), a execução e a construção das respostas 
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections import deque
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
@@ -55,12 +56,15 @@ from axon_ai.http.domain.openai_chunks import (
 from axon_ai.http.domain.sources import source_events
 from axon_ai.http.domain.timeline import Timeline
 from axon_ai.http.ports import Clock, Conversation, ConversationPage, ConversationStore, RequestIds, StoredMessage
+from axon_ai.observability.api import RequestUsage, RequestUsageSeam
 from axon_ai_contracts import Attachment, Message
 
 FINISH_ERROR: Final = "error"
 CONVERSATION_PREFIX: Final = "conv_"
 DEFAULT_RETENTION: Final = timedelta(days=180)
 """Prazo de retenção de conversas sem atividade (FR-019); configurável pelo operador (011)."""
+
+logger: Final = logging.getLogger("axon_ai.http")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -190,8 +194,10 @@ class ChatService:
         conversation_ids: RequestIds,
         admission: AdmissionLimits | None = None,
         charts: ChartScripts | None = None,
+        usage: RequestUsageSeam | None = None,
     ) -> None:
         self._engine = engine
+        self._usage = usage
         self._charts = charts
         self._grants = grants
         self._request_ids = request_ids
@@ -267,7 +273,7 @@ class ChatService:
                         if timeline is not None:
                             for status in timeline.final(event, self._clock.now()):
                                 yield status_chunk(status, **envelope)
-                        yield final_chunk(event, **envelope)
+                        yield final_chunk(event, **envelope, usage=await self._take_usage(request_id))
         finally:
             if admission is not None and self._slots is not None:
                 self._slots.release(admission)
@@ -301,11 +307,22 @@ class ChatService:
                 model=request.model,
                 created=created,
                 conversation_id=turn.conversation_id,
+                usage=await self._take_usage(request_id),
             ),
             request_id=request_id,
             conversation_id=turn.conversation_id,
             failed=finish_reason(final) == FINISH_ERROR,
         )
+
+    async def _take_usage(self, request_id: str) -> RequestUsage | None:
+        """O uso da resposta (ADR-067). Uma falha aqui nunca derruba a resposta: ela sai sem `usage`."""
+        if self._usage is None:
+            return None
+        try:
+            return await self._usage.take(request_id)
+        except Exception as error:
+            logger.warning("uso da requisição %s indisponível (%s)", request_id, type(error).__name__)
+            return None
 
     async def _prepare(self, request: ChatRequest, principal: Principal) -> _Prepared:
         """Conversa antes do grant: conversa alheia (404) e de outro Assistant (400) são recusadas sem consumir a cota

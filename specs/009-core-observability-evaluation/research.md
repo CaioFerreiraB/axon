@@ -791,3 +791,16 @@ aberta, sem motivo para quem edita); importar `SUBJECT_PATTERN` e `PSEUDONYM_PAT
 consumida por quase todos os módulos e nunca dependeu da 003; os dois formatos ficam em `domain/erasure.py`, como a 012
 já repete o do pseudônimo (`identity/domain/accounts.py`).
 
+
+## R54 — Uso por subject e por resposta (ADR-067; FR-033 a FR-036)
+
+- **Decision**: o subject vem do `ExecutionStarted` (campo aditivo) e é copiado para a chamada pelo `UsageDestination`,
+  como o Assistant. O uso de uma requisição sai do mesmo destino: ele guarda as chamadas de cada execução aberta, e
+  `UsageService.take` as retira e aplica `period_cost` sobre o `aggregate` delas (`domain/usage.request_usage`). A
+  tabela de preços só é lida quando sobra token sem custo informado (`needs_price`). O apagamento grava o lote do
+  destino antes da troca, no servidor.
+- **Rationale (ADR)**: ADR-067, itens 1 a 6. O fan-out do trace é síncrono, então, no `FinalEvent`, as chamadas já estão
+  no destino. A mesma função de custo do relatório garante que resposta e relatório batam (SC-013).
+- **Alternatives**: somar no motor ou ler o trace por requisição. Rejeitadas no ADR.
+- **Notas**: o `api.py` só importa a stdlib básica (teste de contrato), então a forma do subject é conferida sem `re`.
+  O arredondamento é o do relatório (meio-par, 6 casas) por grupo de modelo e dia.

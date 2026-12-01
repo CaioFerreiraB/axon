@@ -36,6 +36,16 @@ def test_parametros_explicitos() -> None:
     )
 
 
+def test_por_subject_e_filtro_de_um_usuario() -> None:
+    """ADR-067: `by=subject` agrupa por quem pediu e `subject` restringe a ele."""
+    query = usage_query({"by": "subject", "subject": "user:ana"}, now=NOW, default_tz="UTC")
+    assert (query.by, query.subject) == ("subject", "user:ana")
+    assert usage_query({}, now=NOW, default_tz="UTC").subject is None
+    with pytest.raises(AdminInvalid) as error:
+        usage_query({"subject": "ana"}, now=NOW, default_tz="UTC")
+    assert error.value.field == "subject"
+
+
 @pytest.mark.parametrize(
     ("params", "field"),
     [

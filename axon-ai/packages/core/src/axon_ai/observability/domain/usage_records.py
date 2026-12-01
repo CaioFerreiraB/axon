@@ -57,6 +57,8 @@ class ModelCallRow:
     at: datetime
     origin: Origin
     assistant: str | None
+    subject: str | None = None
+    """Quem pediu (ADR-067), copiado da execução aberta como o Assistant; `None` nas linhas de antes dele."""
     provider: str
     model: str
     role: str
@@ -83,6 +85,7 @@ class ExecutionRow:
     origin: Origin
     assistant: str
     flow: str
+    subject: str | None = None
     finished_at: datetime | None = None
     ok: bool | None = None
     duration_ms: float | None = None

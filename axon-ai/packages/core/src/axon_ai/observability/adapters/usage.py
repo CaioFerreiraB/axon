@@ -6,6 +6,10 @@ chega a quem emite. A origem (`production` ou `evaluation`) é do processo: a 01
 
 Com um estimador de impacto (ADR-056; research R46), o `flush` estima cada chamada elegível antes de gravar: sem par,
 a linha leva a marca de tentada; uma estimativa que levanta é contada, e a linha grava sem impacto.
+
+Pelo ADR-067, o destino também guarda as chamadas de cada execução aberta até a 008 pedir o uso da resposta
+(`take_calls`). O fan-out do trace é síncrono: quando o evento final chega à 008, as chamadas já passaram por aqui.
+Sem pedido, a entrada expira com a execução (`EXECUTION_TTL`), e o número de entradas tem o teto do buffer.
 """
 
 from __future__ import annotations
@@ -51,6 +55,8 @@ class UsageDestination:
         self._clock = clock
         self._buffer: deque[ModelCallRow | ExecutionRow] = deque(maxlen=buffer)
         self._open: dict[str, ExecutionRow] = {}
+        self._tallies: dict[str, tuple[datetime, list[ModelCallRow]]] = {}
+        self._tally_limit = buffer
         self._dropped_at: deque[datetime] = deque(maxlen=1_000)
         self._dropped = 0
         self._last_error: str | None = None
@@ -68,10 +74,20 @@ class UsageDestination:
         if record.type == "execution_started":
             row = execution_started(record, origin=self._origin)
             self._open[record.request_id] = row
+            self._open_tally(record.request_id, record.at)
             self._push(row)
         elif record.type == "model_call":
             opened = self._open.get(record.request_id)
-            self._push(call_row(record, assistant=opened.assistant if opened else None, origin=self._origin))
+            call = call_row(
+                record,
+                assistant=opened.assistant if opened else None,
+                subject=opened.subject if opened else None,
+                origin=self._origin,
+            )
+            tally = self._tallies.get(record.request_id)
+            if tally is not None:
+                tally[1].append(call)
+            self._push(call)
         elif record.type == "execution_finished":
             opened = self._open.pop(record.request_id, None)
             if opened is not None:
@@ -85,10 +101,22 @@ class UsageDestination:
         self._buffer.append(row)
 
     def _expire(self, now: datetime) -> None:
-        """Execução aberta há mais de 1 h não espera mais as chamadas dela (R30)."""
+        """Execução aberta há mais de 1 h não espera mais as chamadas dela (R30), nem o pedido do uso (ADR-067)."""
         stale = [rid for rid, row in self._open.items() if now - row.started_at > EXECUTION_TTL]
         for rid in stale:
             del self._open[rid]
+        for rid in [rid for rid, (started, _) in self._tallies.items() if now - started > EXECUTION_TTL]:
+            del self._tallies[rid]
+
+    def _open_tally(self, request_id: str, at: datetime) -> None:
+        while len(self._tallies) >= self._tally_limit:
+            del self._tallies[next(iter(self._tallies))]  # a mais antiga sai
+        self._tallies[request_id] = (at, [])
+
+    def take_calls(self, request_id: str) -> tuple[ModelCallRow, ...] | None:
+        """As chamadas da execução, retiradas (ADR-067). `None` se a execução não abriu aqui ou já expirou."""
+        tally = self._tallies.pop(request_id, None)
+        return None if tally is None else tuple(tally[1])
 
     async def flush(self, store: UsageStore | None = None) -> None:
         """Grava o lote. `store` troca o armazenamento só desta gravação: a 011 passa o da sessão da linha de comando,
