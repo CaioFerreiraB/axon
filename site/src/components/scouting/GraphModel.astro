@@ -1,0 +1,902 @@
+---
+// O modelo do grafo de domínio do pack de escotismo (spec 106, ADR-064): os tipos de nó e de relação, com as contagens
+// reais do artefato (src/data/scouting.json). Dois modos: "Modelo" (clicar num nó ou numa relação abre a ficha) e
+// "Consultas" (escolher uma das sete consultas acende o caminho que ela percorre e mostra o plano).
+import data from "../../data/scouting.json";
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === "pt";
+const g = data.graph;
+const ent = g.entities as Record<string, number>;
+const edg = g.edges as Record<string, number>;
+const rec = g.records as Record<string, number>;
+const fmt = (n: number) => n.toLocaleString(pt ? "pt-BR" : "en");
+
+type Layer = "org" | "acervo" | "programa";
+interface NodeT {
+  id: string;
+  x: number;
+  y: number;
+  layer: Layer;
+  name: string;
+  count: number;
+  desc: string;
+  examples: string;
+}
+const N: NodeT[] = [
+  { id: "tipo_inst", x: 80, y: 70, layer: "org", count: ent.tipo_inst, name: pt ? "Tipo de instituição" : "Institution type", desc: pt ? "O que uma instituição é: mundial, região interamericana, nacional, região, distrito, grupo escoteiro." : "What an institution is: world, interamerican region, national, region, district, scout group.", examples: "tipo_inst:regiao · tipo_inst:grupo_escoteiro" },
+  { id: "inst", x: 280, y: 70, layer: "org", count: ent.inst, name: pt ? "Instituição" : "Institution", desc: pt ? "Uma instituição real, só com fonte no acervo: a OMME, a União dos Escoteiros do Brasil, a Região SP, um grupo escoteiro." : "A real institution, only with a source in the collection: WOSM, the national union, the SP Region, a scout group.", examples: "inst:ueb · inst:regiao_sp · inst:ge_inah" },
+  { id: "tipo_orgao", x: 500, y: 70, layer: "org", count: ent.tipo_orgao, name: pt ? "Tipo de órgão" : "Body type", desc: pt ? "O que um órgão é. A norma disciplina o tipo: o Estatuto fala da Diretoria Regional, de todas." : "What a body is. The norm governs the type: the Statute talks about the Regional Board, all of them.", examples: "tipo_orgao:diretoria_regional · tipo_orgao:assembleia_regional" },
+  { id: "orgao", x: 715, y: 70, layer: "org", count: ent.orgao, name: pt ? "Órgão" : "Body", desc: pt ? "Um órgão real. A ata registra a instância: a Assembleia Regional de São Paulo, numa data." : "A real body. Minutes record the instance: the São Paulo Regional Assembly, on a date.", examples: "orgao:dr_sp · orgao:ar_sp · orgao:can" },
+  { id: "cargo", x: 920, y: 70, layer: "org", count: ent.cargo, name: pt ? "Cargo" : "Role", desc: pt ? "Um cargo ou função, com os nomes que dizem o nível. Pessoas nunca são entidades: o nome de quem foi eleito fica no texto do evento." : "A role or function, with the names that say its level. People are never entities: who was elected stays in the event text.", examples: "cargo:escotista · cargo:diretor_presidente_regional" },
+  { id: "versao", x: 170, y: 300, layer: "acervo", count: rec.version, name: pt ? "Documento (versão)" : "Document (version)", desc: pt ? "Uma versão de um documento do catálogo, com o tipo da taxonomia, o papel, a vigência, a data e a abrangência." : "A version of a catalog document, with its taxonomy type, role, validity, date and scope.", examples: "estatuto-2024 · resolucao-can-15-2025" },
+  { id: "unidade", x: 460, y: 300, layer: "acervo", count: rec.unit, name: pt ? "Unidade" : "Unit", desc: pt ? "Um pedaço com nome da árvore do documento: capítulo, seção, artigo, regra, especialidade, item de pauta. Carrega os trechos, na ordem." : "A named piece of the document tree: chapter, section, article, rule, merit badge, agenda item. It carries the passages, in order.", examples: pt ? "Estatuto, Seção III – Da Diretoria Regional" : "Statute, Section III – The Regional Board" },
+  { id: "evento", x: 750, y: 300, layer: "acervo", count: rec.event, name: pt ? "Evento" : "Event", desc: pt ? `Uma reunião, deliberação ou eleição tirada das fichas das atas, com a página conferida. De ${data.graph.events_from.slice(0, 4)} a ${data.graph.events_to.slice(0, 4)}.` : `A meeting, deliberation or election taken from the minutes summaries, with the page checked. From ${data.graph.events_from.slice(0, 4)} to ${data.graph.events_to.slice(0, 4)}.`, examples: pt ? "eleição · deliberação · reunião" : "election · deliberation · meeting" },
+  { id: "area", x: 130, y: 520, layer: "programa", count: ent.area, name: pt ? "Área" : "Area", desc: pt ? "Uma grande área: programa educativo, gestão de adultos, espaços seguros. Vem das categorias da taxonomia." : "A broad area: youth programme, adults in scouting, safe spaces. It comes from the taxonomy categories.", examples: "area:programa_educativo · area:gestao_de_adultos" },
+  { id: "ramo", x: 380, y: 520, layer: "programa", count: ent.ramo, name: pt ? "Ramo" : "Branch", desc: pt ? "Os cinco ramos, por faixa etária: Filhotes, Lobinho, Escoteiro, Sênior e Pioneiro." : "The five branches, by age band: Filhotes, Lobinho, Escoteiro, Sênior and Pioneiro.", examples: "ramo:lobinho · ramo:pioneiro" },
+  { id: "secao", x: 620, y: 520, layer: "programa", count: ent.secao, name: pt ? "Seção" : "Section", desc: pt ? "O tipo de seção de cada ramo: alcateia, tropa, tropa sênior, clã." : "Each branch's section type: pack, troop, senior troop, clan.", examples: "secao:alcateia · secao:cla" },
+  { id: "conceito", x: 870, y: 520, layer: "programa", count: ent.conceito, name: pt ? "Conceito" : "Concept", desc: pt ? "Um conceito do programa ou da gestão: especialidade, insígnia, etapa, adulto. Os genéricos juntam os específicos pelo E_UM." : "A programme or management concept: merit badge, insignia, stage, adult. Generic ones gather specific ones through E_UM.", examples: "conceito:especialidade · conceito:adulto" },
+];
+
+type Kind = "org" | "acervo" | "programa" | "ponte" | "gov";
+interface EdgeT {
+  id: string;
+  from: string;
+  to: string;
+  types: string[];
+  kind: Kind;
+  d: string;
+  lx: number;
+  ly: number;
+  rule: string;
+}
+const EDGES: EdgeT[] = [
+  { id: "inst-tipo", from: "inst", to: "tipo_inst", types: ["INSTANCIA_DE"], kind: "org", d: "M215 70 H151", lx: 180, ly: 108, rule: pt ? "curado: cada instância aponta o seu tipo" : "curated: each instance points to its type" },
+  { id: "orgao-tipo", from: "orgao", to: "tipo_orgao", types: ["INSTANCIA_DE"], kind: "org", d: "M650 70 H571", lx: 608, ly: 108, rule: pt ? "curado; por ele, perguntar da DR-SP traz o que trata das diretorias regionais" : "curated; through it, asking about DR-SP brings what covers regional boards" },
+  { id: "orgao-inst", from: "orgao", to: "inst", types: ["PARTE_DE"], kind: "org", d: "M715 93 C715 175 280 175 280 99", lx: 497, ly: 162, rule: pt ? "curado, com fonte; a instituição tem as suas partes, e uma instituição é parte de outra (até 5 níveis)" : "curated, with a source; an institution has its parts, and one institution is part of another (up to 5 levels)" },
+  { id: "gov", from: "tipo_orgao", to: "tipo_orgao", types: ["ELEGE", "COMPOE", "CONVOCA", "FISCALIZA", "APRECIA_RECURSO_DE", "DIRIGE", "INTEGRA"], kind: "gov", d: "M470 47 C470 5 530 5 530 45", lx: 500, ly: 12, rule: pt ? "curado, cada uma com a fonte conferida; não entram na busca, só em ligados" : "curated, each with a checked source; they stay out of search, only in ligados" },
+  { id: "cargo-orgao", from: "cargo", to: "tipo_orgao", types: ["ATUA_EM", "INTEGRA"], kind: "org", d: "M920 47 C920 0 600 0 552 45", lx: 735, ly: 10, rule: pt ? "curado: em que órgão ou seção o cargo atua" : "curated: which body or section the role works in" },
+  { id: "contem", from: "versao", to: "unidade", types: ["CONTEM"], kind: "acervo", d: "M235 300 H389", lx: 312, ly: 292, rule: pt ? "a árvore da ingestão: as unidades que outra aresta usa e as dos tipos com nome" : "the ingestion tree: units another edge uses and those of named types" },
+  { id: "gera", from: "unidade", to: "evento", types: ["GERA"], kind: "acervo", d: "M525 300 H679", lx: 602, ly: 292, rule: pt ? "a ficha da ata, pela página do item" : "the minutes summary, by the item's page" },
+  { id: "ligados-v", from: "versao", to: "versao", types: ["ALTERA", "REVOGA", "SUBSTITUI"], kind: "acervo", d: "M145 323 C145 375 195 375 195 329", lx: 170, ly: 388, rule: pt ? "regra no texto (“Altera a Regra…”, “Revoga a Resolução…”), casada pelo título da regra; SUBSTITUI pela linhagem" : "rule on the text (“Amends Rule…”, “Repeals Resolution…”), matched by the rule's title; SUBSTITUI by lineage" },
+  { id: "cita", from: "unidade", to: "unidade", types: ["CITA"], kind: "acervo", d: "M435 323 C435 375 485 375 485 329", lx: 460, ly: 388, rule: pt ? "regra: “Regra 054”, “art. 27”" : "rule: “Rule 054”, “art. 27”" },
+  { id: "sobre-org", from: "unidade", to: "tipo_orgao", types: ["SOBRE"], kind: "ponte", d: "M470 277 C470 200 500 160 500 99", lx: 482, ly: 205, rule: pt ? "regra: o título da unidade nomeia a entidade, pelo nome mais longo; o modo vem do papel do documento" : "rule: the unit's title names the entity, by the longest name; the mode comes from the document's role" },
+  { id: "sobre-prog", from: "unidade", to: "ramo", types: ["SOBRE"], kind: "ponte", d: "M445 323 C440 420 390 440 383 491", lx: 400, ly: 445, rule: pt ? "regra: os ramos da unidade e o tipo de unidade (especialidade, etapa, insígnia) viram ramo e conceito" : "rule: the unit's branches and its kind (merit badge, stage, insignia) become branch and concept" },
+  { id: "sobre-conc", from: "unidade", to: "conceito", types: ["SOBRE"], kind: "ponte", d: "M515 323 C600 420 820 430 862 491", lx: 690, ly: 410, rule: pt ? "regra: o tipo de unidade com nome vira o conceito" : "rule: the named unit kind becomes the concept" },
+  { id: "de", from: "evento", to: "orgao", types: ["DE"], kind: "ponte", d: "M750 277 C750 200 720 160 717 99", lx: 760, ly: 205, rule: pt ? "reconhecer no tema e na decisão do item, mais o órgão que emite a ata" : "recognize in the item's topic and decision, plus the body issuing the minutes" },
+  { id: "emitido", from: "versao", to: "orgao", types: ["EMITIDO_POR"], kind: "ponte", d: "M200 277 C260 170 620 150 690 97", lx: 330, ly: 180, rule: pt ? "a pasta da taxonomia (a categoria emissora) e a subpasta da região" : "the taxonomy folder (the issuing category) and the region subfolder" },
+  { id: "aplica", from: "versao", to: "inst", types: ["APLICA_SE_A"], kind: "ponte", d: "M165 277 C170 200 270 160 278 99", lx: 190, ly: 212, rule: pt ? "o nível e a subpasta da taxonomia: nacional vale para a UEB; regional, para a região" : "the taxonomy level and subfolder: national applies to UEB; regional, to the region" },
+  { id: "de-area", from: "versao", to: "area", types: ["DE_AREA"], kind: "ponte", d: "M150 323 C140 420 130 440 130 491", lx: 105, ly: 430, rule: pt ? "a categoria temática da taxonomia" : "the taxonomy's thematic category" },
+  { id: "rege", from: "area", to: "ramo", types: ["REGE"], kind: "programa", d: "M195 520 H309", lx: 252, ly: 512, rule: pt ? "curado: a área rege cargos, ramos e seções; dá um salto no sobre" : "curated: the area governs roles, branches and sections; one hop in sobre" },
+  { id: "de-ramo", from: "secao", to: "ramo", types: ["DE_RAMO"], kind: "programa", d: "M555 520 H451", lx: 500, ly: 512, rule: pt ? "curado: a seção é do ramo" : "curated: the section belongs to the branch" },
+  { id: "e-um", from: "cargo", to: "conceito", types: ["E_UM"], kind: "programa", d: "M935 93 C965 250 935 400 885 491", lx: 965, ly: 300, rule: pt ? "curado: o específico aponta o genérico (o escotista é um adulto)" : "curated: the specific points to the generic (the scout leader is an adult)" },
+  { id: "atua-secao", from: "cargo", to: "secao", types: ["ATUA_EM"], kind: "programa", d: "M895 93 C860 300 700 420 630 491", lx: 848, ly: 362, rule: pt ? "curado: o cargo atua na seção" : "curated: the role works in the section" },
+];
+const countOf = (e: EdgeT) => e.types.reduce((s, t) => s + (edg[t] ?? 0), 0);
+
+interface QueryT {
+  id: string;
+  sig: string;
+  nodes: string[];
+  edges: string[];
+  question: string;
+  plan: string;
+  returns: string;
+}
+const Q: QueryT[] = [
+  { id: "reconhecer", sig: "reconhecer(texto, apelidos)", nodes: ["tipo_inst", "inst", "tipo_orgao", "orgao", "cargo", "ramo", "secao", "area", "conceito"], edges: [], question: pt ? "“Como foi a última Assembleia Regional de São Paulo?”" : "“How did the last São Paulo Regional Assembly go?”", plan: '"orgao:ar_sp"   // o nome mais longo vence', returns: pt ? "Os ids das entidades citadas, pelo nome mais longo, na ordem da menção. É a mesma função na derivação, no executor e no script do grafo." : "The ids of the entities mentioned, by the longest name, in the order of mention. The same function in the derivation, the executor and the graph script." },
+  { id: "sobre", sig: "sobre(entidades, modo, papeis, tipos, ramo, periodo)", nodes: ["unidade", "tipo_orgao", "orgao", "ramo", "cargo", "conceito", "area", "versao"], edges: ["sobre-org", "sobre-prog", "sobre-conc", "orgao-tipo", "rege", "de-area", "e-um", "contem"], question: pt ? "“O que um escotista do ramo pioneiro precisa fazer?”" : "“What does a scout leader in the Pioneiro branch have to do?”", plan: '{"forma": "intersecao", "consultas": [\n  {"q": "sobre", "args": {"entidades": ["ramo:pioneiro", "cargo:escotista"], "modo": "todas", "papeis": ["norma", "orientacao"]}},\n  {"q": "aplicavel_a", "args": {"instituicao": "inst:ueb"}}]}', returns: pt ? "As unidades que tratam das entidades: com modo todas, a interseção na mesma unidade ou na seção mãe. A instância inclui o tipo, e área dá um salto. Ordem: a da menção, depois norma antes de orientação, de cima para baixo." : "The units covering the entities: with mode todas, the intersection in the same unit or the parent section. The instance includes the type, and area gives one hop. Order: mention, then norm before guidance, top down." },
+  { id: "aplicavel_a", sig: "aplicavel_a(instituicao, papeis)", nodes: ["versao", "inst"], edges: ["aplica", "orgao-inst"], question: pt ? "“Como funciona a assembleia do GE Inah?”" : "“How does the GE Inah assembly work?”", plan: '{"forma": "intersecao", "consultas": [\n  {"q": "sobre", "args": {"entidades": ["tipo_orgao:assembleia_de_grupo"]}},\n  {"q": "aplicavel_a", "args": {"instituicao": "inst:ge_inah"}}]}', returns: pt ? "Os documentos que valem para a instituição e para cada uma acima dela, até 5 níveis: o estatuto do grupo, o regulamento da região, o estatuto nacional. De cima para baixo." : "The documents that apply to the institution and each one above it, up to 5 levels: the group's statute, the region's regulation, the national statute. Top down." },
+  { id: "documentos", sig: "documentos(tipo, emissor, aplica_se_a, area, ramo, periodo, vigente)", nodes: ["versao", "orgao", "inst", "area"], edges: ["emitido", "aplica", "de-area"], question: pt ? "“Quais são as políticas vigentes?”" : "“Which policies are in force?”", plan: '{"consultas": [\n  {"q": "documentos", "args": {"tipo": "politica", "vigente": true}}]}', returns: pt ? "Um item por documento, com os filtros de tipo, emissor, abrangência, área e período. É o que está por trás da lista de documentos do acervo, do mais recente para o mais antigo." : "One item per document, filtered by type, issuer, scope, area and period. It is what powers the collection's document list, newest first." },
+  { id: "itens", sig: "itens(tipo_de_unidade, de, ramo)", nodes: ["versao", "unidade", "orgao", "inst"], edges: ["contem", "orgao-inst"], question: pt ? "“Quais são os órgãos da Região de São Paulo?”" : "“What are the bodies of the São Paulo Region?”", plan: '{"consultas": [\n  {"q": "itens", "args": {"de": "inst:regiao_sp"}}]}', returns: pt ? "As unidades de um tipo com nome (as especialidades, as insígnias, as etapas), na ordem do documento, ou as entidades filhas de uma instituição." : "The units of a named kind (merit badges, insignia, stages), in document order, or the child entities of an institution." },
+  { id: "linha_do_tempo", sig: "linha_do_tempo(alvo, eventos, periodo)", nodes: ["unidade", "evento", "orgao"], edges: ["gera", "de"], question: pt ? "“O que a Assembleia Regional decidiu sobre o regulamento?”" : "“What did the Regional Assembly decide about the regulation?”", plan: '{"consultas": [\n  {"q": "linha_do_tempo", "args": {"alvo": "orgao:ar_sp", "eventos": ["deliberacao"]}}]}', returns: pt ? "Os eventos ligados ao alvo, por data, cada um com a página da ata e os trechos dela. Duas entidades dão a interseção; só eleições, quando a pergunta fala delas." : "The events tied to the target, by date, each with the minutes page and its passages. Two entities give the intersection; only elections, when the question asks about them." },
+  { id: "ligados", sig: "ligados(alvo, relacoes)", nodes: ["versao", "unidade", "tipo_orgao"], edges: ["ligados-v", "cita", "gov"], question: pt ? "“O que mudou na Regra 183 do POR?”" : "“What changed in Rule 183 of the POR?”", plan: '{"consultas": [\n  {"q": "ligados", "args": {"alvo": "doc:por-2025", "relacoes": ["ALTERA", "REVOGA"]}}]}', returns: pt ? "Os vizinhos do alvo com a fonte de cada ligação: as resoluções que alteram ou revogam, as regras citadas, as versões anteriores e a governança. A numeração do POR mudou entre versões; a ligação casa pelo título da regra." : "The target's neighbors with each link's source: resolutions that amend or repeal, cited rules, earlier versions and governance. POR numbering changed between versions; the link matches by the rule's title." },
+];
+
+const L = pt
+  ? { model: "Modelo", queries: "Consultas", all: "Tudo", org: "Organização", acervo: "Acervo", programa: "Programa", ponte: "Ponte", gov: "governança", hint: "Clique num tipo de nó ou numa relação.", count: "no grafo", countAll: "no grafo, somando todos os destinos", rels: "Relações", modes: "Modos do SOBRE", example: "Exemplos", rule: "De onde vem", search: "Entra na busca", yes: "sim", no: "não, só em ligados", question: "Pergunta de exemplo", plan: "Plano", returns: "O que devolve", label: "Modelo do grafo de domínio do pack de escotismo", modeLabel: "Modo", layerLabel: "Camada", queryLabel: "Consulta", edgesWord: "relações" }
+  : { model: "Model", queries: "Queries", all: "All", org: "Organization", acervo: "Collection", programa: "Programme", ponte: "Bridge", gov: "governance", hint: "Click a node type or a relation.", count: "in the graph", countAll: "in the graph, across all targets", rels: "Relations", modes: "SOBRE modes", example: "Examples", rule: "Where it comes from", search: "Used in search", yes: "yes", no: "no, only in ligados", question: "Example question", plan: "Plan", returns: "What it returns", label: "Domain graph model of the scouting pack", modeLabel: "Mode", layerLabel: "Layer", queryLabel: "Query", edgesWord: "relations" };
+
+const nodeData = Object.fromEntries(N.map((n) => [n.id, n]));
+const panels = {
+  nodes: Object.fromEntries(
+    N.map((n) => [
+      n.id,
+      {
+        title: n.name,
+        count: `${fmt(n.count)} ${L.count}`,
+        desc: n.desc,
+        examples: n.examples,
+        rels: EDGES.filter((e) => e.from === n.id || e.to === n.id).map((e) => ({
+          id: e.id,
+          from: nodeData[e.from].name,
+          to: nodeData[e.to].name,
+          type: e.types.join(" · "),
+          tool: e.kind === "ponte",
+          here: e.from === n.id && e.to === n.id ? "both" : e.from === n.id ? "from" : "to",
+        })),
+      },
+    ]),
+  ),
+  edges: Object.fromEntries(
+    EDGES.map((e) => [
+      e.id,
+      {
+        title: e.types.join(" · "),
+        count: `${fmt(countOf(e))} ${e.types.includes("SOBRE") ? L.countAll : L.count}`,
+        desc: `${nodeData[e.from].name} → ${nodeData[e.to].name}`,
+        rule: e.rule,
+        search: e.kind === "gov" ? L.no : L.yes,
+        modes: e.types.includes("SOBRE") ? (g.modes as Record<string, number>) : null,
+        ends: [e.from, e.to],
+      },
+    ]),
+  ),
+  queries: Object.fromEntries(Q.map((q) => [q.id, { nodes: q.nodes, edges: q.edges }])),
+};
+---
+
+<div class="gm" data-graph-model data-panels={JSON.stringify(panels)} data-locale={pt ? "pt-BR" : "en"}>
+  <div class="controls">
+    <div class="seg" role="radiogroup" aria-label={L.modeLabel}>
+      <button type="button" role="radio" aria-checked="true" data-mode="model">{L.model}</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="queries">{L.queries}</button>
+    </div>
+    <div class="chips" data-only="model" role="radiogroup" aria-label={L.layerLabel}>
+      {
+        (["all", "org", "acervo", "programa", "ponte"] as const).map((k, i) => (
+          <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-layer={k} class={`chip ${k}`}>
+            <i />
+            {L[k]}
+          </button>
+        ))
+      }
+    </div>
+    <div class="chips" data-only="queries" role="radiogroup" aria-label={L.queryLabel} hidden>
+      {
+        Q.map((q, i) => (
+          <button type="button" role="radio" aria-checked={i === 1 ? "true" : "false"} data-query={q.id} class="chip q">
+            <code>{q.id}</code>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="stage">
+      <div class="fit" data-fit>
+        <div class="board" role="group" aria-label={L.label}>
+          <div class="band org"><span>{L.org}</span></div>
+          <div class="band acervo"><span>{L.acervo}</span></div>
+          <div class="band programa"><span>{L.programa}</span></div>
+          <svg class="edges" viewBox="0 0 1000 600" aria-hidden="true">
+            <defs>
+              <marker id="gm-ah" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3" overflow="visible">
+                <path d="M0 0 L6 3 L0 6 Z" />
+              </marker>
+            </defs>
+            {
+              EDGES.map((e) => (
+                <g class={`edge ${e.kind}`} data-edge={e.id} data-kind={e.kind}>
+                  <path class="hit" d={e.d} />
+                  <path class="line" d={e.d} marker-end="url(#gm-ah)" />
+                </g>
+              ))
+            }
+          </svg>
+          {
+            EDGES.map((e) => (
+              <button type="button" class={`elabel ${e.kind}`} data-edge={e.id} data-kind={e.kind} style={`left:${e.lx}px;top:${e.ly}px`}>
+                {e.types.length > 2 ? `${e.types[0]} +${e.types.length - 1}` : e.types.join(" · ")}
+              </button>
+            ))
+          }
+          {
+            N.map((n) => (
+              <button type="button" class={`node ${n.layer}`} data-node={n.id} data-layer={n.layer} style={`left:${n.x}px;top:${n.y}px`}>
+                <b>{n.name}</b>
+                <span>
+                  <code>{n.id === "versao" ? "doc:" : n.id === "unidade" || n.id === "evento" ? n.id : `${n.id}:`}</code> · {fmt(n.count)}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="stack">
+        {
+          (["org", "acervo", "programa"] as const).map((layer) => (
+            <div class={`stack-layer ${layer}`}>
+              <p>{L[layer]}</p>
+              <div class="stack-nodes">
+                {N.filter((n) => n.layer === layer).map((n) => (
+                  <button type="button" class={`node ${n.layer}`} data-node={n.id} data-layer={n.layer}>
+                    <b>{n.name}</b>
+                    <span>{fmt(n.count)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+        <div class="stack-layer ponte">
+          <p>{L.rels}</p>
+          <div class="stack-nodes">
+            {
+              EDGES.map((e) => (
+                <button type="button" class={`elabel ${e.kind}`} data-edge={e.id} data-kind={e.kind}>
+                  {e.types.join(" · ")}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" aria-live="polite">
+      <div data-only="model">
+        <p class="hint" data-hint>{L.hint}</p>
+        <div class="card" data-card hidden>
+          <div class="card-main">
+            <div class="card-head">
+              <h3 data-title></h3>
+              <span class="count" data-count></span>
+            </div>
+            <p class="desc" data-desc></p>
+            <dl class="facts">
+              <div data-examples-wrap>
+                <dt>{L.example}</dt>
+                <dd class="examples" data-examples></dd>
+              </div>
+              <div data-rule-wrap>
+                <dt>{L.rule}</dt>
+                <dd data-rule></dd>
+              </div>
+              <div data-search-wrap>
+                <dt>{L.search}</dt>
+                <dd data-search></dd>
+              </div>
+              <div data-modes-wrap>
+                <dt>{L.modes}</dt>
+                <dd data-modes></dd>
+              </div>
+            </dl>
+          </div>
+          <div class="card-rels" data-rels-wrap>
+            <p class="rels-h">{L.rels}</p>
+            <ul class="rels-list" data-rels></ul>
+          </div>
+        </div>
+      </div>
+      <div data-only="queries" hidden>
+        {
+          Q.map((q, i) => (
+            <div data-query-card={q.id} hidden={i !== 1}>
+              <h3>
+                <code>{q.sig}</code>
+              </h3>
+              <p class="meta">
+                <b>{L.question}</b> {q.question}
+              </p>
+              <p>{q.returns}</p>
+              <b class="plan-h">{L.plan}</b>
+              <pre class="plan">{q.plan}</pre>
+            </div>
+          ))
+        }
+      </div>
+    </aside>
+  </div>
+</div>
+
+<style>
+  .gm {
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 20px;
+    container-type: inline-size;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--line-3);
+    border-radius: 10px;
+    background: var(--raised);
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 14px var(--font-sans);
+    padding: 7px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .seg button[aria-checked="true"] {
+    background: var(--signal-wash);
+    color: var(--ink);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line-3);
+    background: var(--raised);
+    color: var(--ink-2);
+    font: 500 13px var(--font-sans);
+    cursor: pointer;
+  }
+  .chip[aria-checked="true"] {
+    border-color: var(--signal);
+    color: var(--ink);
+    background: var(--signal-wash);
+  }
+  .chip i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--arrow);
+  }
+  .chip.org i {
+    background: var(--signal);
+  }
+  .chip.acervo i {
+    background: var(--ink-3);
+  }
+  .chip.programa i {
+    background: var(--ok);
+  }
+  .chip.ponte i {
+    background: var(--tool);
+  }
+  .chip code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 12.5px;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .board {
+    margin-inline: auto;
+  }
+  .fit {
+    overflow: hidden;
+  }
+  .board {
+    position: relative;
+    width: 1000px;
+    height: 600px;
+    zoom: var(--gm-zoom, 1);
+  }
+  .band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 12px;
+    background: var(--raised);
+    border: 1px dashed var(--line-2);
+  }
+  .band span {
+    position: absolute;
+    right: 12px;
+    bottom: 5px;
+    font: 600 11px var(--font-sans);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .band.org {
+    top: 22px;
+    height: 100px;
+  }
+  .band.acervo {
+    top: 250px;
+    height: 100px;
+  }
+  .band.programa {
+    top: 470px;
+    height: 100px;
+  }
+  .edges {
+    position: absolute;
+    inset: 0;
+    width: 1000px;
+    height: 600px;
+    overflow: visible;
+  }
+  .edge .line {
+    fill: none;
+    stroke: var(--arrow);
+    stroke-width: 1.6;
+    transition:
+      opacity 0.2s ease,
+      stroke 0.2s ease;
+  }
+  .edge.ponte .line {
+    stroke: var(--tool);
+  }
+  .edge.org .line {
+    stroke: var(--signal);
+  }
+  .edge.programa .line {
+    stroke: var(--ok);
+  }
+  .edge.gov .line {
+    stroke: var(--arrow);
+    stroke-dasharray: 3 4;
+  }
+  .edge .hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 14;
+  }
+  #gm-ah path {
+    fill: var(--arrow);
+  }
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line-3);
+    background: var(--night);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .node b {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .node span {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .node code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  .node b::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 6px 1px 0;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .node.org b::before {
+    background: var(--signal);
+  }
+  .node.programa b::before {
+    background: var(--ok);
+  }
+  .node:hover,
+  .node.on {
+    border-color: var(--signal);
+  }
+  .elabel {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 1px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    color: var(--ink-2);
+    font: 500 10.5px var(--font-mono);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .elabel.ponte {
+    color: var(--tool-ink);
+  }
+  .elabel:hover,
+  .elabel.on {
+    border-color: var(--signal);
+    color: var(--ink);
+  }
+  .gm.dim .node:not(.lit),
+  .gm.dim .elabel:not(.lit) {
+    opacity: 0.25;
+  }
+  .gm.dim .edge:not(.lit) .line {
+    opacity: 0.15;
+  }
+  .edge.lit .line {
+    stroke-width: 2.4;
+  }
+  .stack {
+    display: none;
+  }
+  @container (max-width: 700px) {
+    .fit {
+      display: none;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stack p {
+      margin: 0 0 6px;
+      font: 600 11px var(--font-sans);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .stack-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stack .node,
+    .stack .elabel {
+      position: static;
+      transform: none;
+      width: auto;
+      white-space: normal;
+    }
+    .stack .node {
+      flex: 1 1 140px;
+    }
+    .stack .elabel {
+      font-size: 11.5px;
+      padding: 4px 8px;
+    }
+  }
+  .panel {
+    padding: 20px 22px;
+    border-radius: 14px;
+    border: 1px solid var(--line-2);
+    background: var(--raised);
+    font-size: 14px;
+    color: var(--ink-2);
+    min-height: 120px;
+  }
+  .panel h3 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .panel h3 code {
+    font-size: 13px;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--ink);
+  }
+  .panel p {
+    margin: 8px 0 0;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 28px;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card:has(.card-rels[hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .card:has(.card-rels[hidden]) .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px 28px;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .count {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--signal-wash);
+    color: var(--signal-ink);
+    font-size: 13px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .desc {
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 60ch;
+    text-wrap: pretty;
+  }
+  .facts {
+    margin: 16px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .facts dt {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .facts dd {
+    margin: 3px 0 0;
+  }
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .examples :global(code) {
+    font-size: 12px;
+  }
+  .rels-h,
+  .plan-h {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .rels-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .rels-list :global(.rel) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    width: 100%;
+    padding: 9px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 13.5px var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+  }
+  .rels-list :global(.rel:hover) {
+    background: var(--hover);
+  }
+  .rels-list :global(.rel .here) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .rels-list :global(.rel .type) {
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--line-3);
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 11.5px var(--font-mono);
+  }
+  .rels-list :global(.rel .type.tool) {
+    border-color: var(--tool-line);
+    background: var(--tool-wash);
+    color: var(--tool-ink);
+  }
+  .rels-list :global(.rel .arrow) {
+    color: var(--arrow);
+  }
+  @container (max-width: 760px) {
+    .card {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+  .plan {
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--code-bg);
+    border: 1px solid var(--line-2);
+    font-size: 11.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ink-soft);
+  }
+  .hint {
+    color: var(--ink-3);
+  }
+</style>
+
+<script>
+  interface Panels {
+    nodes: Record<string, { title: string; count: string; desc: string; examples: string; rels: { id: string; from: string; to: string; type: string; tool: boolean; here: string }[] }>;
+    edges: Record<string, { title: string; count: string; desc: string; rule: string; search: string; modes: Record<string, number> | null; ends: string[] }>;
+    queries: Record<string, { nodes: string[]; edges: string[] }>;
+  }
+
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const panels = JSON.parse(root.dataset.panels ?? "{}") as Panels;
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s);
+    const all = <T extends Element>(s: string) => [...root.querySelectorAll<T>(s)];
+    const card = q<HTMLElement>("[data-card]");
+    const hint = q<HTMLElement>("[data-hint]");
+    const set = (sel: string, text: string) => {
+      const el = q<HTMLElement>(sel);
+      if (el) el.textContent = text;
+    };
+    const show = (sel: string, on: boolean) => {
+      const el = q<HTMLElement>(sel);
+      if (el) el.hidden = !on;
+    };
+
+    const light = (nodes: string[], edges: string[]): void => {
+      const dim = nodes.length > 0 || edges.length > 0;
+      root.classList.toggle("dim", dim);
+      all<HTMLElement>("[data-node]").forEach((n) => n.classList.toggle("lit", nodes.includes(n.dataset.node ?? "")));
+      all<Element>("[data-edge]").forEach((e) => e.classList.toggle("lit", edges.includes((e as HTMLElement).dataset.edge ?? "")));
+    };
+    const mark = (attr: string, id: string | null): void => {
+      all<HTMLElement>("[data-node], .elabel").forEach((el) => el.classList.remove("on"));
+      if (id) all<HTMLElement>(`[${attr}="${id}"]`).forEach((el) => el.classList.add("on"));
+    };
+
+    const openNode = (id: string): void => {
+      const p = panels.nodes[id];
+      if (!p || !card) return;
+      hint && (hint.hidden = true);
+      card.hidden = false;
+      set("[data-title]", p.title);
+      set("[data-count]", p.count);
+      set("[data-desc]", p.desc);
+      const ex = q<HTMLElement>("[data-examples]");
+      ex?.replaceChildren(
+        ...p.examples.split(" · ").map((t) => {
+          const c = document.createElement("code");
+          c.textContent = t;
+          return c;
+        }),
+      );
+      show("[data-examples-wrap]", true);
+      show("[data-modes-wrap]", false);
+      show("[data-rule-wrap]", false);
+      show("[data-search-wrap]", false);
+      const list = q<HTMLElement>("[data-rels]");
+      if (list) {
+        list.replaceChildren(
+          ...p.rels.map((r) => {
+            const li = document.createElement("li");
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "rel";
+            const part = (text: string, cls: string): HTMLElement => {
+              const el = document.createElement(cls.startsWith("type") ? "code" : "span");
+              el.className = cls;
+              el.textContent = text;
+              return el;
+            };
+            b.append(
+              part(r.from, r.here === "from" || r.here === "both" ? "here" : ""),
+              part("→", "arrow"),
+              part(r.type, r.tool ? "type tool" : "type"),
+              part("→", "arrow"),
+              part(r.to, r.here === "to" || r.here === "both" ? "here" : ""),
+            );
+            b.addEventListener("click", () => openEdge(r.id));
+            li.appendChild(b);
+            return li;
+          }),
+        );
+      }
+      show("[data-rels-wrap]", p.rels.length > 0);
+      mark("data-node", id);
+      const edges = p.rels.map((r) => r.id);
+      light([id, ...relatedNodes(edges)], edges);
+    };
+    const relatedNodes = (edges: string[]): string[] => edges.flatMap((e) => panels.edges[e]?.ends ?? []);
+
+    const openEdge = (id: string): void => {
+      const p = panels.edges[id];
+      if (!p || !card) return;
+      hint && (hint.hidden = true);
+      card.hidden = false;
+      set("[data-title]", p.title);
+      set("[data-count]", p.count);
+      set("[data-desc]", p.desc);
+      show("[data-examples-wrap]", false);
+      set("[data-rule]", p.rule);
+      show("[data-rule-wrap]", true);
+      set("[data-search]", p.search);
+      show("[data-search-wrap]", true);
+      set("[data-modes]", p.modes ? Object.entries(p.modes).map(([m, n]) => `${m} ${n.toLocaleString(root.dataset.locale)}`).join(" · ") : "");
+      show("[data-modes-wrap]", !!p.modes);
+      show("[data-rels-wrap]", false);
+      mark("data-edge", id);
+      light(relatedNodes([id]), [id]);
+    };
+
+    all<HTMLElement>("[data-node]").forEach((n) => n.addEventListener("click", () => openNode(n.dataset.node ?? "")));
+    all<Element>("[data-edge]").forEach((e) => e.addEventListener("click", () => openEdge((e as HTMLElement).dataset.edge ?? "")));
+
+    let mode = "model";
+    const setLayer = (layer: string): void => {
+      all<HTMLElement>("[data-layer]").forEach((b) => b.tagName === "BUTTON" && b.classList.contains("chip") && b.setAttribute("aria-checked", String(b.dataset.layer === layer)));
+      if (layer === "all") return light([], []);
+      const nodes = all<HTMLElement>("[data-node]").filter((n) => n.dataset.layer === layer).map((n) => n.dataset.node ?? "");
+      const edges = all<HTMLElement>(".elabel").filter((e) => e.dataset.kind === layer || (layer === "org" && e.dataset.kind === "gov")).map((e) => e.dataset.edge ?? "");
+      light(layer === "ponte" ? relatedNodes(edges) : nodes, edges);
+    };
+    all<HTMLButtonElement>(".chip[data-layer]").forEach((b) => b.addEventListener("click", () => setLayer(b.dataset.layer ?? "all")));
+
+    const setQuery = (id: string): void => {
+      all<HTMLButtonElement>(".chip[data-query]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.query === id)));
+      all<HTMLElement>("[data-query-card]").forEach((c) => (c.hidden = c.dataset.queryCard !== id));
+      const p = panels.queries[id];
+      if (p) light(p.nodes, p.edges);
+      mark("data-node", null);
+    };
+    all<HTMLButtonElement>(".chip[data-query]").forEach((b) => b.addEventListener("click", () => setQuery(b.dataset.query ?? "")));
+
+    all<HTMLButtonElement>("[data-mode]").forEach((b) =>
+      b.addEventListener("click", () => {
+        mode = b.dataset.mode ?? "model";
+        all<HTMLButtonElement>("[data-mode]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+        all<HTMLElement>("[data-only]").forEach((el) => (el.hidden = el.dataset.only !== mode));
+        if (mode === "queries") setQuery(q<HTMLButtonElement>('.chip[data-query][aria-checked="true"]')?.dataset.query ?? "sobre");
+        else setLayer("all");
+      }),
+    );
+
+    const fit = q<HTMLElement>("[data-fit]");
+    if (fit) {
+      const resize = (): void => {
+        const w = fit.clientWidth;
+        if (w > 0) fit.style.setProperty("--gm-zoom", String(Math.min(1, w / 1000)));
+      };
+      resize();
+      new ResizeObserver(resize).observe(fit);
+    }
+  }
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-graph-model]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

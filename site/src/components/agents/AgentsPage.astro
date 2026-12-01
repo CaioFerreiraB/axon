@@ -264,13 +264,21 @@ const T: {
         <div class="panel" role="tabpanel" id={`panel-${agent.id}`} aria-labelledby={`tab-${agent.id}`} hidden={i !== 0} tabindex="0">
           <div class="intro">
             <div>
-              <h2 class="h2">{agent.name}</h2>
+              <h2 class="h2" id={agent.id}>{agent.name}</h2>
               <p class="chips">
                 <span class="chip"><i class="v" />pack <code>{agent.pack}</code></span>
                 <span class="chip"><i />flow <code>{agent.flow}</code></span>
               </p>
             </div>
-            <p class="atext">{agent.text}</p>
+            <div>
+              <p class="atext">{agent.text}</p>
+              {agent.id === "scouting" && (
+                <a class="deep" href={href(lang, "agents", lang === "pt" ? "escotismo/" : "scouting/")}>
+                  {lang === "pt" ? "O pack por dentro: taxonomia, grafo de domínio e avaliação" : "The pack inside out: taxonomy, domain graph and evaluation"}
+                  <Icon name="arrow" size={15} stroke={2} />
+                </a>
+              )}
+            </div>
           </div>
 
           <figure class="path" aria-label={T.path}>
@@ -431,6 +439,30 @@ const T: {
     line-height: 1.6;
     color: var(--ink-2);
     text-wrap: pretty;
+  }
+  .deep {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--tool-line);
+    background: var(--tool-wash);
+    color: var(--ink);
+    font-weight: 550;
+    text-decoration: none;
+    transition: border-color 0.16s ease;
+  }
+  .deep:hover {
+    border-color: var(--tool);
+    color: var(--ink);
+  }
+  .deep :global(svg) {
+    transition: transform 0.2s var(--ease-out);
+  }
+  .deep:hover :global(svg) {
+    transform: translateX(3px);
   }
   .path {
     margin: 48px 0 0;

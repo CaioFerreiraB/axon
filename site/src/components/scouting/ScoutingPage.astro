@@ -1,0 +1,514 @@
+---
+// O pack de escotismo por dentro: a taxonomia, a ingestão, o grafo de domínio, um caso real, o caminho da pergunta, a
+// validação e a avaliação. Números do retrato do artefato (src/data/scouting.json, gerado por scripts/scouting-snapshot.py).
+import Base from "../../layouts/Base.astro";
+import Icon from "../ui/Icon.astro";
+import CaseGraph from "./CaseGraph.astro";
+import GraphModel from "./GraphModel.astro";
+import Taxonomy from "./Taxonomy.astro";
+import data from "../../data/scouting.json";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === "pt";
+const n = (v: number) => v.toLocaleString(pt ? "pt-BR" : "en");
+const c = data.corpus;
+const g = data.graph;
+const rec = g.records as Record<string, number>;
+const entitiesTotal = Object.values(g.entities as Record<string, number>).reduce((a, b) => a + b, 0) - ((g.entities as Record<string, number>).doc ?? 0);
+const taxonomyCats = new Set(data.taxonomy.map((e) => e.categoria)).size;
+const taxonomyTypes = new Set(data.taxonomy.map((e) => e.id)).size;
+
+const EVAL = [
+  { id: "acervo", value: 0.9549, n: 48, label: pt ? "Acervo" : "Collection", text: pt ? "perguntas escritas lendo os PDFs, com fatos conferidos no texto; metade de controle" : "questions written by reading the PDFs, with facts checked in the text; half of them controls" },
+  { id: "regressao", value: 0.9696, n: 28, label: pt ? "Regressão" : "Regression", text: pt ? "as perguntas que já falharam, incluindo as do teste no ambiente de desenvolvimento" : "the questions that have failed before, including those from the development test" },
+  { id: "sintese", value: 0.9487, n: 13, label: pt ? "Síntese" : "Synthesis", text: pt ? "perguntas sobre decisões e eleições ao longo dos anos, respondidas pelas atas" : "questions about decisions and elections over the years, answered by the minutes" },
+  { id: "programa", value: 0.9091, n: 33, label: pt ? "Programa e adultos" : "Programme and adults", text: pt ? "doze formas de pergunta sobre ramos, cargos e áreas, escritas antes do grafo" : "twelve question shapes about branches, roles and areas, written before the graph" },
+];
+
+const T = pt
+  ? {
+      title: "O pack de escotismo, por dentro.",
+      lede: "Como um acervo de centenas de PDFs normativos vira respostas citadas: a taxonomia que classifica cada documento, a ingestão que lê a página como ela é, o grafo que liga órgãos, normas e atas, e a avaliação que mede cada mudança.",
+      meta: "Como funciona o pack de escotismo do Axon: taxonomia do acervo, ingestão, grafo de domínio interativo, consultas com nome, caminho da pergunta e avaliação.",
+      back: "Agents",
+      fichaTitle: "Ficha técnica",
+      ficha: [
+        [n(c.documents), `documentos, ${n(c.current)} vigentes`],
+        [n(c.chunks), "trechos no índice"],
+        [n(entitiesTotal), "entidades curadas"],
+        [n(rec.edge), "relações no grafo"],
+        [n(rec.event), `eventos de ata, ${g.events_from.slice(0, 4)}–${g.events_to.slice(0, 4)}`],
+      ],
+      taxTitle: "Uma taxonomia decide o que cada documento é.",
+      taxText: `Todo arquivo do acervo mora numa pasta <code>categoria/subcategoria/nível</code>, e a pasta diz o tipo semântico do documento. São ${taxonomyCats} categorias e ${taxonomyTypes} tipos. A taxonomia é a única tipologia: dela saem o perfil de estrutura da leitura, os filtros de órgão e de abrangência da busca e, no grafo, quem emitiu o documento, para quem ele vale e de que área ele é.`,
+      ingTitle: "Do PDF ao trecho, sem perder a página.",
+      ingText: "A ingestão roda fora da plataforma, na máquina de quem cuida do acervo, e grava um artefato que vai dentro do pacote: nenhum modelo baixado em runtime, nenhum PDF no servidor.",
+      ing: [
+        ["Catálogo", "cada documento com a pasta da taxonomia, a fonte, o sha256 e a linhagem de versões; a vigência sai das datas"],
+        ["Leitura", "PDFium, com a ordem de leitura pela geometria: colunas uma a uma, títulos pela tipografia, cabeçalhos corridos fora; digitalizados por transcrição revisada"],
+        ["Árvore", "o tipo escolhe o perfil (artigos, regras, ata, especialidades, progressão): capítulo, seção, artigo, regra, item de pauta, especialidade"],
+        ["Trechos", "janelas de 250 a 450 tokens que não cortam frase, teto de 512 do modelo; um artigo longo vira partes com o caput"],
+        ["Índice", "denso multilingual-e5-small em ONNX, no processo, e BM25 com stemmer português; ids determinísticos"],
+        ["Grafo e fichas", "as fichas das atas, extraídas offline e conferidas item por item contra a página, e o grafo montado sem modelo"],
+      ],
+      graphTitle: "Um grafo liga o que a busca sozinha não liga.",
+      graphText: "A busca por semelhança acha o trecho que fala parecido com a pergunta. Ela não sabe que a Diretoria Regional de São Paulo é uma diretoria regional, que o Estatuto vale para a região, nem que uma resolução de 2021 alterou uma regra que hoje tem outro número. O grafo sabe, e cada aresta guarda a fonte que a justifica.",
+      graphNotes: [
+        ["Organização", "tipos e instâncias de instituições e órgãos, cargos e as relações de governança, curados com fonte"],
+        ["Acervo", "versões de documento, unidades da árvore e eventos das atas, derivados do artefato"],
+        ["Programa", "ramos, seções, áreas e conceitos, curados, ligados à taxonomia"],
+        ["Ponte", "SOBRE, DE, APLICA_SE_A, EMITIDO_POR e DE_AREA: onde o texto encontra a organização"],
+      ],
+      caseTitle: "Um caso real: a Diretoria Regional.",
+      caseText: "A pergunta que motivou o grafo das normas: a busca sozinha punha o artigo certo do Estatuto em 448º lugar na busca densa e em 1.273º no BM25, abafado pelas atas, que são 36% dos trechos. Percorra o subgrafo de verdade, passo a passo.",
+      askTitle: "O caminho de uma pergunta.",
+      askText: "O pack roda no flow <code>rag_first</code> do motor: o plano do grafo entra à frente da busca, e uma única chamada de geração responde com as fontes.",
+      ask: [
+        ["Derivação", "o dia de referência é o de Brasília; a pergunta vira ramos, tipos citados, período, órgão emissor ou assunto, as entidades reconhecidas e um plano de consultas pela forma da pergunta (para cada ramo, interseção, lista, linha do tempo)"],
+        ["Grafo primeiro", "o executor roda o plano e entrega a evidência: até 3 documentos por consulta e 3 trechos por documento, escolhidos pelos termos da pergunta, em até 8 das 20 vagas"],
+        ["Busca híbrida", "o resto das vagas vem da busca densa e esparsa fundidas, uma por ramo quando a pergunta pede cada ramo; a busca filtrada vazia é refeita sem os filtros de órgão"],
+        ["Reordenação", "pelos metadados, sem pesos: o grafo à frente, depois vigente, do ramo, do tipo sugerido"],
+        ["Geração", "uma chamada de modelo, com os trechos identificados pelo documento, a seção e a página, e as prioridades de fonte do prompt"],
+      ],
+      valTitle: "Nenhuma citação inventada.",
+      val: [
+        ["citation_integrity", "só fica a citação de um trecho que esteve no contexto; as válidas viram [n] com a proveniência e o link para o PDF na página, também durante o streaming"],
+        ["validity_notice", "avisa quando a resposta cita uma fonte que não estava vigente na data da pergunta, sem repetir o que o modelo já disse"],
+      ],
+      evalTitle: "Cada mudança é medida.",
+      evalText: "O fact_recall é a fração dos fatos esperados que aparecem no texto dos trechos entregues ao modelo. Quatro conjuntos rodam na CI do pack, com o índice real; toda correção da busca mostra o antes e o depois, por item.",
+      evalLabel: "fact_recall por conjunto de avaliação, de 0 a 1",
+      items: "perguntas",
+      flow: "rag_first",
+      more: "Como funciona um pack",
+    }
+  : {
+      title: "The scouting pack, inside out.",
+      lede: "How a collection of hundreds of normative PDFs becomes cited answers: the taxonomy that classifies each document, the ingestion that reads the page as it is, the graph that links bodies, norms and minutes, and the evaluation that measures every change.",
+      meta: "How Axon's scouting pack works: collection taxonomy, ingestion, interactive domain graph, named queries, the path of a question and evaluation.",
+      back: "Agents",
+      fichaTitle: "Fact sheet",
+      ficha: [
+        [n(c.documents), `documents, ${n(c.current)} in force`],
+        [n(c.chunks), "passages in the index"],
+        [n(entitiesTotal), "curated entities"],
+        [n(rec.edge), "relations in the graph"],
+        [n(rec.event), `minutes events, ${g.events_from.slice(0, 4)}–${g.events_to.slice(0, 4)}`],
+      ],
+      taxTitle: "A taxonomy decides what each document is.",
+      taxText: `Every file in the collection lives in a <code>category/subcategory/level</code> folder, and the folder says the document's semantic type. There are ${taxonomyCats} categories and ${taxonomyTypes} types. The taxonomy is the only typology: from it come the reading's structure profile, the search's body and scope filters and, in the graph, who issued the document, whom it applies to and which area it belongs to.`,
+      ingTitle: "From PDF to passage, without losing the page.",
+      ingText: "Ingestion runs outside the platform, on the machine of whoever curates the collection, and writes an artifact that ships inside the package: no model downloaded at runtime, no PDF on the server.",
+      ing: [
+        ["Catalog", "each document with its taxonomy folder, source, sha256 and version lineage; validity comes from the dates"],
+        ["Reading", "PDFium, with reading order from geometry: columns one at a time, titles from typography, running headers out; scanned files by reviewed transcription"],
+        ["Tree", "the type picks the profile (articles, rules, minutes, merit badges, progression): chapter, section, article, rule, agenda item, merit badge"],
+        ["Passages", "250 to 450 token windows that never cut a sentence, the model's 512 ceiling; a long article becomes parts carrying its heading"],
+        ["Index", "dense multilingual-e5-small in ONNX, in process, and BM25 with a Portuguese stemmer; deterministic ids"],
+        ["Graph and summaries", "minutes summaries, extracted offline and checked item by item against the page, and the graph built without a model"],
+      ],
+      graphTitle: "A graph links what search alone cannot.",
+      graphText: "Similarity search finds the passage that sounds like the question. It does not know that the São Paulo Regional Board is a regional board, that the Statute applies to the region, or that a 2021 resolution amended a rule that has another number today. The graph does, and each edge keeps the source that justifies it.",
+      graphNotes: [
+        ["Organization", "types and instances of institutions and bodies, roles and governance relations, curated with sources"],
+        ["Collection", "document versions, tree units and minutes events, derived from the artifact"],
+        ["Programme", "branches, sections, areas and concepts, curated, tied to the taxonomy"],
+        ["Bridge", "SOBRE, DE, APLICA_SE_A, EMITIDO_POR and DE_AREA: where the text meets the organization"],
+      ],
+      caseTitle: "A real case: the Regional Board.",
+      caseText: "The question that motivated the norms graph: search alone put the right Statute article in 448th place in dense search and 1,273rd in BM25, drowned by the minutes, which are 36% of the passages. Walk through the real subgraph, step by step.",
+      askTitle: "The path of a question.",
+      askText: "The pack runs on the engine's <code>rag_first</code> flow: the graph's plan goes ahead of search, and a single generation call answers with the sources.",
+      ask: [
+        ["Derivation", "the reference day is Brasília's; the question becomes branches, cited types, period, issuing or subject body, the recognized entities and a query plan from the question's shape (each branch, intersection, list, timeline)"],
+        ["Graph first", "the executor runs the plan and delivers the evidence: up to 3 documents per query and 3 passages per document, picked by the question's terms, in up to 8 of the 20 slots"],
+        ["Hybrid search", "the remaining slots come from fused dense and sparse search, one per branch when the question asks about each branch; an empty filtered search is redone without the body filters"],
+        ["Reranking", "by metadata, without weights: the graph first, then in force, on-branch, suggested type"],
+        ["Generation", "one model call, with passages identified by document, section and page, and the prompt's source priorities"],
+      ],
+      valTitle: "No invented citation.",
+      val: [
+        ["citation_integrity", "only citations of passages that were in the context survive; valid ones become [n] with provenance and a link to the PDF at the page, while streaming too"],
+        ["validity_notice", "warns when the answer cites a source not in force on the question's date, without repeating what the model already said"],
+      ],
+      evalTitle: "Every change is measured.",
+      evalText: "fact_recall is the share of expected facts that show up in the text of the passages delivered to the model. Four sets run in the pack's CI, with the real index; every search fix shows the before and after, per item.",
+      evalLabel: "fact_recall per evaluation set, from 0 to 1",
+      items: "questions",
+      flow: "rag_first",
+      more: "How a pack works",
+    };
+---
+
+<Base lang={lang} section="agents" title={T.title.replace(/\.$/, "")} description={T.meta} alternate={pt ? href("en", "agents", "scouting/") : href("pt", "agents", "escotismo/")}>
+  <header class="wrap top">
+    <a class="back" href={href(lang, "agents") + "#scouting"}><Icon name="arrow" size={14} class="flip" />{T.back}</a>
+    <div class="top-grid">
+      <div>
+        <h1 class="display small">{T.title}</h1>
+        <p class="lede">{T.lede}</p>
+      </div>
+      <dl class="ficha" aria-label={T.fichaTitle}>
+        {
+          T.ficha.map(([v, l]) => (
+            <div>
+              <dt>{l}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </header>
+
+  <section class="wrap sec" aria-labelledby="sc-tax">
+    <div class="sec-head">
+      <h2 class="h2" id="sc-tax">{T.taxTitle}</h2>
+      <p set:html={T.taxText} />
+    </div>
+    <Taxonomy lang={lang} />
+  </section>
+
+  <section class="wrap sec" aria-labelledby="sc-ing">
+    <div class="sec-head">
+      <h2 class="h2" id="sc-ing">{T.ingTitle}</h2>
+      <p>{T.ingText}</p>
+    </div>
+    <ol class="pipe">
+      {
+        T.ing.map(([t, d], i) => (
+          <li>
+            <span class="pn">{i + 1}</span>
+            <b>{t}</b>
+            <p>{d}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="sc-graph">
+    <div class="sec-head">
+      <h2 class="h2" id="sc-graph">{T.graphTitle}</h2>
+      <p>{T.graphText}</p>
+    </div>
+    <GraphModel lang={lang} />
+    <dl class="notes">
+      {
+        T.graphNotes.map(([t, d]) => (
+          <div>
+            <dt>{t}</dt>
+            <dd>{d}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="sc-case">
+    <div class="sec-head">
+      <h2 class="h2" id="sc-case">{T.caseTitle}</h2>
+      <p>{T.caseText}</p>
+    </div>
+    <CaseGraph lang={lang} />
+  </section>
+
+  <section class="wrap sec" aria-labelledby="sc-ask">
+    <div class="sec-head">
+      <h2 class="h2" id="sc-ask">{T.askTitle}</h2>
+      <p set:html={T.askText} />
+    </div>
+    <ol class="pipe ask">
+      {
+        T.ask.map(([t, d], i) => (
+          <li>
+            <span class="pn">{i + 1}</span>
+            <b>{t}</b>
+            <p>{d}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="val">
+      <h3>{T.valTitle}</h3>
+      <dl>
+        {
+          T.val.map(([t, d]) => (
+            <div>
+              <dt><code>{t}</code></dt>
+              <dd>{d}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="sc-eval">
+    <div class="sec-head">
+      <h2 class="h2" id="sc-eval">{T.evalTitle}</h2>
+      <p>{T.evalText}</p>
+    </div>
+    <figure class="bars" aria-label={T.evalLabel}>
+      <figcaption>{T.evalLabel}</figcaption>
+      <ul>
+        {
+          EVAL.map((e) => (
+            <li title={`${e.label}: ${e.value.toLocaleString(pt ? "pt-BR" : "en", { minimumFractionDigits: 4 })}`}>
+              <div class="bl">
+                <b>{e.label}</b>
+                <span>
+                  {e.n} {T.items} · {e.text}
+                </span>
+              </div>
+              <div class="track" aria-hidden="true">
+                <i style={`width:${(e.value * 100).toFixed(2)}%`} />
+              </div>
+              <span class="bv">{e.value.toLocaleString(pt ? "pt-BR" : "en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="axis" aria-hidden="true"><span>0</span><span>{pt ? "0,5" : "0.5"}</span><span>1</span></div>
+    </figure>
+    <a class="more" href={href(lang, "tutorials", pt ? "conceito-packs/" : "concept-packs/")}>{T.more}<Icon name="arrow" size={15} stroke={2} /></a>
+  </section>
+</Base>
+
+<style>
+  .top {
+    padding-block: 56px 32px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .back :global(.flip) {
+    transform: rotate(180deg);
+  }
+  .top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 48px;
+    align-items: end;
+    margin-top: 24px;
+  }
+  .display.small {
+    font-size: clamp(2.6rem, 5vw, 4.4rem);
+  }
+  .top .lede {
+    margin: 24px 0 0;
+    max-width: 60ch;
+  }
+  .ficha {
+    margin: 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .ficha div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .ficha dt {
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .ficha dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .sec-head :global(code) {
+    font-size: 14px;
+  }
+  .pipe {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pipe li {
+    position: relative;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+  }
+  .pn {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--signal);
+    color: var(--signal-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .pipe b {
+    display: block;
+    margin-top: 12px;
+    font-size: 17px;
+  }
+  .pipe p {
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 24px;
+    margin: 32px 0 0;
+  }
+  .notes dt {
+    font-weight: 600;
+  }
+  .notes dd {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+  .val {
+    margin-top: 40px;
+  }
+  .val h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+  .val dl {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .val dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .val dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .bars {
+    margin: 0;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+  }
+  figcaption {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 16px;
+  }
+  .bars ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 52px;
+    gap: 16px;
+    align-items: center;
+  }
+  .bl b {
+    display: block;
+    font-size: 15px;
+  }
+  .bl span {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .track {
+    height: 14px;
+    border-radius: 0 4px 4px 0;
+    background: var(--hover);
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--signal);
+  }
+  .bv {
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .axis {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 52px;
+    gap: 16px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .axis span:first-child {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .axis span:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .axis span:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  @media (max-width: 900px) {
+    .pipe {
+      grid-template-columns: 1fr;
+    }
+    .top-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .val dl div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .bars li {
+      grid-template-columns: minmax(0, 1fr) 52px;
+    }
+    .bl {
+      grid-column: 1 / -1;
+    }
+    .axis {
+      display: none;
+    }
+  }
+</style>

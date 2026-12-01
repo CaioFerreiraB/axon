@@ -1,0 +1,543 @@
+---
+// A taxonomia como diagrama de árvore: raiz → categoria → entrada (tipo, subcategoria, nível) → região ou unidade local →
+// documentos. Os ramos abrem e fecham com um clique; a árvore é recalculada (folhas em linhas, pais no meio dos filhos)
+// e os nós deslizam para o lugar novo. Folhas grandes mostram 12 documentos e um nó "+N" que abre o resto.
+import data from "../../data/scouting.json";
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === "pt";
+const roles = data.roles as Record<string, string>;
+const docs = data.documents as { t: string; d: string | null; s: string; f: string }[];
+const PLACES: Record<string, string> = {
+  "sao-paulo": "São Paulo",
+  "grupo-escoteiro-professora-inah-de-mello-147-sp": "GE Professora Inah de Mello",
+};
+const place = (slug: string) => PLACES[slug] ?? slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+interface TNode {
+  id: string;
+  label: string;
+  kind: "root" | "cat" | "entry" | "place" | "doc";
+  count?: number;
+  role?: string;
+  level?: string | null;
+  year?: string;
+  revoked?: boolean;
+  children?: TNode[];
+}
+const docNode = (d: (typeof docs)[number], id: string): TNode => ({ id, label: d.t, kind: "doc", year: d.d?.slice(0, 4), revoked: d.s !== "vigente" });
+const sortDocs = (list: typeof docs) => [...list].sort((a, b) => (b.d ?? "").localeCompare(a.d ?? "") || a.t.localeCompare(b.t));
+
+const categories = [...new Set(data.taxonomy.map((e) => e.categoria))].map((categoria, ci): TNode => {
+  const entries = data.taxonomy
+    .filter((e) => e.categoria === categoria)
+    .map((e, ei): TNode => {
+      const mine = docs.filter((d) => d.f === e.pasta || d.f.startsWith(`${e.pasta}/`));
+      const groups = new Map<string, typeof docs>();
+      for (const d of mine) {
+        const rest = d.f === e.pasta ? "" : d.f.slice(e.pasta.length + 1);
+        groups.set(rest, [...(groups.get(rest) ?? []), d]);
+      }
+      const id = `c${ci}e${ei}`;
+      const direct = groups.get("") ?? [];
+      const places = [...groups.entries()].filter(([rest]) => rest);
+      const children: TNode[] = [
+        ...places.map(([rest, list], pi) => ({
+          id: `${id}p${pi}`,
+          label: rest.split("/").map(place).join(" · "),
+          kind: "place" as const,
+          count: list.length,
+          children: sortDocs(list).map((d, di) => docNode(d, `${id}p${pi}d${di}`)),
+        })),
+        ...sortDocs(direct).map((d, di) => docNode(d, `${id}d${di}`)),
+      ];
+      return { id, label: e.subcategoria ?? e.tipo, kind: "entry", count: mine.length, role: roles[e.id], level: e.nivel ?? null, children };
+    })
+    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
+  return { id: `c${ci}`, label: categoria, kind: "cat", count: entries.reduce((s, e) => s + (e.count ?? 0), 0), children: entries };
+}).sort((a, b) => (b.count ?? 0) - (a.count ?? 0) || a.label.localeCompare(b.label));
+
+const tree: TNode = { id: "root", label: pt ? "Acervo" : "Collection", kind: "root", count: docs.length, children: categories };
+const L = pt
+  ? { label: "Diagrama de árvore da taxonomia do acervo", hint: "Clique numa categoria para abrir os ramos.", collapse: "Recolher tudo", more: (n: number) => `+${n} documentos`, revoked: "revogado", empty: "sem documentos" }
+  : { label: "Tree diagram of the collection taxonomy", hint: "Click a category to open its branches.", collapse: "Collapse all", more: (n: number) => `+${n} documents`, revoked: "repealed", empty: "no documents" };
+---
+
+<div class="td" data-tax-diagram data-tree={JSON.stringify(tree)} data-labels={JSON.stringify({ more: L.more(0).replace("0", "{n}"), revoked: L.revoked, empty: L.empty })}>
+  <div class="td-bar">
+    <p>{L.hint}</p>
+    <button type="button" data-td-collapse>{L.collapse}</button>
+  </div>
+  <div class="td-stage" role="tree" aria-label={L.label} data-td-stage>
+    <svg class="td-edges" data-td-edges aria-hidden="true"></svg>
+  </div>
+</div>
+
+<style>
+  .td {
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 16px 20px 20px;
+  }
+  .td-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .td-bar p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-3);
+  }
+  .td-bar button {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-3);
+    background: var(--raised);
+    color: var(--ink-2);
+    font: 500 13px var(--font-sans);
+    cursor: pointer;
+  }
+  .td-stage {
+    position: relative;
+    transition: height 0.35s var(--ease-out);
+  }
+  .td-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .td-edges :global(path) {
+    fill: none;
+    stroke: var(--line-3);
+    stroke-width: 1.4;
+    transition:
+      d 0.35s var(--ease-out),
+      opacity 0.25s ease;
+  }
+  .td-edges :global(path.hot) {
+    stroke: var(--signal);
+  }
+  .td-stage :global(.tn) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 10px 0 8px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--surface);
+    color: var(--ink);
+    font: 13.5px var(--font-sans);
+    white-space: nowrap;
+    transform: translate(var(--x), calc(var(--y) - 50%));
+    transition:
+      transform 0.35s var(--ease-out),
+      opacity 0.25s ease,
+      border-color 0.16s ease,
+      background-color 0.16s ease;
+  }
+  .td-stage :global(button.tn) {
+    cursor: pointer;
+    border-color: var(--line-3);
+    background: var(--raised);
+  }
+  .td-stage :global(button.tn:hover) {
+    border-color: var(--signal);
+  }
+  .td-stage :global(button.tn[aria-expanded="true"]) {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+  }
+  .td-stage :global(.tn .dot) {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .td-stage :global(.tn.root .dot),
+  .td-stage :global(.tn.cat .dot) {
+    background: var(--signal);
+  }
+  .td-stage :global(.tn .dot.norma) {
+    background: var(--signal);
+    border-radius: 2px;
+  }
+  .td-stage :global(.tn .dot.orientacao) {
+    background: var(--tool);
+    border-radius: 2px;
+  }
+  .td-stage :global(.tn .dot.registro) {
+    background: var(--ink-3);
+    border-radius: 2px;
+  }
+  .td-stage :global(.tn .dot.comunicacao) {
+    background: transparent;
+    border: 1.5px dashed var(--ink-3);
+    border-radius: 2px;
+  }
+  .td-stage :global(.tn.root) {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .td-stage :global(.tn.cat .lbl) {
+    font-weight: 600;
+  }
+  .td-stage :global(.tn .lbl) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Rótulo longo numa coluna estreita: o texto corre como uma linha comum (o nível e a contagem seguem a última
+     palavra) e a caixa se ajusta à linha mais longa, medida no script. */
+  .td-stage :global(.tn.wrap) {
+    display: block;
+    height: auto;
+    min-height: 28px;
+    padding: 5px 10px 5px 23px;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: start;
+  }
+  .td-stage :global(.tn.wrap .dot) {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    margin-top: -4px;
+  }
+  .td-stage :global(.tn.wrap .lbl) {
+    display: inline;
+  }
+  .td-stage :global(.tn.wrap .lvl),
+  .td-stage :global(.tn.wrap .cnt) {
+    display: inline-block;
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  .td-stage :global(.tn .cnt),
+  .td-stage :global(.tn .yr) {
+    flex: none;
+    font-size: 12px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .td-stage :global(.tn .lvl) {
+    flex: none;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .td-stage :global(.tn.doc) {
+    height: auto;
+    min-height: 28px;
+    padding-block: 3px;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .td-stage :global(.tn.doc .lbl) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .td-stage :global(.tn.doc .rv) {
+    flex: none;
+    font-size: 11px;
+    color: var(--ink-3);
+    border: 1px solid var(--line-3);
+    border-radius: 999px;
+    padding: 0 6px;
+  }
+  .td-stage :global(button.tn.more) {
+    color: var(--signal-ink);
+    font-size: 12.5px;
+    border-style: dashed;
+  }
+  .td-stage :global(.tn.empty) {
+    color: var(--ink-3);
+  }
+  .td-stage :global(.tn.enter) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .td-stage,
+    .td-edges :global(path),
+    .td-stage :global(.tn) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  interface TNode {
+    id: string;
+    label: string;
+    kind: "root" | "cat" | "entry" | "place" | "doc" | "more";
+    count?: number;
+    role?: string;
+    level?: string | null;
+    year?: string;
+    revoked?: boolean;
+    children?: TNode[];
+  }
+  interface Placed {
+    node: TNode;
+    depth: number;
+    y: number;
+    parent: string | null;
+  }
+
+  const ROW = 34;
+  const DOC_ROW = 44;
+  const CAP = 12;
+
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const tree = JSON.parse(root.dataset.tree ?? "{}") as TNode;
+    const labels = JSON.parse(root.dataset.labels ?? "{}") as { more: string; revoked: string; empty: string };
+    const stage = root.querySelector<HTMLElement>("[data-td-stage]");
+    const svg = root.querySelector<SVGSVGElement>("[data-td-edges]");
+    if (!stage || !svg) return;
+    const open = new Set<string>(["root"]);
+    const showAll = new Set<string>();
+    const els = new Map<string, HTMLElement>();
+    const paths = new Map<string, SVGPathElement>();
+
+    const visibleChildren = (n: TNode): TNode[] => {
+      if (!open.has(n.id) || !n.children?.length) return [];
+      if (n.children.every((c) => c.kind === "doc") && n.children.length > CAP && !showAll.has(n.id)) {
+        return [...n.children.slice(0, CAP), { id: `${n.id}-more`, label: labels.more.replace("{n}", String(n.children.length - CAP)), kind: "more" }];
+      }
+      return n.children;
+    };
+
+    // Cada folha ocupa uma faixa da altura dela (mínimo ROW, ou DOC_ROW para documento); o pai fica no meio dos filhos,
+    // e a subárvore cresce se o rótulo do pai (quebrado em duas linhas) for mais alto que os filhos juntos.
+    const layout = (heightOf: (id: string) => number = () => 0): Placed[] => {
+      const placed: Placed[] = [];
+      let cursor = 0;
+      const walk = (n: TNode, depth: number, parent: string | null): number => {
+        const kids = visibleChildren(n);
+        const need = heightOf(n.id) + 8;
+        let y: number;
+        if (!kids.length) {
+          const h = Math.max(n.kind === "doc" ? DOC_ROW : ROW, need);
+          y = cursor + h / 2;
+          cursor += h;
+        }
+        else {
+          const start = cursor;
+          const from = placed.length;
+          const ys = kids.map((k) => walk(k, depth + 1, n.id));
+          const extra = need - (cursor - start);
+          if (extra > 0) {
+            for (let i = from; i < placed.length; i++) placed[i].y += extra / 2;
+            ys.forEach((_, i) => (ys[i] += extra / 2));
+            cursor += extra;
+          }
+          y = (ys[0] + ys[ys.length - 1]) / 2;
+        }
+        placed.push({ node: n, depth, y, parent });
+        return y;
+      };
+      walk(tree, 0, null);
+      stage.style.height = `${cursor + 8}px`;
+      return placed;
+    };
+
+    const make = (n: TNode): HTMLElement => {
+      const toggles = n.kind === "cat" || n.kind === "entry" || n.kind === "place" || n.kind === "more" || n.kind === "root";
+      const hasKids = n.kind === "more" || (n.children?.length ?? 0) > 0;
+      const el = document.createElement(toggles && hasKids ? "button" : "div");
+      el.className = `tn ${n.kind}${hasKids ? "" : n.kind === "entry" ? " empty" : ""}`;
+      el.setAttribute("role", "treeitem");
+      if (el instanceof HTMLButtonElement) el.type = "button";
+      const add = (tag: string, cls: string, text?: string): void => {
+        const s = document.createElement(tag);
+        s.className = cls;
+        if (text) s.textContent = text;
+        el.appendChild(s);
+      };
+      if (n.kind !== "more") add("span", `dot ${n.role ?? ""}`);
+      add("span", "lbl", n.label);
+      if (n.kind === "doc") {
+        el.title = n.label;
+        if (n.year) add("span", "yr", n.year);
+        if (n.revoked) add("span", "rv", labels.revoked);
+      } else if (n.kind !== "more") {
+        if (n.level) add("span", "lvl", n.level);
+        if (n.count !== undefined) add("span", "cnt", n.count ? String(n.count) : labels.empty);
+      }
+      if (el instanceof HTMLButtonElement) {
+        el.addEventListener("click", () => {
+          if (n.kind === "more") {
+            showAll.add(n.id.replace(/-more$/, ""));
+          } else if (open.has(n.id)) {
+            const close = (x: TNode): void => {
+              open.delete(x.id);
+              x.children?.forEach(close);
+            };
+            close(n);
+          } else open.add(n.id);
+          render();
+        });
+      }
+      el.classList.add("enter");
+      return el;
+    };
+
+    function render(): void {
+      const visible = layout();
+      const width = stage.clientWidth;
+      const keep = new Set(visible.map((p) => p.node.id));
+      els.forEach((el, id) => {
+        if (!keep.has(id)) {
+          el.remove();
+          els.delete(id);
+        }
+      });
+      const fresh: HTMLElement[] = [];
+      // 1) cria os nós e mede a largura natural de cada coluna.
+      for (const p of visible) {
+        let el = els.get(p.node.id);
+        if (!el) {
+          el = make(p.node);
+          els.set(p.node.id, el);
+          stage!.appendChild(el);
+          fresh.push(el);
+          const parentEl = p.parent ? els.get(p.parent) : undefined;
+          if (parentEl) {
+            el.style.setProperty("--x", parentEl.style.getPropertyValue("--x"));
+            el.style.setProperty("--y", parentEl.style.getPropertyValue("--y"));
+            void el.offsetWidth;
+          }
+        }
+        el.style.maxWidth = p.node.kind === "doc" ? "320px" : "none";
+        el.style.width = "";
+        el.classList.remove("wrap");
+      }
+      const leaf = (p: Placed) => p.node.kind === "doc" || p.node.kind === "more";
+      const natural: number[] = [];
+      for (const p of visible) {
+        if (leaf(p)) continue;
+        natural[p.depth] = Math.max(natural[p.depth] ?? 0, els.get(p.node.id)!.offsetWidth);
+      }
+      const deepest = Math.max(...visible.map((p) => p.depth));
+      const leafWidth: number[] = [];
+      for (const p of visible) {
+        if (!leaf(p)) continue;
+        leafWidth[p.depth] = Math.max(leafWidth[p.depth] ?? 0, els.get(p.node.id)!.offsetWidth);
+      }
+      // 2) o maior teto em que tudo cabe: primeiro o vão entre colunas estreita (40 → 20); só depois as colunas
+      //    intermediárias encolhem, se as folhas ainda ficarem sem espaço.
+      const layoutWith = (cap: number, gap: number): { cols: number[]; right: number } => {
+        const cols = [0];
+        let right = 0;
+        for (let d = 0; d <= deepest; d++) {
+          const w = d === 0 ? (natural[0] ?? 0) : Math.min(natural[d] ?? 0, cap);
+          if (d > 0) cols[d] = cols[d - 1] + Math.min(natural[d - 1] ?? 0, d - 1 === 0 ? Infinity : cap) + gap;
+          right = Math.max(right, cols[d] + Math.max(w, Math.min(leafWidth[d] ?? 0, 300)));
+        }
+        return { cols, right };
+      };
+      let cap = Math.max(...natural.slice(1).filter(Boolean), 120);
+      let gap = 40;
+      let fit = layoutWith(cap, gap);
+      while (fit.right > width && gap > 20) {
+        gap -= 4;
+        fit = layoutWith(cap, gap);
+      }
+      while (fit.right > width && cap > 120) {
+        cap -= 8;
+        fit = layoutWith(cap, gap);
+      }
+      const cols = fit.cols;
+      // 3) o rótulo que passa do teto quebra em duas linhas (nunca reticências no meio do nome); as folhas ganham a
+      //    largura delas; aí as alturas são medidas e as faixas, refeitas.
+      for (const p of visible) {
+        const el = els.get(p.node.id)!;
+        if (leaf(p)) el.style.maxWidth = `${Math.min(320, Math.max(160, width - cols[p.depth] - 4))}px`;
+        else if (p.depth > 0 && (natural[p.depth] ?? 0) > cap) {
+          el.style.maxWidth = `${cap}px`;
+          el.classList.add("wrap");
+        }
+      }
+      const range = document.createRange();
+      for (const el of els.values()) {
+        if (!el.classList.contains("wrap")) continue;
+        range.selectNodeContents(el);
+        const right = Math.max(...[...range.getClientRects()].map((r) => r.right));
+        el.style.width = `${Math.ceil(right - el.getBoundingClientRect().left) + 12}px`;
+      }
+      const heights = new Map(visible.map((p) => [p.node.id, els.get(p.node.id)!.offsetHeight]));
+      const placed = layout((id) => heights.get(id) ?? 0);
+      for (const p of placed) {
+        const el = els.get(p.node.id)!;
+        const lbl = el.querySelector<HTMLElement>(".lbl");
+        el.title = p.node.kind === "doc" || (lbl && (lbl.scrollHeight > lbl.clientHeight + 1 || lbl.scrollWidth > lbl.clientWidth + 1)) ? p.node.label : "";
+        el.style.setProperty("--x", `${cols[p.depth]}px`);
+        el.style.setProperty("--y", `${p.y}px`);
+        if (el instanceof HTMLButtonElement && p.node.kind !== "more") el.setAttribute("aria-expanded", String(open.has(p.node.id)));
+      }
+      requestAnimationFrame(() => fresh.forEach((el) => el.classList.remove("enter")));
+
+      const byId = new Map(placed.map((p) => [p.node.id, p]));
+      paths.forEach((path, id) => {
+        if (!keep.has(id)) {
+          path.remove();
+          paths.delete(id);
+        }
+      });
+      for (const p of placed) {
+        if (!p.parent) continue;
+        const parent = byId.get(p.parent)!;
+        const pel = els.get(p.parent)!;
+        const x1 = cols[parent.depth] + pel.offsetWidth;
+        const x2 = cols[p.depth];
+        const mid = x1 + Math.max(12, (x2 - x1) / 2);
+        let path = paths.get(p.node.id);
+        if (!path) {
+          path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", `M${x1} ${parent.y} C${x1} ${parent.y} ${x1} ${parent.y} ${x1} ${parent.y}`);
+          svg!.appendChild(path);
+          paths.set(p.node.id, path);
+          void path.getBoundingClientRect();
+        }
+        path.classList.toggle("hot", open.has(p.node.id));
+        path.setAttribute("d", `M${x1} ${parent.y} C${mid} ${parent.y} ${mid} ${p.y} ${x2} ${p.y}`);
+      }
+    }
+
+    root.querySelector("[data-td-collapse]")?.addEventListener("click", () => {
+      open.clear();
+      open.add("root");
+      showAll.clear();
+      render();
+    });
+    render();
+    new ResizeObserver(() => render()).observe(stage);
+  }
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-tax-diagram]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

@@ -1,0 +1,4787 @@
+{
+ "built_from": "scouting__20261115T220818Z",
+ "corpus": {
+  "documents": 643,
+  "current": 606,
+  "chunks": 15730,
+  "by_type": {
+   "resolucao": 273,
+   "ata": 256,
+   "manual": 38,
+   "politica": 16,
+   "relatorio": 14,
+   "regulamento": 8,
+   "oficio": 7,
+   "posicionamento": 5,
+   "edital": 5,
+   "apresentacao": 4,
+   "recomendacao": 4,
+   "boletim": 4,
+   "parecer": 3,
+   "estatuto": 2,
+   "manifestacao": 1,
+   "lei": 1,
+   "planejamento_estrategico": 1,
+   "por": 1
+  },
+  "by_category": {
+   "Conselho de Administração Nacional": 255,
+   "Diretoria Regional": 82,
+   "Assembleias": 79,
+   "Rede de Jovens Líderes": 61,
+   "Diretoria Executiva Nacional": 48,
+   "Conselho Consultivo": 33,
+   "Gestão Institucional e Governança": 29,
+   "Programa Educativo": 25,
+   "Gestão de Adultos": 14,
+   "Comissão Fiscal": 7,
+   "Relações Institucionais": 3,
+   "Espaços Seguros": 3,
+   "Legislação": 1,
+   "Conselho de Velhos Lobos": 1,
+   "Conselho Jovem": 1,
+   "Comissão de Ética": 1
+  },
+  "by_scope": {
+   "nacional": 450,
+   "regional": 187,
+   "local": 3,
+   "mundial": 2,
+   "interamericano": 1
+  }
+ },
+ "roles": {
+  "estatuto": "norma",
+  "por": "norma",
+  "regulamento": "norma",
+  "resolucao": "norma",
+  "politica": "norma",
+  "lei": "norma",
+  "manual": "orientacao",
+  "planejamento_estrategico": "orientacao",
+  "ata": "registro",
+  "parecer": "registro",
+  "relatorio": "registro",
+  "manifestacao": "registro",
+  "oficio": "comunicacao",
+  "edital": "comunicacao",
+  "boletim": "comunicacao",
+  "posicionamento": "comunicacao",
+  "recomendacao": "comunicacao",
+  "apresentacao": "comunicacao"
+ },
+ "taxonomy": [
+  {
+   "categoria": "Assembleias",
+   "subcategoria": null,
+   "nivel": "Nacional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "assembleias/regulamentos/nacional"
+  },
+  {
+   "categoria": "Assembleias",
+   "subcategoria": "Atas",
+   "nivel": "Nacional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "assembleias/atas/nacional"
+  },
+  {
+   "categoria": "Assembleias",
+   "subcategoria": "Atas",
+   "nivel": "Regional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "assembleias/atas/regional"
+  },
+  {
+   "categoria": "Assembleias",
+   "subcategoria": "Atas",
+   "nivel": "Local",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "assembleias/atas/local"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": "Atas",
+   "nivel": "Nacional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "comissao-de-etica/atas/nacional"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": "Atas",
+   "nivel": "Regional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "comissao-de-etica/atas/regional"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": "Atas",
+   "nivel": "Local",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "comissao-de-etica/atas/local"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": "Relatório",
+   "nivel": "Nacional",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "comissao-de-etica/relatorios/nacional"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": "Relatório",
+   "nivel": "Regional",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "comissao-de-etica/relatorios/regional"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": "Relatório",
+   "nivel": "Local",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "comissao-de-etica/relatorios/local"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": null,
+   "nivel": "Nacional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "comissao-de-etica/regulamentos/nacional"
+  },
+  {
+   "categoria": "Comissão de Ética",
+   "subcategoria": null,
+   "nivel": "Regional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "comissao-de-etica/regulamentos/regional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Pareceres",
+   "nivel": "Nacional",
+   "tipo": "Parecer",
+   "id": "parecer",
+   "pasta": "comissao-fiscal/pareceres/nacional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Pareceres",
+   "nivel": "Regional",
+   "tipo": "Parecer",
+   "id": "parecer",
+   "pasta": "comissao-fiscal/pareceres/regional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Pareceres",
+   "nivel": "Local",
+   "tipo": "Parecer",
+   "id": "parecer",
+   "pasta": "comissao-fiscal/pareceres/local"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Atas",
+   "nivel": "Nacional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "comissao-fiscal/atas/nacional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Atas",
+   "nivel": "Regional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "comissao-fiscal/atas/regional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Atas",
+   "nivel": "Local",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "comissao-fiscal/atas/local"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Relatório",
+   "nivel": "Nacional",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "comissao-fiscal/relatorios/nacional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Relatório",
+   "nivel": "Regional",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "comissao-fiscal/relatorios/regional"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Relatório",
+   "nivel": "Local",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "comissao-fiscal/relatorios/local"
+  },
+  {
+   "categoria": "Comissão Fiscal",
+   "subcategoria": "Ofícios",
+   "nivel": "Regional",
+   "tipo": "Ofício",
+   "id": "oficio",
+   "pasta": "comissao-fiscal/oficios/regional"
+  },
+  {
+   "categoria": "Conselho Consultivo",
+   "subcategoria": "Atas",
+   "nivel": "Nacional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "categoria": "Conselho Consultivo",
+   "subcategoria": "Atas",
+   "nivel": "Regional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "conselho-consultivo/atas/regional"
+  },
+  {
+   "categoria": "Conselho de Administração Nacional",
+   "subcategoria": null,
+   "nivel": null,
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "conselho-de-administracao-nacional/regulamentos"
+  },
+  {
+   "categoria": "Conselho de Administração Nacional",
+   "subcategoria": "Atas",
+   "nivel": null,
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "categoria": "Conselho de Administração Nacional",
+   "subcategoria": "Resoluções",
+   "nivel": null,
+   "tipo": "Resolução",
+   "id": "resolucao",
+   "pasta": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "categoria": "Conselho de Administração Nacional",
+   "subcategoria": "Manifestações",
+   "nivel": null,
+   "tipo": "Manifestação",
+   "id": "manifestacao",
+   "pasta": "conselho-de-administracao-nacional/manifestacoes"
+  },
+  {
+   "categoria": "Conselho de Velhos Lobos",
+   "subcategoria": null,
+   "nivel": "Regional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "conselho-de-velhos-lobos/regulamentos/regional"
+  },
+  {
+   "categoria": "Conselho Jovem",
+   "subcategoria": null,
+   "nivel": "Regional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "conselho-jovem/regulamentos/regional"
+  },
+  {
+   "categoria": "Diretoria Executiva Nacional",
+   "subcategoria": "Ofícios",
+   "nivel": null,
+   "tipo": "Ofício",
+   "id": "oficio",
+   "pasta": "diretoria-executiva-nacional/oficios"
+  },
+  {
+   "categoria": "Diretoria Executiva Nacional",
+   "subcategoria": "Resoluções",
+   "nivel": null,
+   "tipo": "Resolução",
+   "id": "resolucao",
+   "pasta": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "categoria": "Diretoria Regional",
+   "subcategoria": "Instruções Normativas",
+   "nivel": null,
+   "tipo": "Resolução",
+   "id": "resolucao",
+   "pasta": "diretoria-regional/instrucoes-normativas"
+  },
+  {
+   "categoria": "Diretoria Regional",
+   "subcategoria": "Resoluções",
+   "nivel": null,
+   "tipo": "Resolução",
+   "id": "resolucao",
+   "pasta": "diretoria-regional/resolucoes"
+  },
+  {
+   "categoria": "Diretoria Regional",
+   "subcategoria": "Ofícios",
+   "nivel": null,
+   "tipo": "Ofício",
+   "id": "oficio",
+   "pasta": "diretoria-regional/oficios"
+  },
+  {
+   "categoria": "Espaços Seguros",
+   "subcategoria": "Políticas",
+   "nivel": "Interamericano",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "espacos-seguros/politicas/interamericano"
+  },
+  {
+   "categoria": "Espaços Seguros",
+   "subcategoria": "Políticas",
+   "nivel": "Nacional",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "espacos-seguros/politicas/nacional"
+  },
+  {
+   "categoria": "Gestão de Adultos",
+   "subcategoria": null,
+   "nivel": null,
+   "tipo": "Manual",
+   "id": "manual",
+   "pasta": "gestao-de-adultos/manuais"
+  },
+  {
+   "categoria": "Gestão de Adultos",
+   "subcategoria": "Políticas",
+   "nivel": "Mundial",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "gestao-de-adultos/politicas/mundial"
+  },
+  {
+   "categoria": "Gestão de Adultos",
+   "subcategoria": "Políticas",
+   "nivel": "Nacional",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "gestao-de-adultos/politicas/nacional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": null,
+   "nivel": null,
+   "tipo": "Manual",
+   "id": "manual",
+   "pasta": "gestao-institucional-e-governanca/manuais"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Estatutos",
+   "nivel": "Nacional",
+   "tipo": "Estatuto",
+   "id": "estatuto",
+   "pasta": "gestao-institucional-e-governanca/estatutos/nacional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Estatutos",
+   "nivel": "Local",
+   "tipo": "Estatuto",
+   "id": "estatuto",
+   "pasta": "gestao-institucional-e-governanca/estatutos/local"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": null,
+   "nivel": null,
+   "tipo": "P.O.R.",
+   "id": "por",
+   "pasta": "gestao-institucional-e-governanca/por"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Regulamentos",
+   "nivel": "Regional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "gestao-institucional-e-governanca/regulamentos/regional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Regulamentos",
+   "nivel": "Local",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "gestao-institucional-e-governanca/regulamentos/local"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Relatórios",
+   "nivel": "Nacional",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "gestao-institucional-e-governanca/relatorios/nacional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Relatórios",
+   "nivel": "Regional",
+   "tipo": "Relatório",
+   "id": "relatorio",
+   "pasta": "gestao-institucional-e-governanca/relatorios/regional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Políticas",
+   "nivel": "Nacional",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Políticas",
+   "nivel": "Local",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "gestao-institucional-e-governanca/politicas/local"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Planejamento",
+   "nivel": "Nacional",
+   "tipo": "Planejamento Estratégico",
+   "id": "planejamento_estrategico",
+   "pasta": "gestao-institucional-e-governanca/planejamento/nacional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Planejamento",
+   "nivel": "Regional",
+   "tipo": "Planejamento Estratégico",
+   "id": "planejamento_estrategico",
+   "pasta": "gestao-institucional-e-governanca/planejamento/regional"
+  },
+  {
+   "categoria": "Gestão Institucional e Governança",
+   "subcategoria": "Planejamento",
+   "nivel": "Local",
+   "tipo": "Planejamento Estratégico",
+   "id": "planejamento_estrategico",
+   "pasta": "gestao-institucional-e-governanca/planejamento/local"
+  },
+  {
+   "categoria": "Programa Educativo",
+   "subcategoria": "Manuais de escotistas",
+   "nivel": null,
+   "tipo": "Manual",
+   "id": "manual",
+   "pasta": "programa-educativo/manuais-de-escotistas"
+  },
+  {
+   "categoria": "Programa Educativo",
+   "subcategoria": "Guias de Jovens",
+   "nivel": null,
+   "tipo": "Manual",
+   "id": "manual",
+   "pasta": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "categoria": "Programa Educativo",
+   "subcategoria": null,
+   "nivel": null,
+   "tipo": "Manual",
+   "id": "manual",
+   "pasta": "programa-educativo/manuais"
+  },
+  {
+   "categoria": "Programa Educativo",
+   "subcategoria": "Políticas",
+   "nivel": "Nacional",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "programa-educativo/politicas/nacional"
+  },
+  {
+   "categoria": "Programa Educativo",
+   "subcategoria": "Comissão Regional Pioneira",
+   "nivel": "Regional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "programa-educativo/comissao-regional-pioneira/regional"
+  },
+  {
+   "categoria": "Programa Educativo",
+   "subcategoria": "Comissão Regional Pioneira",
+   "nivel": "Regional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "programa-educativo/comissao-regional-pioneira/regulamentos/regional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": null,
+   "nivel": "Nacional",
+   "tipo": "Regulamento",
+   "id": "regulamento",
+   "pasta": "rede-de-jovens-lideres/regulamentos/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Atas",
+   "nivel": "Nacional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Atas",
+   "nivel": "Regional",
+   "tipo": "Ata",
+   "id": "ata",
+   "pasta": "rede-de-jovens-lideres/atas/regional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Manuais",
+   "nivel": "Nacional",
+   "tipo": "Manual",
+   "id": "manual",
+   "pasta": "rede-de-jovens-lideres/manuais/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Posicionamentos",
+   "nivel": "Nacional",
+   "tipo": "Posicionamento",
+   "id": "posicionamento",
+   "pasta": "rede-de-jovens-lideres/posicionamentos/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Editais",
+   "nivel": "Nacional",
+   "tipo": "Edital",
+   "id": "edital",
+   "pasta": "rede-de-jovens-lideres/editais/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Recomendações",
+   "nivel": "Nacional",
+   "tipo": "Recomendação",
+   "id": "recomendacao",
+   "pasta": "rede-de-jovens-lideres/recomendacoes/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Boletins",
+   "nivel": "Nacional",
+   "tipo": "Boletim",
+   "id": "boletim",
+   "pasta": "rede-de-jovens-lideres/boletins/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Apresentações",
+   "nivel": "Nacional",
+   "tipo": "Apresentação",
+   "id": "apresentacao",
+   "pasta": "rede-de-jovens-lideres/apresentacoes/nacional"
+  },
+  {
+   "categoria": "Rede de Jovens Líderes",
+   "subcategoria": "Planejamento",
+   "nivel": "Nacional",
+   "tipo": "Planejamento Estratégico",
+   "id": "planejamento_estrategico",
+   "pasta": "rede-de-jovens-lideres/planejamento/nacional"
+  },
+  {
+   "categoria": "Relações Institucionais",
+   "subcategoria": "Políticas",
+   "nivel": "Nacional",
+   "tipo": "Política",
+   "id": "politica",
+   "pasta": "relacoes-institucionais/politicas/nacional"
+  },
+  {
+   "categoria": "Legislação",
+   "subcategoria": "Utilidade Pública",
+   "nivel": "Local",
+   "tipo": "Lei",
+   "id": "lei",
+   "pasta": "legislacao/utilidade-publica/local"
+  }
+ ],
+ "documents": [
+  {
+   "t": "Ata da 1ª Reunião Ordinária da Assembleia Nacional Escoteira — 1994",
+   "d": "1994-04-23",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 2ª Reunião Ordinária da Assembleia Nacional Escoteira — 1995",
+   "d": "1995-11-05",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 3ª Reunião Ordinária da Assembleia Nacional Escoteira — 1996",
+   "d": "1996-08-24",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 4ª Reunião Ordinária da Assembleia Nacional Escoteira — 1997",
+   "d": "1997-11-14",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 5ª Reunião Ordinária da Assembleia Nacional Escoteira — 1998",
+   "d": "1998-10-31",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 6ª Reunião Ordinária da Assembleia Nacional Escoteira — 1999",
+   "d": "1999-11-14",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 7ª Reunião Ordinária da Assembleia Nacional Escoteira — 2000",
+   "d": "2000-10-15",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 8ª Reunião Ordinária da Assembleia Nacional Escoteira — 2001",
+   "d": "2001-11-18",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 9ª Reunião Ordinária da Assembleia Nacional Escoteira — 2002",
+   "d": "2002-11-16",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 11ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2004",
+   "d": "2004-11-15",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 11ª Reunião Ordinária da Assembleia Nacional Escoteira — 2004",
+   "d": "2004-11-15",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 12ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2005",
+   "d": "2005-04-23",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 12ª Reunião Ordinária da Assembleia Nacional Escoteira — 2005",
+   "d": "2005-04-23",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 13ª Reunião Ordinária da Assembleia Nacional Escoteira — 2006",
+   "d": "2006-04-23",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 14ª Reunião Ordinária da Assembleia Nacional Escoteira — 2007",
+   "d": "2007-05-01",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 15ª Reunião Ordinária da Assembleia Nacional Escoteira — 2008",
+   "d": "2008-04-19",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 16ª Reunião Ordinária da Assembleia Nacional Escoteira — 2009",
+   "d": "2009-04-18",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 17ª Reunião Ordinária da Assembleia Nacional Escoteira — 2010",
+   "d": "2010-04-25",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 18ª Reunião Ordinária da Assembleia Nacional Escoteira — 2011",
+   "d": "2011-04-30",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 19ª Reunião Ordinária da Assembleia Nacional Escoteira — 2012",
+   "d": "2012-04-29",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 20ª Reunião Ordinária da Assembleia Nacional Escoteira — 2013",
+   "d": "2013-04-27",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 21ª Reunião Ordinária da Assembleia Nacional Escoteira — 2014",
+   "d": "2014-05-03",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 22ª Reunião Ordinária da Assembleia Nacional Escoteira — 2015",
+   "d": "2015-04-19",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 22ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2015",
+   "d": "2015-04-20",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 23ª Reunião Ordinária da Assembleia Nacional Escoteira — 2016",
+   "d": "2016-04-23",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 24ª Reunião Ordinária da Assembleia Nacional Escoteira — 2017",
+   "d": "2017-04-22",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 25ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2018",
+   "d": "2018-04-29",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 25ª Reunião Ordinária da Assembleia Nacional Escoteira — 2018",
+   "d": "2018-04-29",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 26ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2019",
+   "d": "2019-04-27",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 26ª Reunião Ordinária da Assembleia Nacional Escoteira — 2019",
+   "d": "2019-04-27",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 27ª Reunião Ordinária da Assembleia Nacional Escoteira — 2021",
+   "d": "2021-05-30",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Nacional Escoteira — 2021",
+   "d": "2021-09-12",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 27ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2021",
+   "d": "2021-09-26",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 28ª Reunião Extraordinária da Assembleia Nacional Escoteira — 2022",
+   "d": "2022-04-23",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 28ª Reunião Ordinária da Assembleia Nacional Escoteira — 2022",
+   "d": "2022-04-24",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 29ª Reunião Ordinária da Assembleia Nacional Escoteira — 2023",
+   "d": "2023-04-30",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 30ª Reunião Ordinária da Assembleia Nacional Escoteira — 2024",
+   "d": "2024-05-31",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Nacional Escoteira — 2024",
+   "d": "2024-05-31",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da 31ª Reunião Ordinária da Assembleia Nacional Escoteira — 2025",
+   "d": "2025-05-03",
+   "s": "vigente",
+   "f": "assembleias/atas/nacional"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 1994",
+   "d": "1994-03-12",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 1995",
+   "d": "1995-09-16",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 1996",
+   "d": "1996-09-14",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 1997",
+   "d": "1997-09-13",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 1999",
+   "d": "1999-09-18",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2001",
+   "d": "2001-09-15",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2002",
+   "d": "2002-09-21",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2003",
+   "d": "2003-09-27",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2004",
+   "d": "2004-09-18",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2005",
+   "d": "2005-09-24",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2006",
+   "d": "2006-09-23",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2007",
+   "d": "2007-09-22",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2008",
+   "d": "2008-09-27",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2009",
+   "d": "2009-08-29",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2009",
+   "d": "2009-08-29",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2010",
+   "d": "2010-09-25",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2011",
+   "d": "2011-03-26",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2012",
+   "d": "2012-03-24",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2013",
+   "d": "2013-03-16",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2013",
+   "d": "2013-03-17",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2014",
+   "d": "2014-03-15",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2014",
+   "d": "2014-03-15",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2015",
+   "d": "2015-03-14",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2015",
+   "d": "2015-03-14",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2016",
+   "d": "2016-03-12",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2017",
+   "d": "2017-03-25",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2018",
+   "d": "2018-03-17",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2018",
+   "d": "2018-03-17",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2019",
+   "d": "2019-03-16",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária da Assembleia Regional Escoteira de São Paulo — 2019 (CNPJ filial 33.788.431/0028-33) — eleições da DR, CFR e CEDR",
+   "d": "2019-03-16",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2020",
+   "d": "2020-03-14",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2021",
+   "d": "2021-03-27",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2022 (CNPJ 11.933.346/0001-69)",
+   "d": "2022-03-20",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2024 (CNPJ 11.933.346/0001-69)",
+   "d": "2024-03-23",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2024 (CNPJ filial 33.788.431/0028-33)",
+   "d": "2024-03-23",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2025 (CNPJ 11.933.346/0001-69)",
+   "d": "2025-03-22",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2025 — registrada",
+   "d": "2025-03-22",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2026 (CNPJ 11.933.346/0001-69)",
+   "d": "2026-03-21",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da Assembleia Regional Escoteira de São Paulo — 2026 (CNPJ filial 33.788.431/0028-33)",
+   "d": "2026-03-21",
+   "s": "vigente",
+   "f": "assembleias/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Regulamento da Assembleia Nacional dos Escoteiros do Brasil",
+   "d": "2001-11-18",
+   "s": "vigente",
+   "f": "assembleias/regulamentos/nacional"
+  },
+  {
+   "t": "Regulamento Interno da Comissão de Ética e Disciplina Regional — São Paulo",
+   "d": "2026-07-02",
+   "s": "vigente",
+   "f": "comissao-de-etica/regulamentos/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da CFN (05/12/2025)",
+   "d": "2025-12-05",
+   "s": "vigente",
+   "f": "comissao-fiscal/atas/nacional"
+  },
+  {
+   "t": "Ata da Reunião Ordinária da CFN (17/03/2026)",
+   "d": "2026-03-17",
+   "s": "vigente",
+   "f": "comissao-fiscal/atas/nacional"
+  },
+  {
+   "t": "Ofício de Solicitação da Comissão Fiscal Regional",
+   "d": "2024-01-10",
+   "s": "vigente",
+   "f": "comissao-fiscal/oficios/regional/sao-paulo"
+  },
+  {
+   "t": "Comissão Regional Fiscal – Parecer 1",
+   "d": "2023-07-17",
+   "s": "vigente",
+   "f": "comissao-fiscal/pareceres/regional/sao-paulo"
+  },
+  {
+   "t": "Comissão Regional Fiscal – Parecer 2",
+   "d": "2023-08-21",
+   "s": "vigente",
+   "f": "comissao-fiscal/pareceres/regional/sao-paulo"
+  },
+  {
+   "t": "Comissão Regional Fiscal – Parecer 3",
+   "d": "2023-12-30",
+   "s": "vigente",
+   "f": "comissao-fiscal/pareceres/regional/sao-paulo"
+  },
+  {
+   "t": "Relatóirios da comissão fiscal nacional",
+   "d": "2026-03-17",
+   "s": "vigente",
+   "f": "comissao-fiscal/relatorios/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 17 e 18/08/2019",
+   "d": "2019-08-18",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 24/10/2020",
+   "d": "2020-10-24",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 19/06/2021",
+   "d": "2021-06-19",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 07/08/2021",
+   "d": "2021-08-07",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 23/10/2021",
+   "d": "2021-10-23",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 22/04/2022",
+   "d": "2022-04-22",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 22 e 23/10/2022",
+   "d": "2022-10-23",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 30/04/2023",
+   "d": "2023-04-30",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "ATA REUNIÃO CC 21 e 22/10/2023",
+   "d": "2023-10-22",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 01/06/2024",
+   "d": "2024-06-01",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 02/11/2024",
+   "d": "2024-11-02",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 03/05/2025",
+   "d": "2025-05-03",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 18 e 19/10/2025",
+   "d": "2025-10-19",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "Ata Reunião CC 20/04/2026",
+   "d": "2026-04-20",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/nacional"
+  },
+  {
+   "t": "2014 07 20 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2014-07-20",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2015 03 01 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2015-03-01",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2015 08 02 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2015-08-02",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2016 07 02 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2016-07-02",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2017 02 04 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2017-02-04",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2017 07 30 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2017-07-30",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2017 12 03 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2017-12-03",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2018 02 04 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2018-02-04",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2018 08 19 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2018-08-19",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2019 02 17 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2019-02-17",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2021 12 04 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2021-12-04",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2022 03 05 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2022-03-05",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2022 08 06 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2022-08-06",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2023 03 05 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2023-03-05",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2023 10 29 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2023-10-29",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2024 02 04 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2024-02-04",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2024 11 02 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2024-11-02",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2025 02 22 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2025-02-22",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "2025 09 20 Ata de Reunião do Conselho Consultivo Regional",
+   "d": "2025-09-20",
+   "s": "vigente",
+   "f": "conselho-consultivo/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da 26ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2000-02-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 27ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2000-05-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 28ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2000-08-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 29ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2000-10-12",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 0ª Reunião Extraordinária do Conselho de Administração Nacional",
+   "d": "2000-11-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 31ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2001-05-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 32ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2001-08-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 33ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2001-11-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 34ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2002-02-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 35ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2002-05-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 36ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2002-08-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 37ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2002-11-16",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 38ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2003-02-23",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 39ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2003-05-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 40ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2003-08-17",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 41ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2003-11-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 42ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2004-02-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 43ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2004-06-12",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 44ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2004-08-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 45ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2004-11-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 46ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2005-02-13",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 47ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2005-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 48ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2005-08-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 49ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2005-11-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 50ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2006-04-23",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 51ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2006-07-16",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 52ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2006-11-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 53ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2007-04-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 54ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2007-09-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 55ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2007-11-03",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 56ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2008-04-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 57ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2008-08-17",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 58ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2008-11-09",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 59ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2009-04-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 60ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2009-09-12",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 61ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2010-02-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 62ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2010-04-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 63ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2011-04-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 64ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2011-05-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 65ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2011-08-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 66ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2011-08-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 67ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2011-11-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 68ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2012-03-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 69ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2012-04-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 70ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2012-08-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 71ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2012-11-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 72ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2013-04-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 73ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2013-04-27",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 74ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2013-08-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 75ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2013-11-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 76ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2014-05-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 77ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2014-08-31",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 78ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2014-11-09",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 79ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2015-04-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 80ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2015-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 81ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2015-08-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 82ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2015-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 83ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2016-02-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 84ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2016-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 85ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2016-08-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 86ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2016-11-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 87ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2017-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 88ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2017-04-22",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 89ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2017-08-27",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 90ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2017-11-12",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 91ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2018-04-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 92ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2018-08-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 93ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2018-11-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 94ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2019-04-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 95ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2019-04-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 96ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2019-08-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 97ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2019-11-09",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 98ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2020-05-03",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 99ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2020-08-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 100ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2020-11-08",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "AtaReuniaoOrdinaria101 29 mai 21",
+   "d": "2021-05-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "AtaReuniaoExtraordinaria 30 mai 21",
+   "d": "2021-05-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "AtaReuniaoExtraordinariaCAN 26jun2021",
+   "d": "2021-06-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 102ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2021-08-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 103ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2021-10-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 104ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2021-11-07",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata Reuniao Extraordinaria do CAN 19dez2021 assinada",
+   "d": "2021-12-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 105ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-02-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 106ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-04-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 107ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 108ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-06-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 109ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-08-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 110ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-10-08",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 111ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2022-11-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 112ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2023-02-12",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 113ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2023-04-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 114ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2023-06-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 115ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2023-08-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 116ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2023-11-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 117ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2024-02-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 118ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2024-05-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 120ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2024-11-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 121ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2025-02-22",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 122ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 123ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2025-08-16",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 124ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2025-10-04",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 125ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2025-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 126ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2026-04-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Ata da 127ª Reunião Ordinária do Conselho de Administração Nacional",
+   "d": "2026-08-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/atas"
+  },
+  {
+   "t": "Manifestação do CAN sobre recurso da Região do Maranhão contra a Resolução DEN 03/2015",
+   "d": "2015-08-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/manifestacoes"
+  },
+  {
+   "t": "Regulamento Interno do Conselho de Administração Nacional da UEB",
+   "d": "2025-10-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/regulamentos"
+  },
+  {
+   "t": "Resolução CAN 08/1995",
+   "d": "1996-01-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/1996",
+   "d": "1996-08-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/1997",
+   "d": "1997-02-23",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/1998",
+   "d": "1998-02-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 11/1998",
+   "d": "1998-02-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/1999",
+   "d": "1999-03-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/1999",
+   "d": "1999-05-16",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 10/1999",
+   "d": "1999-11-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 11/1999",
+   "d": "1999-11-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2000",
+   "d": "2000-02-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 12/2001",
+   "d": "2001-08-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 13/2001",
+   "d": "2001-08-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 14/2001",
+   "d": "2001-08-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2002",
+   "d": "2002-05-18",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2002",
+   "d": "2002-05-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2004",
+   "d": "2004-08-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2004",
+   "d": "2004-08-14",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2007",
+   "d": "2007-09-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2009",
+   "d": "2009-02-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2009",
+   "d": "2009-02-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2009",
+   "d": "2009-02-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2009",
+   "d": "2009-04-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2009",
+   "d": "2009-04-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2009",
+   "d": "2009-10-08",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2011",
+   "d": "2011-11-05",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2011",
+   "d": "2012-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2012",
+   "d": "2012-09-13",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2012",
+   "d": "2012-10-10",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2012",
+   "d": "2012-10-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2012",
+   "d": "2012-11-10",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2012",
+   "d": "2012-11-10",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2013",
+   "d": "2013-04-26",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2013",
+   "d": "2013-04-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2013",
+   "d": "2013-07-17",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2013",
+   "d": "2013-08-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2013",
+   "d": "2013-11-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2013",
+   "d": "2013-11-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2013",
+   "d": "2013-11-24",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2013",
+   "d": "2013-11-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2014",
+   "d": "2014-05-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2014",
+   "d": "2014-05-01",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2014",
+   "d": "2014-08-31",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2014",
+   "d": "2014-11-08",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2014",
+   "d": "2014-11-08",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2015",
+   "d": "2015-03-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2015",
+   "d": "2015-09-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2015",
+   "d": "2015-11-28",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2015",
+   "d": "2015-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2015",
+   "d": "2015-12-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2016",
+   "d": "2016-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2016",
+   "d": "2016-08-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2016",
+   "d": "2016-10-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2016",
+   "d": "2016-11-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2016",
+   "d": "2016-11-20",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2017",
+   "d": "2017-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2017",
+   "d": "2017-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2017",
+   "d": "2017-08-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2017",
+   "d": "2017-11-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2018",
+   "d": "2018-05-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2018",
+   "d": "2018-05-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2018",
+   "d": "2018-07-04",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2018",
+   "d": "2018-07-04",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2018",
+   "d": "2018-08-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2018",
+   "d": "2018-11-10",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2018",
+   "d": "2018-11-10",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2019",
+   "d": "2019-01-01",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2019",
+   "d": "2019-02-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2019",
+   "d": "2019-06-10",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2019",
+   "d": "2019-09-01",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2019",
+   "d": "2019-09-09",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2019",
+   "d": "2019-09-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2019",
+   "d": "2019-09-30",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 10/2019",
+   "d": "2019-10-24",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN-DEN 01/2019",
+   "d": "2019-10-24",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2019",
+   "d": "2019-11-12",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2019",
+   "d": "2019-11-13",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 11/2019",
+   "d": "2019-12-03",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2020",
+   "d": "2020-04-03",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2020",
+   "d": "2020-04-07",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2020",
+   "d": "2020-06-16",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2020",
+   "d": "2020-06-16",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2020",
+   "d": "2020-10-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2020",
+   "d": "2020-11-04",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2020",
+   "d": "2020-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2020",
+   "d": "2020-12-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2020",
+   "d": "2020-12-12",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2021",
+   "d": "2021-01-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2021",
+   "d": "2021-03-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2021",
+   "d": "2021-05-03",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2021",
+   "d": "2021-05-27",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2021",
+   "d": "2021-06-26",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2008",
+   "d": "2021-08-02",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2021",
+   "d": "2021-08-02",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2021",
+   "d": "2021-08-14",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2021 — altera as Regras 001, 002, 003 e 010 do POR",
+   "d": "2021-10-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2021",
+   "d": "2021-10-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 10/2021",
+   "d": "2021-10-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 12/2021",
+   "d": "2021-11-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 13/2021",
+   "d": "2021-11-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 14/2021",
+   "d": "2021-11-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 15/2021",
+   "d": "2021-11-25",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 16/2021",
+   "d": "2021-12-03",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 11/2021",
+   "d": "2021-12-17",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2022",
+   "d": "2022-02-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2022",
+   "d": "2022-04-21",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2022",
+   "d": "2022-05-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2022",
+   "d": "2022-06-07",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2022",
+   "d": "2022-06-25",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2022",
+   "d": "2022-10-08",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2022",
+   "d": "2022-11-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2022",
+   "d": "2022-11-05",
+   "s": "revogado",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2022",
+   "d": "2022-11-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 10/2022",
+   "d": "2022-12-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2023",
+   "d": "2023-03-07",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2023",
+   "d": "2023-04-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2023",
+   "d": "2023-07-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2023",
+   "d": "2023-10-06",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2023",
+   "d": "2023-11-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2023",
+   "d": "2023-11-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2023",
+   "d": "2023-11-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2023",
+   "d": "2023-11-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2023",
+   "d": "2023-11-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2024",
+   "d": "2024-05-30",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2024",
+   "d": "2024-08-28",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2024",
+   "d": "2024-09-05",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2024",
+   "d": "2024-10-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2024",
+   "d": "2024-11-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2024",
+   "d": "2024-12-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2025",
+   "d": "2025-04-22",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2025",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2025",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2025",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2025",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 06/2025",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 08/2025",
+   "d": "2025-05-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 09/2025",
+   "d": "2025-09-11",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 13/2025",
+   "d": "2025-09-18",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 10/2025",
+   "d": "2025-09-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 11/2025",
+   "d": "2025-10-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 12/2025",
+   "d": "2025-10-27",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 07/2025",
+   "d": "2025-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 14/2025",
+   "d": "2025-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 15/2025",
+   "d": "2025-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 16/2025",
+   "d": "2025-11-29",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 01/2026",
+   "d": "2026-01-13",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 02/2026",
+   "d": "2026-06-19",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 03/2026",
+   "d": "2026-08-15",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 04/2026",
+   "d": "2026-09-02",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução CAN 05/2026",
+   "d": "2026-10-01",
+   "s": "vigente",
+   "f": "conselho-de-administracao-nacional/resolucoes"
+  },
+  {
+   "t": "Regimento interno do conselho regional de portadores da medalha velho lobo - Escoteiros SP",
+   "d": "2018-12-08",
+   "s": "vigente",
+   "f": "conselho-de-velhos-lobos/regulamentos/regional/sao-paulo"
+  },
+  {
+   "t": "Regimento interno do conselho regional jovem - Escoteiros SP",
+   "d": "2019-02-22",
+   "s": "vigente",
+   "f": "conselho-jovem/regulamentos/regional/sao-paulo"
+  },
+  {
+   "t": "Ofício DEN 119/2021",
+   "d": "2021-04-13",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/oficios"
+  },
+  {
+   "t": "Ofício DEN 274/2021",
+   "d": "2021-08-30",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/oficios"
+  },
+  {
+   "t": "Ofício DEN 388/2021",
+   "d": "2021-11-12",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/oficios"
+  },
+  {
+   "t": "Ofício DEN 126/2022",
+   "d": "2022-03-18",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/oficios"
+  },
+  {
+   "t": "OFÍCIO Nº 073/2025 – AGRADECIMENTO PARCERIA WWF",
+   "d": "2025-03-06",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/oficios"
+  },
+  {
+   "t": "Resolução DEN 01/2010",
+   "d": "2010-11-12",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2012",
+   "d": "2012-09-21",
+   "s": "revogado",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2013",
+   "d": "2013-11-11",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2015",
+   "d": "2015-04-17",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2015",
+   "d": "2015-07-21",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 04/2015",
+   "d": "2015-10-19",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2016",
+   "d": "2016-04-11",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2016",
+   "d": "2016-05-24",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2017",
+   "d": "2017-08-25",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2017",
+   "d": "2017-12-09",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2018",
+   "d": "2018-08-20",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2018",
+   "d": "2018-10-03",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2019",
+   "d": "2019-03-08",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2019",
+   "d": "2019-04-03",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 03/2019",
+   "d": "2019-04-15",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 04/2019",
+   "d": "2019-09-13",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2020",
+   "d": "2020-02-19",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2020",
+   "d": "2020-03-19",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 03/2020",
+   "d": "2020-03-26",
+   "s": "revogado",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 04/2020",
+   "d": "2020-04-21",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 10/2020",
+   "d": "2020-11-06",
+   "s": "revogado",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2021",
+   "d": "2021-02-24",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2021",
+   "d": "2021-05-04",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 03/2021",
+   "d": "2021-05-18",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 04/2021",
+   "d": "2021-06-28",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 05/2021",
+   "d": "2021-08-13",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 07/2021",
+   "d": "2021-09-16",
+   "s": "revogado",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2022",
+   "d": "2022-04-13",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2022",
+   "d": "2022-04-27",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 03/2022",
+   "d": "2022-05-02",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 04/2022",
+   "d": "2022-05-06",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 05/2022",
+   "d": "2022-05-10",
+   "s": "revogado",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 06/2022",
+   "d": "2022-07-12",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 07/2022",
+   "d": "2022-08-24",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 08/2022",
+   "d": "2022-11-08",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2023",
+   "d": "2023-04-27",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2023",
+   "d": "2023-07-14",
+   "s": "revogado",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 03/2023",
+   "d": "2023-11-24",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2025",
+   "d": "2025-01-04",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2025",
+   "d": "2025-03-11",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 03/2025",
+   "d": "2025-07-24",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 01/2026",
+   "d": "2026-03-30",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Resolução DEN 02/2026",
+   "d": "2026-04-16",
+   "s": "vigente",
+   "f": "diretoria-executiva-nacional/resolucoes"
+  },
+  {
+   "t": "Instrução Regional 01/2014 – Conceitua os tipos de atividades escoteiras para a aplicação do Programa Educativo",
+   "d": "2014-01-21",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 002 – concessão da insígnia de CATAr II de Adultos",
+   "d": "2017-06-02",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 004 – Normatiza o sistema de correspondências do Escritório Regional",
+   "d": "2017-09-15",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 005 – Participação em atividades organizadas fora da Região Escoteira de São Paulo",
+   "d": "2018-01-19",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução normativa 008/2021 -Estabelece os procedimentos para descentralização dos eventos formativos da Região de São Paulo",
+   "d": "2021-04-14",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 01/2022 – Estabelece uma linha de orientação para os comissários distritais montarem sua equipe de trabalho para a gestão.",
+   "d": "2022-01-01",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 2024.02 – Estabelece normas complementares para as Iniciativas de Formação na Região Escoteira de São Paulo.",
+   "d": "2024-06-01",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 2024.03 – Estabelece normas complementares para as atividades da Região Escoteira de São Paulo",
+   "d": "2024-12-13",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 2025.01 – Estabelece instruções aos associados sobre o processo de reembolso ou prestação de contas junto à Região Escoteira de São Paulo.",
+   "d": "2025-02-18",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Instrução Normativa 2025.02 – Uso do Cartão Corporativo para Administração das Finanças do Distrito Escoteiro",
+   "d": "2025-08-13",
+   "s": "vigente",
+   "f": "diretoria-regional/instrucoes-normativas/sao-paulo"
+  },
+  {
+   "t": "Ofício DRSP.2024.001 Comissão Fiscal",
+   "d": "2024-01-05",
+   "s": "vigente",
+   "f": "diretoria-regional/oficios/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 05/2016 – Cria o Conselho Regional de Portadores da Medalha Velho Lobo",
+   "d": "2016-11-26",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 01/2017 – Cria o Conselho Regional Jovem",
+   "d": "2017-03-25",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 02/2017 – Estabelece normas complementares para a autorização de exercício provisório da função de Chefe de Seção sem Nível Básico",
+   "d": "2017-06-02",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 04/2017 – Estabelece normas para estruturação e operação das COMERP",
+   "d": "2017-08-01",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 02/2018 – Estabelece os procedimentos de prevenção contra febre amarela nas atividades escoteiras",
+   "d": "2018-04-06",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 05/2019 – Retifica o art.1º da Resolução Regional 04/2017",
+   "d": "2019-07-05",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 06/2019 – Dispõe sobre o uso do lenço nacional por escotistas, dirigentes e profissionais a serviço da Região Escoteira de São Paulo",
+   "d": "2019-07-05",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 02/2020 — Dispõe sobre o Orçamento Compartilhado 2020 e dá outras providências",
+   "d": "2020-06-20",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 02/2021- Prorroga a Intervenção no 301/Sp Grupo Escoteiro Quilombo",
+   "d": "2021-06-23",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 03/2021 – Orçamento Compartilhado de 2021",
+   "d": "2021-07-16",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional 04/2021 – Emissão e Envio dos Certificados de Competência do Nível Regional",
+   "d": "2021-07-22",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 02/2022 — Regulamentação das funções nos Distritos Escoteiros",
+   "d": "2022-03-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 04/2022 — Regulamentação das Atividades Distritais e Regionais",
+   "d": "2022-05-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 05/2022 — Revogação da Resolução 2021.006",
+   "d": "2022-05-25",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 06/2022 — Intervenção no 505/SP Grupo Escoteiro Ubatuba",
+   "d": "2022-08-01",
+   "s": "revogado",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 07/2022 — Revogação da Resolução 2019.010",
+   "d": "2022-08-13",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 08/2022 — Orçamento Compartilhado 2022",
+   "d": "2022-09-09",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 09/2022 — Revogação da Resolução 2022.006",
+   "d": "2022-10-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 01/2023 — Revogação da Resolução 04/2019",
+   "d": "2023-01-01",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 03/2023 — Declara luto oficial de 7 dias e toma outras providências",
+   "d": "2023-04-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 05/2023 — Cria Comissão Especial Para Solicitação Da Outorga Da Medalha Cruz De Valor",
+   "d": "2023-07-05",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 06/2023",
+   "d": "2023-07-13",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 07/2023",
+   "d": "2023-08-12",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 08/2023",
+   "d": "2023-09-23",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 09/2023",
+   "d": "2023-10-01",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 10/2023 — Intervenção no Grupo Escoteiro Do Ar Coronel Aviador Antonio Arthur Braga 456/SP",
+   "d": "2023-10-30",
+   "s": "revogado",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 11/2023 — Revoga Intervenção no Grupo Escoteiro Do Ar Coronel Aviador Antonio Arthur Braga 456/SP",
+   "d": "2023-12-11",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 01/2024 — Cria comissão especial para solicitação da Outorga da Medalha Cruz de Valor “Caio Vianna Martins” a Enzo Fraccari Reveihu",
+   "d": "2024-04-25",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 02/2024 — Atualiza normas complementares para a Autorização de Exercício Provisório da função de chefe de seção sem nível intermediário",
+   "d": "2024-06-07",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 03/2024 — Revoga a Resolução 2023.02 e dá outras providências",
+   "d": "2024-07-03",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 04/2024",
+   "d": "2024-10-02",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 05/2024",
+   "d": "2024-10-02",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 06/2024 — Cria Comissão Especial Para Solicitação Da Outorga Da Medalha Cruz De Valor “Caio Vianna Martins” A Miguel Carvalho Costa Furtado De Oliveira",
+   "d": "2024-10-15",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 07/2024 — Cria Comissão Medalha CVM Eric Osbaurbe Silva",
+   "d": "2024-10-18",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 08/2024 — Cria Uma Comissão De Proposta De Alteração Do Regulamento Regional Com Foco Em Iniciativas De Envolvimento Juvenil",
+   "d": "2024-11-19",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 09/2024 — Cria Comissão Especial Para Solicitação Da Outorga Da Medalha Cruz De Valor “Maria Pérola Sodré” A Maria Julia Pazetti Tomasi",
+   "d": "2024-11-21",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 10/2024 — Dispõe sobre o orçamento compartilhado 2024 e dá outras providências",
+   "d": "2024-11-22",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 11/2024 — Cria Comissão Especial para Solicitação da Outorga da Medalha Cruz de Valor “Caio Vianna Martins” a Jhonathan Lima de Souza",
+   "d": "2024-12-11",
+   "s": "revogado",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 01/2025 — Revoga RR 2024 11 e Cria Comissão Medalha CVM Jhonathan Lima de Souza",
+   "d": "2025-01-16",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 02/2025 — Cria Comissão Especial para Solicitação da Outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Lissandra Tozzi Fernandes",
+   "d": "2025-02-03",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 03/2025 — Prorroga ATV Distrital",
+   "d": "2025-03-29",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 04/2025 — Cria Comissão Especial para Solicitação da Outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Heloisa Facchini Ceravolo Rodrigues De Souza",
+   "d": "2025-04-04",
+   "s": "revogado",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 05/2025 — Cria Comissão Especial para Solicitação da Outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Raphael Hauser Freitas Carvalho",
+   "d": "2025-04-24",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 06/2025 — Instaura intervenção no Grupo Escoteiro Laços da Amizade 490/SP",
+   "d": "2025-05-20",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 07/2025 — Suspende as atividades no Grupo Escoteiro Laços da Amizade 490/SP",
+   "d": "2025-05-29",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 08/2025 — Cria Comissão Especial para solicitação da outorga da Medalha Cruz De Valor “Caio Vianna Martins” à Larissa Sedenho De Souza Donofre",
+   "d": "2025-07-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 09/2025 — Cria Comissão Especial para solicitação da Outorga da Medalha Cruz de Valor “Maria Pérola Sodré”  a Julia Ximenes",
+   "d": "2025-09-18",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 10/2025 — Cria comissão de Medalha Cruz de Valor “Maria Pérola Sodré” a Matheus Souza Marazzio",
+   "d": "2025-10-09",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 11/2025 — Cria comissão de Medalha Cruz de Valor “Maria Pérola Sodré” a Nicolas Souza Marazzio",
+   "d": "2025-10-09",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 12/2025 — Cria Comissão Especial para solicitação da outorga da Medalha Cruz de Valor “Caio Vianna Martins”  a Breno Silva Santos",
+   "d": "2025-10-15",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 13/2025 — Cria Comissão Especial Para Solicitação Da Outorga Da Medalha Cruz De Valor “Maria Pérola Sodré” A Pedro Oliver Polachini Lopes Galvão",
+   "d": "2025-10-27",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 15/2025",
+   "d": "2025-11-06",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 16/2025 —  Implanta o Programa Regional de Integridade e dá outras providências",
+   "d": "2025-12-09",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 02/2026 — Cria Comissão Especial para Solicitação da outorga da Medalha Cruz De Valor “Caio Vianna Martins” para José Bernardo Direito Netto",
+   "d": "2026-03-05",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 03/2026 — Cria Comissão Especial para solicitação da outorga da Medalha “Escotismo  – Educação Para A Vida” para José Bernardo Direito Netto",
+   "d": "2026-03-05",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 01/2026 — Cria Comissão Especial para Solicitação da outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Heloisa Facchini Ceravolo Rodrigues De Souza",
+   "d": "2026-03-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 04/2026 — Cria Comissão Especial para Solicitação da outorga da Medalha Cruz De Valor “Caio Vianna Martins” para Luiz Rafael Gouvea",
+   "d": "2026-04-10",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 05/2026",
+   "d": "2026-05-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 06/2026",
+   "d": "2026-05-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 07/2026",
+   "d": "2026-05-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 08/2026",
+   "d": "2026-05-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 09/2026",
+   "d": "2026-05-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 10/2026 — Educação  para a vida para Enio Hideyuki Cojho",
+   "d": "2026-05-04",
+   "s": "revogado",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 14/2026 — Cria comissão especial para solicitação da outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Liz Naomi Hirakata",
+   "d": "2026-05-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 11/2026 — Cria comissão especial para solicitação da outorga da Medalha Cruz de Valor “Caio Vianna Martins” a Julio Cesar Osorio",
+   "d": "2026-05-12",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 12/2026 — Cria comissão especial para solicitação da outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Felipe Galhardo Athanasio",
+   "d": "2026-05-12",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 13/2026 — Cria Comissão Especial para Solicitação da Outorga da Medalha Cruz de Valor “Maria Pérola Sodré” a Murilo Beira Pressoto",
+   "d": "2026-05-27",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 15/2026 — Cria Comissão Especial para Solicitação da Outorga da Medalha Cruz de Valor “Caio Vianna Martins” a Ana Paula Barboza de Faria",
+   "d": "2026-08-04",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 16/2026",
+   "d": "2026-08-17",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 17/2026",
+   "d": "2026-09-21",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Resolução Regional SP 18/2026 — Cria comissão especial para solicitação da outorga da Medalha Cruz de Valor “Maria Pérola Sodré” Luigi Barros Rechinelli",
+   "d": "2026-09-29",
+   "s": "vigente",
+   "f": "diretoria-regional/resolucoes/sao-paulo"
+  },
+  {
+   "t": "Política Interamericana de Diversidade e Inclusão",
+   "d": "2016-01-01",
+   "s": "vigente",
+   "f": "espacos-seguros/politicas/interamericano"
+  },
+  {
+   "t": "Política Nacional de Espaços Seguros",
+   "d": "2023-11-19",
+   "s": "vigente",
+   "f": "espacos-seguros/politicas/nacional"
+  },
+  {
+   "t": "Política Nacional de Diversidade e Inclusão",
+   "d": "2024-12-01",
+   "s": "vigente",
+   "f": "espacos-seguros/politicas/nacional"
+  },
+  {
+   "t": "Padrões de Atividades Escoteiras — Um Manual para Escotistas e Dirigentes",
+   "d": "2013-04-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Perfis: Cargos e Funções — Nível Local",
+   "d": "2018-01-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Competências e Rotas de Aprendizagem — Dirigente",
+   "d": "2019-01-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Competências e Rotas de Aprendizagem — Ramo Pioneiro",
+   "d": "2019-01-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Competências e Rotas de Aprendizagem — Ramo Sênior",
+   "d": "2019-01-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Competências e Rotas de Aprendizagem — Ramo Escoteiro",
+   "d": "2019-03-07",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Competências e Rotas de Aprendizagem — Ramo Lobinho",
+   "d": "2019-03-07",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Captando e Engajando Adultos para o Movimento Escoteiro",
+   "d": "2021-12-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Bullying e Cyberbullying — O que todos devem saber no Movimento Escoteiro",
+   "d": "2023-01-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Competências e Rotas de Aprendizagem — Ramo Filhotes",
+   "d": "2026-01-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Manual de Reconhecimentos e Condecorações",
+   "d": "2026-03-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Começando uma Ninhada — Ramo Filhotes",
+   "d": "2026-05-07",
+   "s": "vigente",
+   "f": "gestao-de-adultos/manuais"
+  },
+  {
+   "t": "Marco de Referência da Insígnia de Madeira",
+   "d": "2020-03-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/politicas/mundial"
+  },
+  {
+   "t": "Política Nacional de Adultos no Movimento Escoteiro",
+   "d": "2022-05-01",
+   "s": "vigente",
+   "f": "gestao-de-adultos/politicas/nacional"
+  },
+  {
+   "t": "Estatuto Social do Grupo Escoteiro Professora Inah de Mello, 147/SP",
+   "d": "2026-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/estatutos/local/grupo-escoteiro-professora-inah-de-mello-147-sp"
+  },
+  {
+   "t": "Estatuto da União dos Escoteiros do Brasil",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/estatutos/nacional"
+  },
+  {
+   "t": "Façamos um Plano de Grupo",
+   "d": "2006-08-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/manuais"
+  },
+  {
+   "t": "Manual para Convocação de Assembleia Regional",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/manuais"
+  },
+  {
+   "t": "Como Abrir uma Unidade Escoteira Local",
+   "d": "2024-03-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/manuais"
+  },
+  {
+   "t": "Como Fazer uma Assembleia de Grupo Escoteiro",
+   "d": "2024-03-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/manuais"
+  },
+  {
+   "t": "Manual Institucional — ECA Digital e a Proteção de Crianças e Adolescentes na UEB",
+   "d": "2026-06-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/manuais"
+  },
+  {
+   "t": "Política de Subsídio de Iniciativas Formativas para Voluntários do Grupo Escoteiro Professora Inah de Mello",
+   "d": "2026-11-06",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/local/grupo-escoteiro-professora-inah-de-mello-147-sp"
+  },
+  {
+   "t": "Código de Conduta dos Escoteiros do Brasil",
+   "d": "2020-07-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "t": "Política Nacional de Envolvimento Juvenil",
+   "d": "2020-08-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "t": "Política de Governança Institucional dos Escoteiros do Brasil",
+   "d": "2020-11-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "t": "Política de Tratamento de Dados dos Escoteiros do Brasil",
+   "d": "2020-11-13",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "t": "Política de Compras dos Escoteiros do Brasil",
+   "d": "2021-07-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "t": "Política Nacional de Gestão de Riscos",
+   "d": "2023-11-19",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/politicas/nacional"
+  },
+  {
+   "t": "Princípios, Organização e Regras (POR)",
+   "d": "2025-04-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/por"
+  },
+  {
+   "t": "Regulamento da Região Escoteira de São Paulo — 2022",
+   "d": "2022-03-19",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/regulamentos/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2012",
+   "d": "2012-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2013",
+   "d": "2013-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2014",
+   "d": "2014-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2015",
+   "d": "2015-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2016",
+   "d": "2016-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2017",
+   "d": "2017-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2018",
+   "d": "2018-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2019",
+   "d": "2019-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2020",
+   "d": "2020-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2021",
+   "d": "2021-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2022",
+   "d": "2022-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2023",
+   "d": "2023-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Relatório Anual da Região Escoteira de São Paulo — 2024",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "gestao-institucional-e-governanca/relatorios/regional/sao-paulo"
+  },
+  {
+   "t": "Lei Municipal de Santo André nº 10.666/2023 — Utilidade Pública do Grupo Escoteiro Professora Inah de Mello",
+   "d": "2023-05-17",
+   "s": "vigente",
+   "f": "legislacao/utilidade-publica/local/grupo-escoteiro-professora-inah-de-mello-147-sp"
+  },
+  {
+   "t": "Ata da Assembleia Regional Pioneira Extraordinária de São Paulo — 2022",
+   "d": "2022-02-12",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Assembleia Regional Pioneira Ordinária de São Paulo — 2022",
+   "d": "2022-02-12",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do I Fórum Regional Pioneiro de São Paulo — 2023",
+   "d": "2023-02-11",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do II Fórum Regional Pioneiro de São Paulo — 2024",
+   "d": "2024-03-09",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da III Reunião Ordinária do Fórum Regional Pioneiro de São Paulo — 2025",
+   "d": "2025-02-16",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regional/sao-paulo"
+  },
+  {
+   "t": "Ata da Reunião Extraordinária do Fórum Regional Pioneiro de São Paulo — 2025",
+   "d": "2025-02-16",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regional/sao-paulo"
+  },
+  {
+   "t": "Regulamento do Fórum Regional Pioneiro da Região Escoteira de São Paulo",
+   "d": "2025-02-16",
+   "s": "vigente",
+   "f": "programa-educativo/comissao-regional-pioneira/regulamentos/regional/sao-paulo"
+  },
+  {
+   "t": "Guia da Descoberta Escoteira",
+   "d": "2026-05-01",
+   "s": "vigente",
+   "f": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "t": "Guia de Especialidades e Insígnias — Ramos Sênior e Pioneiro",
+   "d": "2026-05-01",
+   "s": "vigente",
+   "f": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "t": "Guia do Desafio Sênior",
+   "d": "2026-05-01",
+   "s": "vigente",
+   "f": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "t": "Guia de Especialidades e Insígnias — Ramos Lobinho e Escoteiro",
+   "d": "2026-07-01",
+   "s": "vigente",
+   "f": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "t": "Guia do Horizonte Pioneiro",
+   "d": "2026-08-01",
+   "s": "vigente",
+   "f": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "t": "Guia do Povo Livre — Ramo Lobinho",
+   "d": "2026-08-01",
+   "s": "vigente",
+   "f": "programa-educativo/guias-de-jovens"
+  },
+  {
+   "t": "Os Primeiros Meses de uma Nova Alcateia",
+   "d": "2013-08-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais"
+  },
+  {
+   "t": "Os Primeiros Meses de uma Nova Tropa Sênior",
+   "d": "2014-09-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais"
+  },
+  {
+   "t": "Os Primeiros Meses de um Novo Clã Pioneiro",
+   "d": "2020-07-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais"
+  },
+  {
+   "t": "Os Primeiros Meses de uma Nova Tropa Escoteira",
+   "d": "2020-07-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais"
+  },
+  {
+   "t": "Como Falar com Crianças e Jovens sobre Guerra",
+   "d": "2022-03-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais"
+  },
+  {
+   "t": "Recomendações para o Uso Responsável, Seguro e Ético de Celulares em Atividades Escoteiras",
+   "d": "2025-02-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais"
+  },
+  {
+   "t": "Manual do Escotista — Ramo Escoteiro",
+   "d": "2025-12-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais-de-escotistas"
+  },
+  {
+   "t": "Manual do Escotista — Ramo Pioneiro",
+   "d": "2026-03-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais-de-escotistas"
+  },
+  {
+   "t": "Manual do Escotista — Ramo Sênior",
+   "d": "2026-03-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais-de-escotistas"
+  },
+  {
+   "t": "Manual do Escotista — Ramo Lobinho",
+   "d": "2026-08-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais-de-escotistas"
+  },
+  {
+   "t": "Manual do Escotista — Ramo Filhotes",
+   "d": "2026-10-01",
+   "s": "vigente",
+   "f": "programa-educativo/manuais-de-escotistas"
+  },
+  {
+   "t": "Política Nacional de Programa Educativo dos Escoteiros do Brasil",
+   "d": "2022-05-01",
+   "s": "vigente",
+   "f": "programa-educativo/politicas/nacional"
+  },
+  {
+   "t": "6º ENNR: Material Apresentado",
+   "d": "2023-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/apresentacoes/nacional"
+  },
+  {
+   "t": "7º ENNR: Material Apresentado",
+   "d": "2023-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/apresentacoes/nacional"
+  },
+  {
+   "t": "8º ENNR: Material Apresentado",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/apresentacoes/nacional"
+  },
+  {
+   "t": "O que e a Rede NNJL.pptx",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/apresentacoes/nacional"
+  },
+  {
+   "t": "ATA 2001 VI FNJL",
+   "d": "2001-11-15",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XXIII 2018",
+   "d": "2010-04-28",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XVII 2012",
+   "d": "2011-04-29",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XVII 2013",
+   "d": "2013-04-27",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XIX 2014",
+   "d": "2014-05-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XX 2015",
+   "d": "2015-04-18",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XXIV 2019",
+   "d": "2019-04-27",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XXV 2020",
+   "d": "2020-05-31",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XXVI 2021",
+   "d": "2021-05-23",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL Extraordinário 2021",
+   "d": "2021-06-25",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata RNJL XXVII 2022",
+   "d": "2022-04-22",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL Extraordinário 2022",
+   "d": "2022-09-25",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata FNJL XXVIII 2023",
+   "d": "2023-04-29",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata do 29o Forum Nacional de Jovens Lideres",
+   "d": "2024-05-30",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/nacional"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2010",
+   "d": "2010-02-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2019",
+   "d": "2010-03-16",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2011",
+   "d": "2011-03-26",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2012",
+   "d": "2012-03-24",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2012",
+   "d": "2012-03-24",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2013",
+   "d": "2013-03-16",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2014",
+   "d": "2014-03-15",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2015",
+   "d": "2015-03-14",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2016",
+   "d": "2016-02-24",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2017",
+   "d": "2017-03-25",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2018",
+   "d": "2018-03-17",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2020",
+   "d": "2020-03-14",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2021",
+   "d": "2021-03-27",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2022",
+   "d": "2022-03-19",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo",
+   "d": "2023-03-18",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2024",
+   "d": "2024-03-23",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2024",
+   "d": "2024-11-09",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2025",
+   "d": "2025-01-19",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Ata do Fórum Regional de Jovens Líderes de São Paulo — 2026",
+   "d": "2026-01-24",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/atas/regional/sao-paulo"
+  },
+  {
+   "t": "Boletim 2020",
+   "d": "2020-10-31",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/boletins/nacional"
+  },
+  {
+   "t": "Boletim 2021",
+   "d": "2022-03-07",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/boletins/nacional"
+  },
+  {
+   "t": "Boletim 2023",
+   "d": "2023-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/boletins/nacional"
+  },
+  {
+   "t": "Boletim 2024",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/boletins/nacional"
+  },
+  {
+   "t": "Esclarecimentos ILT 2022",
+   "d": "2022-12-26",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/editais/nacional"
+  },
+  {
+   "t": "Resultado – ILT",
+   "d": "2023-10-20",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/editais/nacional"
+  },
+  {
+   "t": "PS Facilitadores Tecnologia 1",
+   "d": "2025-05-30",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/editais/nacional"
+  },
+  {
+   "t": "Edital de Convocacao XXXI FNJL 1",
+   "d": "2026-03-18",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/editais/nacional"
+  },
+  {
+   "t": "2026   NNJL   Edital de Selecao Treinamento Interamericano de Lideranca.docx 2 1",
+   "d": "2026-10-14",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/editais/nacional"
+  },
+  {
+   "t": "Grupos de Trabalho: Como Montar um GT",
+   "d": "2020-05-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/manuais/nacional"
+  },
+  {
+   "t": "Organizações de Juventude",
+   "d": "2020-08-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/manuais/nacional"
+  },
+  {
+   "t": "10 PASSOS PARA ATIVAR A REDE EM SUA REGIAO",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/manuais/nacional"
+  },
+  {
+   "t": "FAQ: Dúvidas sobre a RNJL",
+   "d": "2024-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/manuais/nacional"
+  },
+  {
+   "t": "plano 2001",
+   "d": "2001-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/planejamento/nacional"
+  },
+  {
+   "t": "carta de natal rn 2013",
+   "d": "2012-10-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/posicionamentos/nacional"
+  },
+  {
+   "t": "Eventos Discriminatórios 2020",
+   "d": "2020-04-30",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/posicionamentos/nacional"
+  },
+  {
+   "t": "Alteração Texto Base dos Princípios 2021",
+   "d": "2021-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/posicionamentos/nacional"
+  },
+  {
+   "t": "Ataques à Brasília 2023",
+   "d": "2023-01-10",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/posicionamentos/nacional"
+  },
+  {
+   "t": "Carta Aberta: PNRI 2023",
+   "d": "2023-11-14",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/posicionamentos/nacional"
+  },
+  {
+   "t": "2014: Abertura do Fórum Nacional",
+   "d": "2014-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/recomendacoes/nacional"
+  },
+  {
+   "t": "2014: Caderno de Encargos",
+   "d": "2014-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/recomendacoes/nacional"
+  },
+  {
+   "t": "2014: Valores Elevados",
+   "d": "2014-01-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/recomendacoes/nacional"
+  },
+  {
+   "t": "2014: Logomarcas da RNJL",
+   "d": "2014-05-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/recomendacoes/nacional"
+  },
+  {
+   "t": "Regulamento Geral da Rede Nacional de Jovens Líderes",
+   "d": "2022-04-01",
+   "s": "vigente",
+   "f": "rede-de-jovens-lideres/regulamentos/nacional"
+  },
+  {
+   "t": "Política Nacional de Relações Institucionais e Governamentais",
+   "d": "2023-10-01",
+   "s": "vigente",
+   "f": "relacoes-institucionais/politicas/nacional"
+  },
+  {
+   "t": "Política Nacional de Relações Internacionais dos Escoteiros do Brasil",
+   "d": "2024-05-30",
+   "s": "vigente",
+   "f": "relacoes-institucionais/politicas/nacional"
+  },
+  {
+   "t": "Atuação dos Escoteiros do Brasil em Crises Humanitárias",
+   "d": "2024-08-01",
+   "s": "vigente",
+   "f": "relacoes-institucionais/politicas/nacional"
+  }
+ ],
+ "graph": {
+  "records": {
+   "meta": 1,
+   "entity": 372,
+   "version": 643,
+   "unit": 2312,
+   "edge": 16373,
+   "event": 4423
+  },
+  "entities": {
+   "doc": 275,
+   "tipo_orgao": 20,
+   "conceito": 20,
+   "cargo": 17,
+   "orgao": 15,
+   "tipo_inst": 7,
+   "ramo": 5,
+   "secao": 5,
+   "inst": 5,
+   "area": 3
+  },
+  "edges": {
+   "DE": 6494,
+   "GERA": 4423,
+   "CONTEM": 2312,
+   "SOBRE": 1716,
+   "APLICA_SE_A": 643,
+   "EMITIDO_POR": 556,
+   "DE_AREA": 42,
+   "PARTE_DE": 39,
+   "REVOGA": 38,
+   "ALTERA": 27,
+   "INSTANCIA_DE": 20,
+   "CITA": 20,
+   "REGE": 14,
+   "ELEGE": 8,
+   "DE_RAMO": 5,
+   "COMPOE": 5,
+   "DIRIGE": 3,
+   "E_UM": 2,
+   "CONVOCA": 2,
+   "FISCALIZA": 2,
+   "INTEGRA": 1,
+   "APRECIA_RECURSO_DE": 1
+  },
+  "modes": {
+   "disciplina": 370,
+   "orienta": 1346
+  },
+  "origins": {
+   "regra": 16261,
+   "curado": 102,
+   "modelo_conferido": 10
+  },
+  "events": {
+   "reuniao": 256,
+   "deliberacao": 2125,
+   "eleicao": 2042
+  },
+  "events_from": "1994-03-12",
+  "events_to": "2026-08-15"
+ },
+ "sample": {
+  "entities": [
+   {
+    "id": "inst:ge_inah",
+    "name": "Grupo Escoteiro Professora Inah de Mello, 147/SP",
+    "events": 2,
+    "emitted": 0
+   },
+   {
+    "id": "inst:omme",
+    "name": "Organização Mundial do Movimento Escoteiro",
+    "events": 0,
+    "emitted": 0
+   },
+   {
+    "id": "inst:regiao_sp",
+    "name": "Região Escoteira de São Paulo",
+    "events": 51,
+    "emitted": 0
+   },
+   {
+    "id": "inst:ueb",
+    "name": "União dos Escoteiros do Brasil",
+    "events": 0,
+    "emitted": 0
+   },
+   {
+    "id": "orgao:ar_sp",
+    "name": "Assembleia Regional de São Paulo",
+    "events": 1344,
+    "emitted": 39
+   },
+   {
+    "id": "orgao:cfr_sp",
+    "name": "Comissão Fiscal Regional de São Paulo",
+    "events": 0,
+    "emitted": 4
+   },
+   {
+    "id": "orgao:dr_sp",
+    "name": "Diretoria Regional de São Paulo",
+    "events": 0,
+    "emitted": 82
+   },
+   {
+    "id": "tipo_inst:regiao",
+    "name": "Região Escoteira",
+    "events": 113,
+    "emitted": 0
+   },
+   {
+    "id": "tipo_orgao:assembleia_regional",
+    "name": "Assembleia Regional",
+    "events": 136,
+    "emitted": 0
+   },
+   {
+    "id": "tipo_orgao:comissao_fiscal_regional",
+    "name": "Comissão Fiscal Regional",
+    "events": 80,
+    "emitted": 0
+   },
+   {
+    "id": "tipo_orgao:diretoria_regional",
+    "name": "Diretoria Regional",
+    "events": 151,
+    "emitted": 0
+   }
+  ],
+  "units": [
+   {
+    "id": "estatuto-2024#u/capitulo-capitulo-4-do-nivel-regional/secao-secao-iii-da-diretoria-regional",
+    "title": "Seção III – Da Diretoria Regional",
+    "doc_key": "estatuto-2024"
+   },
+   {
+    "id": "regulamento-regional-sp-2022#u/capitulo-capitulo-iii-da-diretoria-regional",
+    "title": "Capítulo III – Da Diretoria Regional",
+    "doc_key": "regulamento-regional-sp-2022"
+   }
+  ],
+  "versions": [
+   {
+    "doc_key": "estatuto-2024",
+    "type": "estatuto",
+    "status": "vigente"
+   },
+   {
+    "doc_key": "regulamento-regional-sp-2022",
+    "type": "regulamento",
+    "status": "vigente"
+   }
+  ],
+  "edges": [
+   {
+    "type": "SOBRE",
+    "from": "estatuto-2024#u/capitulo-capitulo-4-do-nivel-regional/secao-secao-iii-da-diretoria-regional",
+    "to": "tipo_orgao:diretoria_regional",
+    "mode": "disciplina"
+   },
+   {
+    "type": "SOBRE",
+    "from": "regulamento-regional-sp-2022#u/capitulo-capitulo-iii-da-diretoria-regional",
+    "to": "tipo_orgao:diretoria_regional",
+    "mode": "disciplina"
+   },
+   {
+    "type": "INSTANCIA_DE",
+    "from": "inst:regiao_sp",
+    "to": "tipo_inst:regiao",
+    "mode": null
+   },
+   {
+    "type": "INSTANCIA_DE",
+    "from": "orgao:ar_sp",
+    "to": "tipo_orgao:assembleia_regional",
+    "mode": null
+   },
+   {
+    "type": "INSTANCIA_DE",
+    "from": "orgao:dr_sp",
+    "to": "tipo_orgao:diretoria_regional",
+    "mode": null
+   },
+   {
+    "type": "INSTANCIA_DE",
+    "from": "orgao:cfr_sp",
+    "to": "tipo_orgao:comissao_fiscal_regional",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "inst:ueb",
+    "to": "inst:omme",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "inst:regiao_sp",
+    "to": "inst:ueb",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "inst:ge_inah",
+    "to": "inst:regiao_sp",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "orgao:ar_sp",
+    "to": "inst:regiao_sp",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "orgao:dr_sp",
+    "to": "inst:regiao_sp",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "orgao:cfr_sp",
+    "to": "inst:regiao_sp",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "tipo_orgao:assembleia_regional",
+    "to": "tipo_inst:regiao",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "tipo_orgao:diretoria_regional",
+    "to": "tipo_inst:regiao",
+    "mode": null
+   },
+   {
+    "type": "PARTE_DE",
+    "from": "tipo_orgao:comissao_fiscal_regional",
+    "to": "tipo_inst:regiao",
+    "mode": null
+   },
+   {
+    "type": "ELEGE",
+    "from": "tipo_orgao:assembleia_regional",
+    "to": "tipo_orgao:diretoria_regional",
+    "mode": null
+   },
+   {
+    "type": "ELEGE",
+    "from": "tipo_orgao:assembleia_regional",
+    "to": "tipo_orgao:comissao_fiscal_regional",
+    "mode": null
+   },
+   {
+    "type": "COMPOE",
+    "from": "tipo_orgao:diretoria_regional",
+    "to": "tipo_orgao:assembleia_regional",
+    "mode": null
+   },
+   {
+    "type": "CONVOCA",
+    "from": "tipo_orgao:diretoria_regional",
+    "to": "tipo_orgao:assembleia_regional",
+    "mode": null
+   },
+   {
+    "type": "FISCALIZA",
+    "from": "tipo_orgao:comissao_fiscal_regional",
+    "to": "tipo_orgao:diretoria_regional",
+    "mode": null
+   },
+   {
+    "type": "DIRIGE",
+    "from": "tipo_orgao:diretoria_regional",
+    "to": "tipo_inst:regiao",
+    "mode": null
+   }
+  ]
+ }
+}

@@ -18,3 +18,12 @@ npm run check-links               # todo link interno existe
 
 A direção visual é "O caminho do sinal" (`.impeccable/surfaces/axon-site.md`), com o comp aprovado em
 `.impeccable/mocks/site/caminho-do-sinal.dc.html`.
+
+A página "O pack de escotismo, por dentro" (`/agents/escotismo/`) lê `src/data/scouting.json`, um retrato versionado do
+pack privado `axon-scouting` (taxonomia, papéis, contagens do grafo e o subgrafo do exemplo; nenhum texto de documento).
+A CI não lê o pack, então o retrato é regenerado à mão quando o pack muda, na máquina de quem tem o submódulo:
+
+```bash
+uv run --no-project --with pyyaml python scripts/scouting-snapshot.py ../axon-scouting
+```
+

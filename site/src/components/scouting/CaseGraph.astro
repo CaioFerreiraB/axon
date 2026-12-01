@@ -1,0 +1,450 @@
+---
+// Um caso real, sobre o subgrafo de verdade (src/data/scouting.json, a vizinhança da Diretoria Regional): a pergunta
+// que motivou o grafo das normas (ADR-063), percorrida passo a passo.
+import data from "../../data/scouting.json";
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === "pt";
+const names = Object.fromEntries(data.sample.entities.map((e) => [e.id, e.name]));
+const events = Object.fromEntries(data.sample.entities.map((e) => [e.id, e.events]));
+const unitTitle = (doc: string) => data.sample.units.find((u) => u.doc_key === doc)?.title ?? "";
+
+interface Node {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  kind: "inst" | "orgao" | "tipo" | "unit";
+  title: string;
+  sub: string;
+}
+const NODES: Node[] = [
+  { id: "inst:omme", x: 110, y: 50, w: 170, kind: "inst", title: "OMME", sub: names["inst:omme"] },
+  { id: "inst:ueb", x: 330, y: 50, w: 170, kind: "inst", title: "UEB", sub: names["inst:ueb"] },
+  { id: "inst:regiao_sp", x: 560, y: 50, w: 190, kind: "inst", title: pt ? "Região SP" : "SP Region", sub: names["inst:regiao_sp"] },
+  { id: "tipo_inst:regiao", x: 840, y: 50, w: 190, kind: "tipo", title: names["tipo_inst:regiao"], sub: pt ? "tipo de instituição" : "institution type" },
+  { id: "inst:ge_inah", x: 840, y: 170, w: 190, kind: "inst", title: "GE Inah", sub: pt ? "grupo escoteiro" : "scout group" },
+  { id: "orgao:ar_sp", x: 270, y: 250, w: 180, kind: "orgao", title: "AR-SP", sub: pt ? `${events["orgao:ar_sp"].toLocaleString("pt-BR")} eventos de ata` : `${events["orgao:ar_sp"].toLocaleString("en")} minutes events` },
+  { id: "orgao:dr_sp", x: 520, y: 250, w: 180, kind: "orgao", title: "DR-SP", sub: names["orgao:dr_sp"] },
+  { id: "orgao:cfr_sp", x: 770, y: 250, w: 180, kind: "orgao", title: "CFR-SP", sub: pt ? "Comissão Fiscal Regional" : "Regional Fiscal Committee" },
+  { id: "tipo_orgao:assembleia_regional", x: 270, y: 410, w: 180, kind: "tipo", title: names["tipo_orgao:assembleia_regional"], sub: pt ? "tipo de órgão" : "body type" },
+  { id: "tipo_orgao:diretoria_regional", x: 520, y: 410, w: 180, kind: "tipo", title: names["tipo_orgao:diretoria_regional"], sub: pt ? "tipo de órgão" : "body type" },
+  { id: "tipo_orgao:comissao_fiscal_regional", x: 770, y: 410, w: 180, kind: "tipo", title: names["tipo_orgao:comissao_fiscal_regional"], sub: pt ? "tipo de órgão" : "body type" },
+  { id: "u:estatuto", x: 330, y: 570, w: 250, kind: "unit", title: pt ? "Estatuto da UEB, 2024" : "UEB Statute, 2024", sub: unitTitle("estatuto-2024") },
+  { id: "u:regulamento", x: 710, y: 570, w: 250, kind: "unit", title: pt ? "Regulamento Regional SP, 2022" : "SP Regional Regulation, 2022", sub: unitTitle("regulamento-regional-sp-2022") },
+];
+const at = Object.fromEntries(NODES.map((n) => [n.id, n]));
+
+type Kind = "parte" | "instancia" | "gov" | "sobre";
+interface Edge {
+  id: string;
+  d: string;
+  kind: Kind;
+  label: string;
+  lx: number;
+  ly: number;
+}
+const E: Edge[] = [
+  { id: "ueb-omme", d: "M245 50 H200", kind: "parte", label: "PARTE_DE", lx: 222, ly: 36 },
+  { id: "sp-ueb", d: "M465 50 H420", kind: "parte", label: "PARTE_DE", lx: 442, ly: 36 },
+  { id: "sp-tipo", d: "M655 50 H740", kind: "instancia", label: "INSTANCIA_DE", lx: 698, ly: 36 },
+  { id: "inah-sp", d: "M745 170 C640 170 580 130 570 82", kind: "parte", label: "PARTE_DE", lx: 660, ly: 140 },
+  { id: "ar-sp", d: "M270 222 C270 150 520 120 545 82", kind: "parte", label: "PARTE_DE", lx: 370, ly: 160 },
+  { id: "dr-sp", d: "M520 222 V82", kind: "parte", label: "PARTE_DE", lx: 520, ly: 175 },
+  { id: "cfr-sp", d: "M770 222 C770 150 600 120 575 82", kind: "parte", label: "PARTE_DE", lx: 720, ly: 196 },
+  { id: "ar-tipo", d: "M270 278 V382", kind: "instancia", label: "INSTANCIA_DE", lx: 270, ly: 330 },
+  { id: "dr-tipo", d: "M520 278 V382", kind: "instancia", label: "INSTANCIA_DE", lx: 520, ly: 330 },
+  { id: "cfr-tipo", d: "M770 278 V382", kind: "instancia", label: "INSTANCIA_DE", lx: 770, ly: 330 },
+  { id: "elege", d: "M362 422 H424", kind: "gov", label: "ELEGE", lx: 395, ly: 452 },
+  { id: "convoca", d: "M428 398 H366", kind: "gov", label: "CONVOCA · COMPOE", lx: 395, ly: 368 },
+  { id: "fiscaliza", d: "M676 410 H616", kind: "gov", label: "FISCALIZA", lx: 645, ly: 368 },
+  { id: "sobre-est", d: "M350 540 C380 490 470 470 505 440", kind: "sobre", label: "SOBRE · disciplina", lx: 395, ly: 488 },
+  { id: "sobre-reg", d: "M690 540 C660 490 570 470 535 440", kind: "sobre", label: "SOBRE · disciplina", lx: 650, ly: 488 },
+];
+
+const STEPS = pt
+  ? [
+      { title: "A pergunta", text: "“Um vice-presidente regional pode ser eleito presidente?” O grafo inteiro está em memória; nada ainda está aceso.", nodes: [], edges: [] },
+      { title: "Reconhecer", text: "A pergunta cita um cargo da Diretoria Regional. O reconhecimento, pelo nome mais longo e pelos nomes de cargo que dizem o nível, chega ao tipo de órgão: a pergunta é sobre diretorias regionais, não sobre uma em particular.", nodes: ["tipo_orgao:diretoria_regional"], edges: [] },
+      { title: "sobre(diretoria_regional)", text: "A consulta segue as arestas SOBRE que chegam ao tipo. Só duas unidades o disciplinam no acervo inteiro: a Seção III do Estatuto e o Capítulo III do Regulamento Regional. A instância (DR-SP) também traria o que trata do tipo, pelo INSTANCIA_DE.", nodes: ["tipo_orgao:diretoria_regional", "u:estatuto", "u:regulamento", "orgao:dr_sp"], edges: ["sobre-est", "sobre-reg", "dr-tipo"] },
+      { title: "Ordem de entrega", text: "Norma antes de orientação, e a de cima antes da de baixo: o Estatuto (nacional) vem antes do Regulamento (regional). Os trechos de cada unidade vão à frente da busca híbrida, em até 8 das 20 vagas; o Art. 27 do Estatuto fica em 1º.", nodes: ["u:estatuto", "u:regulamento", "inst:ueb", "inst:regiao_sp"], edges: ["sobre-est", "sobre-reg", "sp-ueb"] },
+      { title: "A resposta", text: "A geração lê o §3º do Art. 27: é vedada a reeleição para a mesma função por mais de um mandato consecutivo. Presidente é outra função, então pode — e a resposta cita o Estatuto, Seção III, página 19, com o link para o PDF. A governança em volta (quem elege, quem fiscaliza) não entra na busca: fica para a consulta ligados.", nodes: ["u:estatuto", "tipo_orgao:diretoria_regional"], edges: ["sobre-est"] },
+    ]
+  : [
+      { title: "The question", text: "“Can a regional vice president be elected president?” The whole graph is in memory; nothing is lit yet.", nodes: [], edges: [] },
+      { title: "Recognize", text: "The question names a role on the Regional Board. Recognition, by the longest name and the role names that say the level, reaches the body type: the question is about regional boards, not one in particular.", nodes: ["tipo_orgao:diretoria_regional"], edges: [] },
+      { title: "sobre(diretoria_regional)", text: "The query follows the SOBRE edges reaching the type. Only two units govern it in the whole collection: Section III of the Statute and Chapter III of the Regional Regulation. The instance (DR-SP) would also bring what covers the type, through INSTANCIA_DE.", nodes: ["tipo_orgao:diretoria_regional", "u:estatuto", "u:regulamento", "orgao:dr_sp"], edges: ["sobre-est", "sobre-reg", "dr-tipo"] },
+      { title: "Delivery order", text: "Norm before guidance, and higher before lower: the Statute (national) comes before the Regulation (regional). Each unit's passages go ahead of the hybrid search, in up to 8 of the 20 slots; the Statute's Art. 27 lands first.", nodes: ["u:estatuto", "u:regulamento", "inst:ueb", "inst:regiao_sp"], edges: ["sobre-est", "sobre-reg", "sp-ueb"] },
+      { title: "The answer", text: "Generation reads §3 of Art. 27: re-election to the same role for more than one consecutive term is forbidden. President is a different role, so yes — and the answer cites the Statute, Section III, page 19, linking to the PDF. The governance around it (who elects, who audits) stays out of search: it is for the ligados query.", nodes: ["u:estatuto", "tipo_orgao:diretoria_regional"], edges: ["sobre-est"] },
+    ];
+const L = pt
+  ? { prev: "Anterior", next: "Próximo passo", restart: "Recomeçar", label: "O subgrafo da Diretoria Regional", step: "Passo", legend: ["instituição", "órgão", "tipo", "unidade do acervo"] }
+  : { prev: "Previous", next: "Next step", restart: "Start over", label: "The Regional Board subgraph", step: "Step", legend: ["institution", "body", "type", "collection unit"] };
+---
+
+<div class="case-c">
+<div class="case" data-case data-steps={JSON.stringify(STEPS.map((s) => ({ nodes: s.nodes, edges: s.edges })))}>
+  <div class="fit" data-fit>
+    <div class="board" role="img" aria-label={L.label}>
+      <svg class="edges" viewBox="0 0 1000 640" aria-hidden="true">
+        <defs>
+          <marker id="cg-ah" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3" overflow="visible">
+            <path d="M0 0 L6 3 L0 6 Z" />
+          </marker>
+        </defs>
+        {E.map((e) => <path class={`edge ${e.kind}`} data-edge={e.id} d={e.d} marker-end="url(#cg-ah)" />)}
+      </svg>
+      {
+        E.map((e) => (
+          <span class={`elabel ${e.kind}`} data-edge={e.id} style={`left:${e.lx}px;top:${e.ly}px`}>
+            {e.label}
+          </span>
+        ))
+      }
+      {
+        NODES.map((n) => (
+          <div class={`node ${n.kind}`} data-node={n.id} style={`left:${n.x}px;top:${n.y}px;width:${n.w}px`}>
+            <b>{n.title}</b>
+            <span>{n.sub}</span>
+          </div>
+        ))
+      }
+    </div>
+    <ol class="mini" aria-label={L.label}>
+      <li><span class="tag">{pt ? "tipo de órgão" : "body type"}</span><b>{names["tipo_orgao:diretoria_regional"]}</b></li>
+      <li><span class="tag sobre">SOBRE · disciplina</span><b>{pt ? "Estatuto da UEB, 2024" : "UEB Statute, 2024"}</b><span>{unitTitle("estatuto-2024")}</span></li>
+      <li><span class="tag sobre">SOBRE · disciplina</span><b>{pt ? "Regulamento Regional SP, 2022" : "SP Regional Regulation, 2022"}</b><span>{unitTitle("regulamento-regional-sp-2022")}</span></li>
+      <li><span class="tag">INSTANCIA_DE · PARTE_DE</span><b>DR-SP → {pt ? "Região SP" : "SP Region"} → UEB → OMME</b></li>
+    </ol>
+    <p class="legend">
+      {L.legend.map((l, i) => <span><i class={["inst", "orgao", "tipo", "unit"][i]} />{l}</span>)}
+    </p>
+  </div>
+
+  <div class="steps">
+    <ol>
+      {
+        STEPS.map((s, i) => (
+          <li data-step={i} class:list={{ on: i === 0 }}>
+            <button type="button" data-goto={i}>
+              <span class="n">{i + 1}</span>
+              <b>{s.title}</b>
+            </button>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="nav">
+      <button type="button" class="btn btn-secondary" data-prev>{L.prev}</button>
+      <button type="button" class="btn btn-primary" data-next data-label-next={L.next} data-label-restart={L.restart}>{L.next}</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<style>
+  .case-c {
+    container-type: inline-size;
+  }
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+    padding: 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .fit {
+    overflow: hidden;
+    min-width: 0;
+  }
+  .board {
+    position: relative;
+    width: 1000px;
+    height: 640px;
+    zoom: var(--cg-zoom, 1);
+  }
+  .edges {
+    position: absolute;
+    inset: 0;
+    width: 1000px;
+    height: 640px;
+    overflow: visible;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--arrow);
+    stroke-width: 1.6;
+    transition:
+      opacity 0.3s ease,
+      stroke 0.3s ease,
+      stroke-width 0.3s ease;
+  }
+  .edge.gov {
+    stroke-dasharray: 3 4;
+  }
+  .edge.sobre {
+    stroke: var(--tool);
+  }
+  #cg-ah path {
+    fill: var(--arrow);
+  }
+  .elabel {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink-3);
+    font: 500 10.5px var(--font-mono);
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+  }
+  .elabel.sobre {
+    color: var(--tool-ink);
+  }
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-3);
+    background: var(--night);
+    transition:
+      opacity 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .node b {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .node span {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.3;
+  }
+  .node.inst {
+    background: var(--signal-wash);
+    border-color: var(--core-line);
+  }
+  .node.tipo {
+    border-style: dashed;
+  }
+  .node.unit {
+    background: var(--tool-wash);
+    border-color: var(--tool-line);
+  }
+  .case.dim .node:not(.lit) {
+    opacity: 0.3;
+  }
+  .case.dim .edge:not(.lit),
+  .case.dim .elabel:not(.lit) {
+    opacity: 0.12;
+  }
+  .node.lit {
+    border-color: var(--signal);
+    box-shadow: 0 0 0 3px var(--signal-wash);
+  }
+  .edge.lit {
+    stroke: var(--signal);
+    stroke-width: 2.6;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend i {
+    width: 14px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--line-3);
+    background: var(--night);
+  }
+  .legend i.inst {
+    background: var(--signal-wash);
+    border-color: var(--core-line);
+  }
+  .legend i.tipo {
+    border-style: dashed;
+  }
+  .legend i.unit {
+    background: var(--tool-wash);
+    border-color: var(--tool-line);
+  }
+  .steps ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .steps li {
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 4px 8px;
+  }
+  .steps li.on {
+    border-color: var(--line-3);
+    background: var(--raised);
+  }
+  .steps button[data-goto] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .steps li.on button[data-goto] {
+    color: var(--ink);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-3);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .steps li.on .n {
+    border-color: var(--signal);
+    color: var(--signal-ink);
+  }
+  .steps p {
+    display: none;
+    margin: 2px 0 8px 34px;
+    font-size: 14px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .steps li.on p {
+    display: block;
+  }
+  .nav {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .nav .btn {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .mini {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mini li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-3);
+    background: var(--raised);
+    font-size: 14px;
+  }
+  .mini .tag {
+    font: 500 11px var(--font-mono);
+    color: var(--ink-3);
+  }
+  .mini .tag.sobre {
+    color: var(--tool-ink);
+  }
+  .mini span:not(.tag) {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  @container (max-width: 900px) {
+    .case {
+      grid-template-columns: 1fr;
+    }
+  }
+  @container (max-width: 640px) {
+    .board,
+    .legend {
+      display: none;
+    }
+    .mini {
+      display: flex;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node,
+    .edge,
+    .elabel {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const steps = JSON.parse(root.dataset.steps ?? "[]") as { nodes: string[]; edges: string[] }[];
+    const items = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+    const next = root.querySelector<HTMLButtonElement>("[data-next]");
+    const prev = root.querySelector<HTMLButtonElement>("[data-prev]");
+    let current = 0;
+    const go = (i: number): void => {
+      current = (i + steps.length) % steps.length;
+      const s = steps[current];
+      items.forEach((li, k) => li.classList.toggle("on", k === current));
+      root.classList.toggle("dim", s.nodes.length > 0);
+      root.querySelectorAll<HTMLElement>("[data-node]").forEach((n) => n.classList.toggle("lit", s.nodes.includes(n.dataset.node ?? "")));
+      root.querySelectorAll<Element>("[data-edge]").forEach((e) => e.classList.toggle("lit", s.edges.includes((e as HTMLElement).dataset.edge ?? "")));
+      if (next) next.textContent = current === steps.length - 1 ? (next.dataset.labelRestart ?? "") : (next.dataset.labelNext ?? "");
+      if (prev) prev.disabled = current === 0;
+    };
+    next?.addEventListener("click", () => go(current === steps.length - 1 ? 0 : current + 1));
+    prev?.addEventListener("click", () => go(current - 1));
+    root.querySelectorAll<HTMLButtonElement>("[data-goto]").forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.goto))));
+    go(0);
+
+    const fit = root.querySelector<HTMLElement>("[data-fit]");
+    if (fit) {
+      const resize = (): void => {
+        const w = fit.clientWidth;
+        if (w > 0) fit.style.setProperty("--cg-zoom", String(Math.min(1, w / 1000)));
+      };
+      resize();
+      new ResizeObserver(resize).observe(fit);
+    }
+  }
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-case]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

@@ -1,0 +1,602 @@
+---
+// A taxonomia do acervo em árvore (corpus/taxonomia.yaml do pack, pelo retrato em src/data/scouting.json): categoria →
+// entrada (tipo, subcategoria, nível) → região ou unidade local → os documentos de cada folha. Um campo filtra pelo
+// título e abre os ramos que têm resultado. Abaixo, o papel de cada tipo.
+import TaxonomyDiagram from "./TaxonomyDiagram.astro";
+import data from "../../data/scouting.json";
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === "pt";
+const fmt = (n: number) => n.toLocaleString(pt ? "pt-BR" : "en");
+const roles = data.roles as Record<string, string>;
+const byType = data.corpus.by_type as Record<string, number>;
+const docs = data.documents as { t: string; d: string | null; s: string; f: string }[];
+
+const PLACES: Record<string, string> = {
+  "sao-paulo": "São Paulo",
+  "grupo-escoteiro-professora-inah-de-mello-147-sp": "GE Professora Inah de Mello, 147/SP",
+};
+const place = (slug: string) => PLACES[slug] ?? slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+interface Leaf {
+  place: string | null;
+  docs: typeof docs;
+}
+interface Entry {
+  label: string;
+  tipo: string;
+  id: string;
+  nivel: string | null;
+  pasta: string;
+  count: number;
+  leaves: Leaf[];
+}
+const categories = [...new Set(data.taxonomy.map((e) => e.categoria))].map((categoria) => {
+  const entries: Entry[] = data.taxonomy
+    .filter((e) => e.categoria === categoria)
+    .map((e) => {
+      const mine = docs.filter((d) => d.f === e.pasta || d.f.startsWith(`${e.pasta}/`));
+      const groups = new Map<string, typeof docs>();
+      for (const d of mine) {
+        const rest = d.f === e.pasta ? "" : d.f.slice(e.pasta.length + 1);
+        groups.set(rest, [...(groups.get(rest) ?? []), d]);
+      }
+      const leaves = [...groups.entries()].map(([rest, list]) => ({
+        place: rest ? rest.split("/").map(place).join(" · ") : null,
+        docs: [...list].sort((a, b) => (b.d ?? "").localeCompare(a.d ?? "") || a.t.localeCompare(b.t)),
+      }));
+      return { label: e.subcategoria ?? e.tipo, tipo: e.tipo, id: e.id, nivel: e.nivel ?? null, pasta: e.pasta, count: mine.length, leaves };
+    })
+    .sort((a, b) => b.count - a.count);
+  return { categoria, count: entries.reduce((s, e) => s + e.count, 0), entries };
+}).sort((a, b) => b.count - a.count || a.categoria.localeCompare(b.categoria));
+
+const ROLE_LABEL: Record<string, [string, string]> = pt
+  ? { norma: ["norma", "disciplina"], orientacao: ["orientação", "orienta"], registro: ["registro", "registra"], comunicacao: ["comunicação", "comunica"] }
+  : { norma: ["norm", "governs"], orientacao: ["guidance", "guides"], registro: ["record", "records"], comunicacao: ["communication", "communicates"] };
+const types = Object.entries(data.taxonomy.reduce<Record<string, string>>((acc, e) => ((acc[e.id] = e.tipo), acc), {}));
+const L = pt
+  ? { viewLabel: "Como ver a taxonomia", diagram: "Diagrama", list: "Lista", filter: "Filtrar documentos pelo título", placeholder: "Ex.: estatuto, assembleia regional 2019, resolução 15", expand: "Expandir tudo", collapse: "Recolher", docs: "documentos", empty: "sem documentos no acervo", none: "Nenhum documento com esse título.", revoked: "revogado", total: "na árvore", roleTitle: "O papel de cada tipo", roleText: "O tipo da pasta decide o papel do documento, e o papel decide o modo da aresta SOBRE e a ordem da entrega: norma antes de orientação, registro por data." }
+  : { viewLabel: "How to view the taxonomy", diagram: "Diagram", list: "List", filter: "Filter documents by title", placeholder: "E.g.: statute, regional assembly 2019, resolution 15", expand: "Expand all", collapse: "Collapse", docs: "documents", empty: "no documents in the collection", none: "No document with that title.", revoked: "repealed", total: "in the tree", roleTitle: "Each type's role", roleText: "The folder's type decides the document's role, and the role decides the SOBRE edge's mode and the delivery order: norm before guidance, records by date." };
+---
+
+<div class="views-c" data-views>
+  <div class="view-switch" role="radiogroup" aria-label={L.viewLabel}>
+    <button type="button" role="radio" aria-checked="true" data-view-btn="diagrama">{L.diagram}</button>
+    <button type="button" role="radio" aria-checked="false" data-view-btn="lista">{L.list}</button>
+  </div>
+  <div data-view="diagrama"><TaxonomyDiagram lang={lang} /></div>
+  <div data-view="lista" hidden>
+<div class="tree-box" data-tax-tree>
+  <div class="bar">
+    <label class="search">
+      <span class="visually-hidden">{L.filter}</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input type="search" placeholder={L.placeholder} data-filter autocomplete="off" />
+    </label>
+    <span class="total" data-total aria-live="polite">{fmt(docs.length)} {L.docs} {L.total}</span>
+    <div class="acts">
+      <button type="button" data-expand>{L.expand}</button>
+      <button type="button" data-collapse>{L.collapse}</button>
+    </div>
+  </div>
+
+  <ul class="tree">
+    {
+      categories.map((c, ci) => (
+        <li class="cat" data-branch>
+          <details open={ci === 0}>
+            <summary>
+              <span class="name">{c.categoria}</span>
+              <span class="n">{fmt(c.count)}</span>
+            </summary>
+            <ul>
+              {c.entries.map((e) =>
+                e.count === 0 ? (
+                  <li class="entry empty">
+                    <div class="row">
+                      <span class={`type ${roles[e.id]}`}>{e.tipo}</span>
+                      <span class="name">{e.label}</span>
+                      {e.nivel && <span class="lvl">{e.nivel}</span>}
+                      <span class="muted">{L.empty}</span>
+                    </div>
+                  </li>
+                ) : (
+                  <li class="entry" data-branch>
+                    <details>
+                      <summary>
+                        <span class={`type ${roles[e.id]}`}>{e.tipo}</span>
+                        <span class="name">{e.label}</span>
+                        {e.nivel && <span class="lvl">{e.nivel}</span>}
+                        <span class="n">{fmt(e.count)}</span>
+                        <code class="path">{e.pasta}/</code>
+                      </summary>
+                      {e.leaves.map((leaf) =>
+                        leaf.place ? (
+                          <div class="place" data-branch>
+                            <details>
+                              <summary>
+                                <span class="name">{leaf.place}</span>
+                                <span class="n">{fmt(leaf.docs.length)}</span>
+                              </summary>
+                              <ol class="docs">
+                                {leaf.docs.map((d) => (
+                                  <li data-doc={d.t}>
+                                    <span class="title">{d.t}</span>
+                                    <span class="year">{d.d?.slice(0, 4)}</span>
+                                    {d.s !== "vigente" && <span class="revoked">{L.revoked}</span>}
+                                  </li>
+                                ))}
+                              </ol>
+                            </details>
+                          </div>
+                        ) : (
+                          <ol class="docs">
+                            {leaf.docs.map((d) => (
+                              <li data-doc={d.t}>
+                                <span class="title">{d.t}</span>
+                                <span class="year">{d.d?.slice(0, 4)}</span>
+                                {d.s !== "vigente" && <span class="revoked">{L.revoked}</span>}
+                              </li>
+                            ))}
+                          </ol>
+                        ),
+                      )}
+                    </details>
+                  </li>
+                ),
+              )}
+            </ul>
+          </details>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="none" data-none hidden>{L.none}</p>
+</div>
+  </div>
+</div>
+
+<div class="roles">
+  <h3>{L.roleTitle}</h3>
+  <p>{L.roleText}</p>
+  <div class="role-grid">
+    {
+      (["norma", "orientacao", "registro", "comunicacao"] as const).map((role) => (
+        <div class={`rcol ${role}`}>
+          <b>
+            <i />
+            {ROLE_LABEL[role][0]}
+          </b>
+          <code>SOBRE · {ROLE_LABEL[role][1]}</code>
+          <ul>
+            {types
+              .filter(([id]) => roles[id] === role)
+              .map(([id, tipo]) => (
+                <li>
+                  {tipo}
+                  <small>{fmt(byType[id] ?? 0)}</small>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .views-c {
+    container-type: inline-size;
+  }
+  .view-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line-3);
+    border-radius: 10px;
+    background: var(--raised);
+  }
+  .view-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 14px var(--font-sans);
+    padding: 7px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .view-switch button[aria-checked="true"] {
+    background: var(--signal-wash);
+    color: var(--ink);
+  }
+  @container (max-width: 860px) {
+    .view-switch,
+    .views-c [data-view="diagrama"] {
+      display: none !important;
+    }
+    .views-c [data-view="lista"][hidden] {
+      display: block !important;
+    }
+  }
+  .tree-box {
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 16px 20px 20px;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .search {
+    flex: 1 1 280px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    min-height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--line-3);
+    background: var(--raised);
+    color: var(--ink-3);
+  }
+  .search:focus-within {
+    border-color: var(--signal);
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 16px var(--font-sans);
+    outline: none;
+  }
+  .total {
+    font-size: 13px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .acts {
+    display: flex;
+    gap: 6px;
+  }
+  .acts button {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-3);
+    background: var(--raised);
+    color: var(--ink-2);
+    font: 500 13px var(--font-sans);
+    cursor: pointer;
+  }
+  .acts button:hover {
+    color: var(--ink);
+    background: var(--hover);
+  }
+  .tree,
+  .tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tree {
+    margin-top: 8px;
+  }
+  .tree ul,
+  .entry > details > .place,
+  .entry > details > .docs,
+  .place .docs {
+    margin-left: 13px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line-2);
+  }
+  summary,
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .row {
+    cursor: default;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--ink-3);
+    border-bottom: 1.5px solid var(--ink-3);
+    transform: rotate(-45deg);
+    transition: transform 0.18s var(--ease-out);
+    margin-right: 2px;
+  }
+  details[open] > summary::before {
+    transform: rotate(45deg);
+  }
+  .row::before {
+    content: "";
+    width: 9px;
+  }
+  summary:hover {
+    background: var(--hover);
+  }
+  .cat > details > summary .name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .n {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .path {
+    margin-left: auto;
+    font-size: 11.5px;
+    overflow-wrap: anywhere;
+  }
+  .lvl {
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .type {
+    padding: 1px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line-3);
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ink);
+  }
+  .type.norma {
+    background: var(--signal-wash);
+    border-color: var(--core-line);
+  }
+  .type.orientacao {
+    background: var(--tool-wash);
+    border-color: var(--tool-line);
+  }
+  .type.registro {
+    background: var(--surface);
+  }
+  .type.comunicacao {
+    border-style: dashed;
+  }
+  .empty .name {
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+  .empty .type {
+    color: var(--ink-2);
+    background: transparent;
+    border-style: dotted;
+  }
+  .muted {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .docs {
+    margin: 2px 0 6px;
+    list-style: none;
+  }
+  .docs li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .docs li:hover {
+    background: var(--hover);
+  }
+  .docs .title {
+    flex: 1 1 260px;
+    min-width: 0;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .docs .year {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .revoked {
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line-3);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .docs mark {
+    background: var(--signal-wash);
+    color: var(--ink);
+    border-radius: 3px;
+  }
+  .none {
+    margin: 16px 8px 0;
+    color: var(--ink-3);
+  }
+  .roles {
+    margin-top: 40px;
+  }
+  .roles h3 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .roles > p {
+    margin: 6px 0 18px;
+    color: var(--ink-2);
+    max-width: 70ch;
+  }
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 12px;
+  }
+  .rcol {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line-2);
+    background: var(--raised);
+  }
+  .rcol b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    text-transform: capitalize;
+  }
+  .rcol b i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--line-3);
+  }
+  .rcol.norma b i {
+    background: var(--signal-wash);
+    border-color: var(--core-line);
+  }
+  .rcol.orientacao b i {
+    background: var(--tool-wash);
+    border-color: var(--tool-line);
+  }
+  .rcol.comunicacao b i {
+    border-style: dashed;
+  }
+  .rcol code {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11.5px;
+  }
+  .rcol ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .rcol li {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+  .rcol small {
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .tree-box {
+      padding: 12px;
+    }
+    .tree ul,
+    .entry > details > .place,
+    .entry > details > .docs,
+    .place .docs {
+      margin-left: 6px;
+      padding-left: 8px;
+    }
+    .path {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary::before {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const normalize = (s: string): string =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const input = root.querySelector<HTMLInputElement>("[data-filter]");
+    const total = root.querySelector<HTMLElement>("[data-total]");
+    const none = root.querySelector<HTMLElement>("[data-none]");
+    const docs = [...root.querySelectorAll<HTMLElement>("[data-doc]")];
+    const branches = [...root.querySelectorAll<HTMLElement>("[data-branch]")];
+    const details = [...root.querySelectorAll<HTMLDetailsElement>("details")];
+    const totalText = total?.textContent ?? "";
+    const titles = docs.map((d) => normalize(d.dataset.doc ?? ""));
+
+    const apply = (): void => {
+      const words = normalize(input?.value ?? "").split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        docs.forEach((d) => (d.hidden = false));
+        branches.forEach((b) => (b.hidden = false));
+        root.querySelectorAll<HTMLElement>(".entry.empty").forEach((e) => (e.hidden = false));
+        if (total) total.textContent = totalText;
+        if (none) none.hidden = true;
+        return;
+      }
+      let shown = 0;
+      docs.forEach((d, i) => {
+        const hit = words.every((w) => titles[i].includes(w));
+        d.hidden = !hit;
+        if (hit) shown++;
+      });
+      root.querySelectorAll<HTMLElement>(".entry.empty").forEach((e) => (e.hidden = true));
+      [...branches].reverse().forEach((b) => {
+        const any = [...b.querySelectorAll<HTMLElement>("[data-doc]")].some((d) => !d.hidden);
+        b.hidden = !any;
+        const det = b.querySelector<HTMLDetailsElement>(":scope > details");
+        if (det && any) det.open = true;
+      });
+      if (total) total.textContent = `${shown} / ${docs.length}`;
+      if (none) none.hidden = shown > 0;
+    };
+    input?.addEventListener("input", apply);
+    root.querySelector("[data-expand]")?.addEventListener("click", () => details.forEach((d) => (d.open = true)));
+    root.querySelector("[data-collapse]")?.addEventListener("click", () => details.forEach((d) => (d.open = false)));
+  }
+  function mountViews(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-view-btn]")];
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        buttons.forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+        root.querySelectorAll<HTMLElement>("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== b.dataset.viewBtn));
+      }),
+    );
+  }
+  const run = (): void => {
+    document.querySelectorAll<HTMLElement>("[data-views]").forEach(mountViews);
+    document.querySelectorAll<HTMLElement>("[data-tax-tree]").forEach(mount);
+  };
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>
