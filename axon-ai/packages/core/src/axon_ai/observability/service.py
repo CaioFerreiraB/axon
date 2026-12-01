@@ -11,7 +11,7 @@ from __future__ import annotations
 import dataclasses
 import logging
 from collections import defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Final, Protocol
@@ -34,6 +34,7 @@ from axon_ai.observability.api import (
     ModelExchange,
     ObservabilityErasureReport,
     Price,
+    RequestUsage,
     Trace,
     TraceEvent,
     TraceQueryUnavailable,
@@ -55,8 +56,17 @@ from axon_ai.observability.domain.settings import (
     check_host,
     effective,
 )
-from axon_ai.observability.domain.usage import build_report, period_cost, previous, unpriced, window
+from axon_ai.observability.domain.usage import (
+    build_report,
+    needs_price,
+    period_cost,
+    previous,
+    request_usage,
+    unpriced,
+    window,
+)
 from axon_ai.observability.ports import (
+    CallTallies,
     Clock,
     DestinationSettingsStore,
     DestinationStats,
@@ -180,15 +190,33 @@ class TraceService:
 
 
 class UsageService:
-    """`UsageReportSeam` e `PriceBook` (contracts/usage-api.md)."""
+    """`UsageReportSeam`, `PriceBook` (contracts/usage-api.md) e `RequestUsageSeam` (ADR-067).
+
+    `tallies` é o destino de uso, que guarda as chamadas de cada execução aberta; sem ele, `take` devolve `None`."""
 
     def __init__(
-        self, *, store: UsageStore, prices: PriceStore, clock: Clock, default_timezone: str = DEFAULT_TIMEZONE
+        self,
+        *,
+        store: UsageStore,
+        prices: PriceStore,
+        clock: Clock,
+        default_timezone: str = DEFAULT_TIMEZONE,
+        tallies: CallTallies | None = None,
     ) -> None:
         self._store = store
         self._prices = prices
         self._clock = clock
         self._tz = default_timezone
+        self._tallies = tallies
+
+    async def take(self, request_id: str) -> RequestUsage | None:
+        """O uso da resposta: as chamadas da execução, com o custo pela regra do relatório. A tabela de preços só é lida
+        quando sobra token sem custo informado (o OpenRouter informa todos)."""
+        calls = self._tallies.take_calls(request_id) if self._tallies is not None else None
+        if not calls:
+            return None
+        prices = tuple(await self._prices.all()) if needs_price(calls) else ()
+        return request_usage(calls, prices, tz=self._tz)
 
     @property
     def default_timezone(self) -> str:
@@ -196,12 +224,19 @@ class UsageService:
 
     async def report(self, query: UsageQuery) -> UsageReport:
         start, end = window(query)
-        aggregate_ = await self._store.daily(start=start, end=end, tz=query.tz, by=query.by, origin=query.origin)
+        aggregate_ = await self._store.daily(
+            start=start, end=end, tz=query.tz, by=query.by, origin=query.origin, subject=query.subject
+        )
         prices = tuple(await self._prices.all())
         before = previous(query)
         previous_start, previous_end = window(before)
         previous_aggregate = await self._store.daily(
-            start=previous_start, end=previous_end, tz=query.tz, by=query.by, origin=query.origin
+            start=previous_start,
+            end=previous_end,
+            tz=query.tz,
+            by=query.by,
+            origin=query.origin,
+            subject=query.subject,
         )
         previous_cost, _ = period_cost(previous_aggregate, prices)
         return build_report(query, aggregate_, prices, previous_cost=previous_cost)
@@ -524,18 +559,32 @@ class DestinationService:
 
 class SubjectPseudonymizer:
     """`ObservabilityErasure` (incremento 9.7, FR-031, FR-032; research R53): o autor dos preços e dos ajustes de
-    destino passa a ser o pseudônimo da conta apagada."""
+    destino passa a ser o pseudônimo da conta apagada — e, pelo ADR-067, quem pediu nas linhas de uso."""
 
-    def __init__(self, *, prices: PriceStore, settings: DestinationSettingsStore) -> None:
+    def __init__(
+        self,
+        *,
+        prices: PriceStore,
+        settings: DestinationSettingsStore,
+        usage: UsageStore | None = None,
+        before: Callable[[str, str], Awaitable[int]] | None = None,
+    ) -> None:
         self._prices = prices
         self._settings = settings
+        self._usage = usage
+        self._before = before
 
     async def erase_subject(self, subject: str, *, pseudonym: str) -> ObservabilityErasureReport:
         if not SUBJECT_PATTERN.fullmatch(subject):
             raise InvalidField(f"subject precisa ser 'user:<id>' ou 'svc:<id>': {subject!r}", field="subject")
         if not PSEUDONYM_PATTERN.fullmatch(pseudonym):
             raise InvalidField("pseudônimo fora do formato deleted:<16 hexadecimais>", field="pseudonym")
+        # O que ainda está no processo (execuções abertas, lote não gravado) passa ao pseudônimo e é gravado antes da
+        # troca no armazenamento (ADR-067, item 6); as linhas trocadas na memória contam em `usage_rows`.
+        in_memory = await self._before(subject, pseudonym) if self._before is not None else 0
         return ObservabilityErasureReport(
             prices=await self._prices.pseudonymize(subject, pseudonym),
             destination_settings=await self._settings.pseudonymize(subject, pseudonym),
+            usage_rows=in_memory
+            + (await self._usage.pseudonymize_subject(subject, pseudonym) if self._usage is not None else 0),
         )

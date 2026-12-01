@@ -95,7 +95,23 @@ def subject_erasers(parts: Mapping[str, Any], session: Mapping[str, Any]) -> tup
         return capabilities_service(parts, audit=session["audit"], mcp=mcp())
 
     def observability() -> Any:
-        return SubjectPseudonymizer(prices=session["price_store"], settings=session["destination_settings"])
+        # No servidor, o destino de uso troca o subject no que ainda está na memória — execuções abertas, o lote não
+        # gravado — e grava o lote antes da troca no armazenamento (ADR-067, item 6). Na linha de comando, a memória do
+        # servidor não é alcançável (fica no ADR).
+        destination = parts.get("usage_destination") if on_platform else None
+
+        async def drain(subject: str, pseudonym: str) -> int:
+            assert destination is not None
+            replaced = destination.replace_subject(subject, pseudonym)
+            await destination.flush()
+            return int(replaced)
+
+        return SubjectPseudonymizer(
+            prices=session["price_store"],
+            settings=session["destination_settings"],
+            usage=session["usage_store"],
+            before=drain if destination is not None else None,
+        )
 
     return erasers(
         {

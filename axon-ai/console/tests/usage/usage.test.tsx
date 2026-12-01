@@ -83,6 +83,35 @@ describe("Uso e custo", () => {
     expect(screen.queryByRole("table", { name: "Uso por modelo no período" })).not.toBeInTheDocument();
   });
 
+  it("por usuário (ADR-067): pede by=subject e mostra quem pediu, sistemas e o não registrado", async () => {
+    let asked: URL | undefined;
+    const rows = f.report.totals;
+    server.use(
+      http.get("*/admin/v1/usage", ({ request }) => {
+        asked = new URL(request.url);
+        return HttpResponse.json({
+          ...f.report,
+          query: { ...f.report.query, by: "subject", subject: null },
+          totals: [
+            { ...rows[0], key: "user:ana" },
+            { ...rows[2], key: "svc:gris" },
+            { ...rows[1], key: null },
+          ],
+          days: [],
+        });
+      }),
+    );
+    renderAt("/uso?por=subject", [{ path: "/uso", element: <UsagePage /> }]);
+    const table = await screen.findByRole("table", { name: "Uso por usuário no período" });
+    expect(asked?.searchParams.get("by")).toBe("subject");
+    expect(screen.getByRole("radio", { name: "Por usuário" })).toBeChecked();
+    expect(screen.getByRole("heading", { name: "Por usuário" })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: "Usuário" })).toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: /^ana/ })).toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: /svc:gris/ })).toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: /não registrado/ })).toBeInTheDocument();
+  });
+
   it("erro da API com nova tentativa", async () => {
     server.use(
       http.get("*/admin/v1/usage", () =>

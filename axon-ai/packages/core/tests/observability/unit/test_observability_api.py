@@ -65,6 +65,8 @@ EXPECTED_NAMES = {
     "ConnectionCheck",
     "UsageReportSeam",
     "PriceBook",
+    "RequestUsage",
+    "RequestUsageSeam",
     "TraceDestinations",
     # incremento 9.6 (ADR-056): impacto ambiental
     "ImpactGrain",

@@ -120,12 +120,24 @@ class UsageStore(Protocol):
         ...
 
     async def daily(
-        self, *, start: datetime, end: datetime, tz: str, by: UsageGrouping, origin: UsageOrigin
+        self,
+        *,
+        start: datetime,
+        end: datetime,
+        tz: str,
+        by: UsageGrouping,
+        origin: UsageOrigin,
+        subject: str | None = None,
     ) -> UsageAggregate:
-        """Agregado por dia local no fuso `tz`, para chamadas em `[start, end)`."""
+        """Agregado por dia local no fuso `tz`, para chamadas em `[start, end)`; com `subject`, só as dele (ADR-067)."""
         ...
 
     async def purge(self, *, before: datetime) -> int: ...
+
+    async def pseudonymize_subject(self, subject: str, pseudonym: str) -> int:
+        """Troca quem pediu pelo pseudônimo nas chamadas e execuções, sem mudar mais nada; devolve quantas linhas
+        (ADR-067)."""
+        ...
 
     async def impact(
         self, *, start: datetime, end: datetime, tz: str, grain: ImpactGrain, by: UsageGrouping, origin: UsageOrigin
@@ -141,6 +153,12 @@ class UsageStore(Protocol):
     async def set_impacts(self, items: Sequence[tuple[int, ImpactEstimate | None]]) -> None:
         """Grava a estimativa — ou o marcador de sem par, com `None` — só onde ainda não houve tentativa."""
         ...
+
+
+class CallTallies(Protocol):
+    """As chamadas de cada execução aberta, até a 008 pedir o uso da resposta (ADR-067) — o destino de uso."""
+
+    def take_calls(self, request_id: str) -> tuple[ModelCallRow, ...] | None: ...
 
 
 class PriceStore(Protocol):

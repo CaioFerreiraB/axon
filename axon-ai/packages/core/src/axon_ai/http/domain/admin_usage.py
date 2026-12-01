@@ -12,7 +12,7 @@ from axon_ai.llm.api import ProviderStatus
 from axon_ai.observability.api import InvalidQuery, Price, UsageQuery, UsageReport, UsageRow
 
 DEFAULT_DAYS = 30
-_USAGE_PARAMS = ("from", "to", "tz", "by", "origin")
+_USAGE_PARAMS = ("from", "to", "tz", "by", "origin", "subject")
 
 
 def today(now: datetime, tz: str) -> date:
@@ -23,7 +23,8 @@ def today(now: datetime, tz: str) -> date:
 
 
 def usage_query(params: Mapping[str, str], *, now: datetime, default_tz: str) -> UsageQuery:
-    """Padrões: fuso da instalação, por modelo, produção, os últimos 30 dias no fuso."""
+    """Padrões: fuso da instalação, por modelo, produção, os últimos 30 dias no fuso, todos os subjects. `by=subject`
+    agrupa por quem pediu, e `subject=user:<id>` restringe a ele (ADR-067)."""
     only(params, _USAGE_PARAMS)
     tz = params.get("tz") or default_tz
     end = day(params["to"], "to") if "to" in params else today(now, tz)
@@ -35,6 +36,7 @@ def usage_query(params: Mapping[str, str], *, now: datetime, default_tz: str) ->
             tz=tz,
             by=params.get("by", "model"),  # type: ignore[arg-type]
             origin=params.get("origin", "production"),  # type: ignore[arg-type]
+            subject=params.get("subject"),  # `subject=` vazio chega à validação: 422, não o relatório inteiro
         )
     except InvalidQuery as error:
         field = {"start": "from", "end": "to"}.get(error.field, error.field)
@@ -62,6 +64,7 @@ def report_json(report: UsageReport) -> dict[str, Any]:
             "tz": query.tz,
             "by": query.by,
             "origin": query.origin,
+            "subject": query.subject,
         },
         "currency": "USD",
         "totals": [_row(row) for row in report.totals],

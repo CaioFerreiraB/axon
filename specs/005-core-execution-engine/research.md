@@ -902,3 +902,11 @@ cada. O waterfall veio sem o total, e nenhuma `<tool_call>` apareceu no texto. A
 ## Incremento: delegação MCP por execução (2026-10-29)
 
 Regido por [ADR-055](../../docs/adr/ADR-055-autenticacao-mcp-delegada.md). Protocolo 1: um MCP delegado por grant, identidade confidencial por execução, sem cache compartilhado e sem alteração da ACL. Contrato: [delegação](../007-core-mcp-integration/contracts/delegation.md). Casos D01 isolamento concorrente; D02 falha fechada; D03 metadados e superfície privada; D04 segredo ausente de persistência/trace; D05 regressão estática.
+
+### R57 — O subject no `execution_started` (ADR-067; FR-022a)
+
+- **Decision**: `_events` passa `subject=plan.grant.principal.subject` ao `ExecutionStarted`, um campo aditivo da 009. O
+  grant já carrega o `Principal`; o plano já carrega o grant. Nada mais muda no motor.
+- **Rationale (ADR)**: ADR-067, item 1. O motor é quem emite o começo da execução e o único que tem o grant e o
+  `request_id` juntos.
+- **Alternatives**: a 008 emitir um evento à parte com o subject. Duplicaria o começo da execução no trace.

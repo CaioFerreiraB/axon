@@ -47,6 +47,7 @@ from axon_ai.http.ports import (
 )
 from axon_ai.http.service import DEFAULT_RETENTION, ChatService, ConversationService
 from axon_ai.mcp.api import McpRegistry
+from axon_ai.observability.api import RequestUsageSeam
 from axon_ai.packs.api import PackRegistry
 
 PUBLIC_PREFIX = "/v1"
@@ -78,6 +79,7 @@ def create_app(
     instance: InstanceBranding | None = None,
     image_limits: ImageLimits | None = None,
     charts_base_url: str | None = None,
+    request_usage: RequestUsageSeam | None = None,
 ) -> FastAPI:
     """Monta a app com os seams já injetados. A API não instancia nada de outro módulo (princípio XIII).
 
@@ -97,6 +99,7 @@ def create_app(
         conversation_ids=conversation_ids,
         admission=admission,
         charts=chart_assets.scripts(charts_base_url) if charts_base_url else None,
+        usage=request_usage,
     )
     app.state.conversation_service = ConversationService(
         store=conversations, clock=clock, retention=conversation_retention

@@ -548,6 +548,13 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
   cada rota montada em `/v1`, `/private/v1` e `/admin/v1`, os escopos de chave de cada operação (`x-axon-scopes`) e o
   texto em pt-BR e em inglês; uma suíte DEVE recusar rota sem documento, documento sem rota e escopo divergente
   ([ADR-066](../../docs/adr/ADR-066-documento-openapi-escrito-a-mao.md); research R73).
+- **FR-056**: A resposta de chat DEVE trazer o uso da execução em `x_axon.usage` — `input_tokens`, `output_tokens`,
+  `calls`, `cost` (texto decimal ou nulo), `currency` (`USD`) e `priced` —, na resposta sem streaming, no último chunk
+  do streaming e no 502, e, só sem streaming, o `usage` da OpenAI (`prompt_tokens`, `completion_tokens`,
+  `total_tokens`). O uso vem do seam *Request Usage* da 009; se ele falhar, a resposta sai sem `usage`
+  ([ADR-067](../../docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md); research R74).
+- **FR-057**: `GET /admin/v1/usage` DEVE aceitar `by=subject` e o filtro `subject=` (`user:<id>`/`svc:<id>`; fora disso,
+  422 com `param: "subject"`) e ecoar `subject` em `query` (ADR-067; research R74).
 
 
 ### Key Entities

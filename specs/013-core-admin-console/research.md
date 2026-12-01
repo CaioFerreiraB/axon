@@ -555,3 +555,13 @@ e `apple-touch-icon.png` (180, fundo branco). Os PNGs são versionados. O `theme
 `e2e/pwa.spec.ts` no projeto `pwa` (desktop claro, o único com o service worker permitido; o `claro` o ignora) (manifest, ícones, registro, "Sem conexão",
 nada de `/admin/v1/` no cache). Os outros projetos usam `serviceWorkers: "block"`. Vitest: barra inferior, `theme-color`
 e `data-label` da tabela.
+
+## R44 — Uso e custo por usuário (FR-054; ADR-067)
+
+- **Decision**: o `Segmented` de agrupamento ganha "Por usuário" (`subject`), lido da URL pela lista `GROUPINGS`. Os
+  textos de cada agrupamento ficam em `GROUP_TEXT` (`features/usage/series.ts`), e `keyLabel` tira o `user:` e chama a
+  chave nula de "não registrado". O esquema do relatório aceita `by: "subject"` e `query.subject` opcional (instalações
+  de antes do ADR-067 não o mandam). O impacto continua só por modelo e Assistant.
+- **Rationale (ADR)**: ADR-067, item 7.
+- **Testes**: Vitest + MSW em `tests/usage/usage.test.tsx` e o e2e `usage.spec.ts`, com subjects semeados em
+  `e2e/serve_platform.py` (as linhas de mais de 60 dias ficam sem subject).

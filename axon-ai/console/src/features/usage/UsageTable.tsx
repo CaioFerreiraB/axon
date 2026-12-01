@@ -7,7 +7,7 @@ import type { Price, Provider, UsageReport, UsageRow } from "../../api/schemas";
 import { formatCompact, formatInstantDay, formatInteger, formatPrice, formatUsd } from "../../i18n/format";
 import { Badge } from "../../ui/Badge";
 import { Table, tableStyles as t } from "../../ui/Table";
-import { keyLabel, reportsCost, type Series } from "./series";
+import { GROUP_TEXT, keyLabel, reportsCost, type Series } from "./series";
 
 function currentPrice(prices: Price[] | undefined, key: string): Price | undefined {
   return prices?.find((price) => `${price.provider}/${price.model}` === key && price.state === "current");
@@ -54,10 +54,10 @@ export function UsageTable({
   const sum = (field: "calls" | "input_tokens" | "output_tokens") =>
     report.totals.reduce((acc, row) => acc + row[field], 0);
   return (
-    <Table caption={by === "model" ? "Uso por modelo no período" : "Uso por Assistant no período"}>
+    <Table caption={`Uso por ${GROUP_TEXT[by].noun} no período`}>
       <thead>
         <tr>
-          <th scope="col">{by === "model" ? "Modelo" : "Assistant"}</th>
+          <th scope="col">{GROUP_TEXT[by].column}</th>
           <th scope="col" className={t.num}>
             Chamadas
           </th>

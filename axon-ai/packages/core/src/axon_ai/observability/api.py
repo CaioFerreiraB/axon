@@ -41,7 +41,9 @@ def _require_non_negative(field: str, value: float | None) -> None:
 class ExecutionStarted:
     """Começo de uma execução.
 
-    `reference_time` é a data de referência da execução (ADR-013), não o instante do evento.
+    `reference_time` é a data de referência da execução (ADR-013), não o instante do evento. `subject` é quem pediu
+    (`user:…`/`svc:…`, o `Principal` do grant), acrescentado pelo ADR-067 para o uso por usuário; ausente em quem emite
+    sem grant.
     """
 
     request_id: str
@@ -49,12 +51,15 @@ class ExecutionStarted:
     flow: str
     packs: tuple[str, ...] = ()
     reference_time: datetime
+    subject: str | None = None
 
     def __post_init__(self) -> None:
         _require_text("request_id", self.request_id)
         _require_text("assistant", self.assistant)
         _require_text("flow", self.flow)
         _require_aware("reference_time", self.reference_time)
+        if self.subject is not None:
+            _require_text("subject", self.subject)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -432,13 +437,23 @@ class TraceQuery(Protocol):
 # Fase 9 (ADR-034; research R28 a R35): uso e custo, preços e destinos do trace
 # ---------------------------------------------------------------------------------------------------------------------
 
-type UsageGrouping = Literal["model", "assistant"]
+type UsageGrouping = Literal["model", "assistant", "subject"]
+"""`subject` agrupa por quem pediu (ADR-067); o impacto ambiental segue só por modelo ou Assistant."""
 type UsageOrigin = Literal["production", "evaluation", "all"]
 type SettingSource = Literal["installation", "runtime", "default"]
 type PriceState = Literal["current", "superseded", "scheduled"]
 type DestinationState = Literal["ok", "degraded", "off"]
 
 MAX_REPORT_DAYS: Final = 366
+
+
+def _is_subject(value: str) -> bool:
+    """A forma do subject — `user:<id>` ou `svc:<id>`, sem espaço —, a mesma do `SUBJECT_PATTERN` da 003, que a 009 não
+    importa (o `api.py` só usa a stdlib básica e os contratos)."""
+    kind, _, name = value.partition(":")
+    return kind in ("user", "svc") and bool(name) and not any(char.isspace() for char in name)
+
+
 PRICE_SCALE: Final = 6
 """Casas decimais dos preços (USD por milhão de tokens) e dos custos antes da apresentação (R31)."""
 
@@ -483,25 +498,31 @@ class Conflict(RuntimeError):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UsageQuery:
-    """Período em dias locais (inclusivos) no fuso `tz`, agrupado por modelo ou por Assistant, de uma origem."""
+    """Período em dias locais (inclusivos) no fuso `tz`, agrupado por modelo, Assistant ou subject, de uma origem.
+
+    `subject` (ADR-067) restringe o relatório às chamadas de quem pediu — `user:<id>` ou `svc:<id>` — em qualquer
+    agrupamento."""
 
     start: date
     end: date
     tz: str = "UTC"
     by: UsageGrouping = "model"
     origin: UsageOrigin = "production"
+    subject: str | None = None
 
     def __post_init__(self) -> None:
         if self.start > self.end:
             raise InvalidQuery("o início do período é depois do fim", field="start")
         if (self.end - self.start).days + 1 > MAX_REPORT_DAYS:
             raise InvalidQuery(f"o período passa de {MAX_REPORT_DAYS} dias", field="end")
-        if self.by not in ("model", "assistant"):
+        if self.by not in ("model", "assistant", "subject"):
             raise InvalidQuery(f"agrupamento desconhecido: {self.by!r}", field="by")
         if self.origin not in ("production", "evaluation", "all"):
             raise InvalidQuery(f"origem desconhecida: {self.origin!r}", field="origin")
         if not self.tz.strip():
             raise InvalidQuery("fuso vazio", field="tz")
+        if self.subject is not None and not _is_subject(self.subject):
+            raise InvalidQuery(f"subject precisa ser 'user:<id>' ou 'svc:<id>': {self.subject!r}", field="subject")
 
     @property
     def days(self) -> int:
@@ -510,7 +531,8 @@ class UsageQuery:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UsageRow:
-    """Uso de uma chave num dia ou no período. `key` = `provider/model` ou o Assistant; `None` = fora de Assistant.
+    """Uso de uma chave num dia ou no período. `key` = `provider/model`, o Assistant ou o subject; `None` = fora de
+    Assistant ou, por subject, chamada gravada antes do ADR-067.
     `cost` ausente quando falta preço vigente em algum dia da linha (`priced` falso)."""
 
     key: str | None
@@ -594,10 +616,13 @@ class ObservabilityErasureReport:
     """Preços cujo autor (`created_by`) era o subject."""
     destination_settings: int = 0
     """Os ajustes dos destinos, se o subject foi o último autor (0 ou 1)."""
+    usage_rows: int = 0
+    """Linhas de uso (chamadas e execuções) em que o subject era quem pediu (ADR-067): os números ficam."""
 
 
 class ObservabilityErasure(Protocol):
-    """Troca o subject de uma conta apagada pelo pseudônimo no autor dos preços e dos ajustes de destino (ADR-059) —
+    """Troca o subject de uma conta apagada pelo pseudônimo no autor dos preços e dos ajustes de destino (ADR-059) e
+    em quem pediu, nas linhas de uso (ADR-067) —
     consumido pela 011, que o liga ao apagamento de contas da 012. Nada é apagado; valores, vigência, instantes e a
     versão dos ajustes ficam.
 
@@ -614,6 +639,29 @@ class UsageReportSeam(Protocol):
     """Relatório de uso e custo — consumido pela 008 (superfície de administração)."""
 
     async def report(self, query: UsageQuery) -> UsageReport: ...
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RequestUsage:
+    """O uso de uma requisição (ADR-067): todas as chamadas de modelo da execução, somadas.
+
+    `cost` é o informado pelo provider (ADR-035) mais, pela tabela de preços do dia, os tokens das chamadas sem custo
+    informado; `None` se nenhuma parte teve custo. `priced` falso: alguma parte ficou sem custo, e `cost` é parcial."""
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost: Decimal | None = None
+    priced: bool = True
+
+
+class RequestUsageSeam(Protocol):
+    """O uso de cada resposta (ADR-067) — consumido pela 008, que o devolve em `x_axon.usage`."""
+
+    async def take(self, request_id: str) -> RequestUsage | None:
+        """O uso da requisição, retirado: uma segunda chamada devolve `None`. `None` também quando a execução não
+        chamou modelo nenhum ou já expirou. Chamado depois do evento final, quando todas as chamadas já passaram."""
+        ...
 
 
 class PriceBook(Protocol):

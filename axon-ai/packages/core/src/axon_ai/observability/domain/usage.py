@@ -4,6 +4,9 @@ Do trace saem duas linhas, sem texto nenhum: a chamada de modelo (com o Assistan
 `request_id`) e a execução. O relatório agrega por dia **local** no fuso pedido — 23h30 em São Paulo conta no dia
 local, não no UTC — e calcula o custo por modelo e dia: o que o provider informou vale como veio (ADR-035), e só os
 tokens das chamadas sem custo informado passam pelo preço vigente naquele dia.
+
+O ADR-067 acrescenta quem pediu (`subject`): a linha de execução o traz do `execution_started`, a de chamada o copia da
+execução aberta, o relatório agrupa ou filtra por ele, e o uso de uma requisição só sai pela mesma regra de custo.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from axon_ai.observability.api import (
     InvalidQuery,
     Price,
+    RequestUsage,
     TraceRecord,
     UsageDay,
     UsageGrouping,
@@ -94,6 +98,7 @@ def execution_started(record: TraceRecord, *, origin: Origin) -> ExecutionRow:
         origin=origin,
         assistant=str(attributes.get("assistant", "")),
         flow=str(attributes.get("flow", "")),
+        subject=_text(attributes.get("subject")),
     )
 
 
@@ -106,13 +111,18 @@ def execution_finished(row: ExecutionRow, record: TraceRecord) -> ExecutionRow:
     )
 
 
-def call_row(record: TraceRecord, *, assistant: str | None, origin: Origin) -> ModelCallRow:
+def _text(value: object) -> str | None:
+    return value if isinstance(value, str) and value else None
+
+
+def call_row(record: TraceRecord, *, assistant: str | None, origin: Origin, subject: str | None = None) -> ModelCallRow:
     attributes = record.attributes
     return ModelCallRow(
         request_id=record.request_id,
         at=record.at,
         origin=origin,
         assistant=assistant,
+        subject=subject,
         provider=str(attributes.get("provider", "")),
         model=str(attributes.get("model", "")),
         role=str(attributes.get("role", "")),
@@ -128,7 +138,9 @@ def call_row(record: TraceRecord, *, assistant: str | None, origin: Origin) -> M
 
 
 def key_of(row: ModelCallRow, by: UsageGrouping) -> str | None:
-    return f"{row.provider}/{row.model}" if by == "model" else row.assistant
+    if by == "model":
+        return f"{row.provider}/{row.model}"
+    return row.subject if by == "subject" else row.assistant
 
 
 def aggregate(
@@ -139,6 +151,7 @@ def aggregate(
     tz: str,
     by: UsageGrouping,
     origin: UsageOrigin,
+    subject: str | None = None,
 ) -> UsageAggregate:
     tokens: dict[tuple[date, str | None, str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     reported: dict[tuple[date, str | None, str, str], Decimal] = defaultdict(Decimal)
@@ -148,6 +161,8 @@ def aggregate(
     total: set[str] = set()
     for row in calls:
         if not start <= row.at < end or (origin != "all" and row.origin != origin):
+            continue
+        if subject is not None and row.subject != subject:
             continue
         day, key = local_day(row.at, tz), key_of(row, by)
         group = (day, key, row.provider, row.model)
@@ -309,3 +324,29 @@ def unpriced(aggregate_: UsageAggregate, prices: Sequence[Price]) -> tuple[str, 
         if item.needs_price and effective_price(prices, provider=item.provider, model=item.model, day=item.day) is None
     }
     return tuple(sorted(missing))
+
+
+# --- uso de uma requisição (ADR-067) ----------------------------------------------------------------------------------
+
+
+def needs_price(calls: Iterable[ModelCallRow]) -> bool:
+    """Alguma chamada gerou tokens sem custo informado: só aí a tabela de preços precisa ser lida."""
+    return any(row.reported_cost is None and (row.input_tokens or row.output_tokens) for row in calls)
+
+
+def request_usage(calls: Sequence[ModelCallRow], prices: Sequence[Price], *, tz: str) -> RequestUsage | None:
+    """As chamadas de uma requisição somadas, com o custo pela mesma regra do relatório (`period_cost`): o informado
+    vale como veio, e o resto passa pelo preço vigente no dia local de cada chamada. `None` sem chamada nenhuma."""
+    if not calls:
+        return None
+    start = min(row.at for row in calls)
+    end = max(row.at for row in calls) + timedelta(microseconds=1)
+    aggregate_ = aggregate(calls, start=start, end=end, tz=tz, by="model", origin="all")
+    total, incomplete = period_cost(aggregate_, prices)
+    return RequestUsage(
+        calls=len(calls),
+        input_tokens=sum(row.input_tokens for row in calls),
+        output_tokens=sum(row.output_tokens for row in calls),
+        cost=total,
+        priced=not incomplete,
+    )

@@ -143,6 +143,7 @@ def trace_parts(parts: dict[str, Any]) -> TraceParts:
         prices=parts["price_store"],
         clock=clock,
         default_timezone=settings.usage_timezone,
+        tallies=usage_destination,
     )
     return TraceParts(
         usage_destination=usage_destination,

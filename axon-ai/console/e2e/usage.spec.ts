@@ -18,6 +18,13 @@ test("período e agrupamento ficam na URL; 90 dias abre em menos de 2 s", async 
   expect(Date.now() - started).toBeLessThan(2_000);
   await page.getByRole("radio", { name: "Por Assistant" }).click();
   await expect(page.getByRole("table", { name: "Uso por Assistant no período" })).toBeVisible();
+  // ADR-067: por quem pediu; as chamadas de antes do registro ficam em "não registrado".
+  await page.getByRole("radio", { name: "Por usuário" }).click();
+  await expect(page).toHaveURL(/por=subject/);
+  const people = page.getByRole("table", { name: "Uso por usuário no período" });
+  await expect(people.getByRole("row", { name: /^ana/ })).toBeVisible();
+  await expect(people.getByRole("row", { name: /svc:gris/ })).toBeVisible();
+  await expect(people.getByRole("row", { name: /não registrado/ })).toBeVisible();
 });
 
 test("modelo sem preço marca o total como incompleto; preço no passado recalcula", async ({ page }) => {

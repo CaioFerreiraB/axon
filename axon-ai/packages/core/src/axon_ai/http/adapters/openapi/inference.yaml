@@ -61,7 +61,7 @@ paths:
 
                 data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{"content":"18% de 2.450 é 441."},"finish_reason":null}]}
 
-                data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"x_axon":{"request_id":"req_1","citations":[],"flags":[],"errors":[],"attachments":[],"charts":[]}}
+                data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"x_axon":{"request_id":"req_1","citations":[],"flags":[],"errors":[],"attachments":[],"charts":[],"usage":{"input_tokens":1200,"output_tokens":170,"calls":2,"cost":"0.001630","currency":"USD","priced":true}}}
 
                 data: [DONE]
         "400": {$ref: "#/components/responses/BadRequest"}
@@ -374,6 +374,7 @@ components:
         errors: {type: array, items: {$ref: "#/components/schemas/ExecutionIssue"}}
         attachments: {type: array, items: {$ref: "#/components/schemas/AttachmentSummary"}}
         charts: {type: array, items: {$ref: "#/components/schemas/Chart"}}
+        usage: {$ref: "#/components/schemas/ResponseUsage"}
         progress:
           type: object
           description: "Só nos chunks de progresso."
@@ -381,6 +382,41 @@ components:
           properties:
             stage: {type: string, example: retrieve}
             detail: {type: [string, "null"]}
+    ResponseUsage:
+      type: object
+      description: |
+        O uso desta resposta: todas as chamadas de modelo da execução (controller, geração e etapas), somadas. Vem na
+        resposta sem streaming e no último chunk. Falta quando a execução não chamou modelo nenhum **ou** quando a
+        coleta do uso falhou: campo ausente não prova que nenhum modelo foi chamado (confira em
+        `GET /admin/v1/usage`). O custo é o que
+        o provider informou mais, pela tabela de preços, os tokens das chamadas sem custo informado — a mesma regra de
+        `GET /admin/v1/usage`. `cost` nulo: nenhuma parte teve custo; `priced` falso: alguma parte ficou sem custo, e
+        `cost` é parcial.
+      x-en: |
+        This response's usage: every model call of the execution (controller, generation and steps), summed. It comes in
+        the non-streaming response and in the last chunk. It is missing when the execution called no model **or** when
+        collecting the usage failed: an absent field does not prove that no model was called (check
+        `GET /admin/v1/usage`). Cost
+        is what the provider reported plus, from the price table, the tokens of calls without a reported cost — the same
+        rule as `GET /admin/v1/usage`. Null `cost`: no part had a cost; false `priced`: some part had no cost, and
+        `cost` is partial.
+      required: [input_tokens, output_tokens, calls, cost, currency, priced]
+      properties:
+        input_tokens: {type: integer}
+        output_tokens: {type: integer}
+        calls: {type: integer, description: "Chamadas de modelo.", x-en: "Model calls."}
+        cost: {oneOf: [{$ref: "#/components/schemas/Decimal"}, {type: "null"}]}
+        currency: {const: USD}
+        priced: {type: boolean}
+      example: {input_tokens: 1200, output_tokens: 170, calls: 2, cost: "0.001630", currency: USD, priced: true}
+    OpenAIUsage:
+      type: object
+      description: "O `usage` da OpenAI, com os mesmos tokens de `x_axon.usage`. Só na resposta sem streaming."
+      x-en: "OpenAI's `usage`, with the same tokens as `x_axon.usage`. Only in the non-streaming response."
+      properties:
+        prompt_tokens: {type: integer}
+        completion_tokens: {type: integer}
+        total_tokens: {type: integer}
     ChatCompletion:
       type: object
       required: [id, object, created, model, choices]
@@ -401,6 +437,7 @@ components:
                   role: {const: assistant}
                   content: {type: string}
               finish_reason: {type: string, enum: [stop, error]}
+        usage: {$ref: "#/components/schemas/OpenAIUsage"}
         x_axon: {$ref: "#/components/schemas/AxonExtra"}
       example:
         id: chatcmpl-req_1
@@ -408,7 +445,15 @@ components:
         created: 1790000000
         model: geral
         choices: [{index: 0, message: {role: assistant, content: "18% de 2.450 é 441."}, finish_reason: stop}]
-        x_axon: {request_id: req_1, citations: [], flags: [], errors: [], attachments: [], charts: []}
+        usage: {prompt_tokens: 1200, completion_tokens: 170, total_tokens: 1370}
+        x_axon:
+          request_id: req_1
+          citations: []
+          flags: []
+          errors: []
+          attachments: []
+          charts: []
+          usage: {input_tokens: 1200, output_tokens: 170, calls: 2, cost: "0.001630", currency: USD, priced: true}
     ChatCompletionChunk:
       type: object
       description: |

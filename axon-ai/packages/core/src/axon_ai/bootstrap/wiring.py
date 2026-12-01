@@ -572,6 +572,7 @@ def _api(ctx: BootContext) -> None:
             max_input_images=settings.max_input_images,
         ),
         charts_base_url=settings.charts_base_url,
+        request_usage=usage,
     )
     if identity is not None:
         # O protocolo e as páginas da 012 são o adapter primário dela, montado no mesmo app (ADR-030).

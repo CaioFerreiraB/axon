@@ -19,7 +19,7 @@ import { Segmented } from "../../ui/Segmented";
 import { LoadError } from "../../ui/States";
 import { ChartLegend, DailyChart, type Marker } from "./DailyChart";
 import { addDays, eachDay, parsePeriod, PERIODS, type PeriodDays } from "./period";
-import { seriesOf, stacked, stacksOf, type ChartView, type Metric, type TokenKind } from "./series";
+import { GROUP_TEXT, seriesOf, stacked, stacksOf, type ChartView, type Metric, type TokenKind } from "./series";
 import { StatStrip } from "./StatStrip";
 import styles from "./UsagePage.module.css";
 import { UsageTable } from "./UsageTable";
@@ -27,6 +27,7 @@ import { UsageTable } from "./UsageTable";
 const GROUPINGS = [
   { value: "model", label: "Por modelo" },
   { value: "assistant", label: "Por Assistant" },
+  { value: "subject", label: "Por usuário" },
 ] as const;
 
 /** A métrica do gráfico e o nome dela na URL. */
@@ -84,7 +85,7 @@ function dayIn(iso: string, timeZone: string): string {
 export default function UsagePage() {
   const [params, setParams] = useSearchParams();
   const days = parsePeriod(params.get("dias"));
-  const by: UsageGrouping = params.get("por") === "assistant" ? "assistant" : "model";
+  const by: UsageGrouping = GROUPINGS.find((g) => g.value === params.get("por"))?.value ?? "model";
   const origin: UsageOrigin =
     (["production", "evaluation", "all"] as const).find((o) => o === params.get("origem")) ?? "production";
   const metric = METRICS.find((m) => m.value === params.get("metrica")) ?? METRICS[0];
@@ -164,7 +165,7 @@ export default function UsagePage() {
   const failed = usage.isError || base.isError;
   const state = failed ? "error" : !report ? "loading" : "data";
   const empty = report ? report.totals.every((row) => row.calls === 0) : false;
-  const groupLabel = by === "model" ? "modelo" : "Assistant";
+  const groupLabel = GROUP_TEXT[by].noun;
   const text = chartText(chartView, tokenKind.text);
   const chartSubtitle = stacked(chartView, by)
     ? `${text.unit}, empilhado por ${groupLabel} · ${ORIGIN_TEXT[origin]}`
@@ -287,7 +288,7 @@ export default function UsagePage() {
         <section aria-labelledby="tabela-uso">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle} id="tabela-uso">
-              {by === "model" ? "Por modelo" : "Por Assistant"}
+              {GROUP_TEXT[by].title}
             </h2>
             <Link to="/uso/precos" className={styles.link}>
               Tabela de preços

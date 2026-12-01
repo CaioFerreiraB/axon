@@ -626,6 +626,9 @@ manifest diz que o app é instalável, e com a rede cortada a abertura mostra "S
   conexão"; os prefixos do core, requisições que não são GET e de outra origem nunca passam pelo cache.
 - **FR-053**: O `theme-color` DEVE seguir o tema escolhido na console (claro `#FFFFFF`, escuro `#0B0F19`) e, em
   "sistema", o do sistema operacional.
+- **FR-054**: A tela de uso e custo DEVE oferecer também o agrupamento por usuário (`por=subject` na URL), com a coluna
+  "Usuário", o `user:` tirado do rótulo, o `svc:` mantido e as chamadas sem subject como "não registrado"
+  ([ADR-067](../../docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md); research R44).
 
 ### Key Entities
 

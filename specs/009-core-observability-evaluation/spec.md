@@ -390,3 +390,52 @@ preço; a troca de A devolve 2 preços e 1 ajuste, os valores não mudam, a vers
 - **SC-012**: Depois da troca, 0 linhas do schema `observability` citam o subject (varredura das colunas de texto no
   Postgres), e o número de preços é o mesmo de antes.
 
+
+## Incremento: uso por usuário e por resposta (2026-12-01)
+
+Regido por [ADR-067](../../docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md). Pedido por um sistema que usa o Axon
+como provedor e controla gasto por usuário. Decisões do mantenedor no plano: filtro por `subject` além do agrupamento,
+o `usage` padrão da OpenAI na resposta sem streaming, a opção "Por usuário" na console, e as chamadas antigas, sem
+subject, como uma linha "não registrado".
+
+### User Story 11 - Saber quanto cada pessoa gastou e quanto custou cada resposta (Priority: P2)
+
+Quem integra o Axon a outro sistema lê o uso de cada resposta (tokens e custo) na própria resposta, e a administração
+vê o uso e o custo por quem pediu, de todos ou de uma pessoa, para conferir os dois lados.
+
+**Why this priority**: sem ela, um orçamento por usuário não tem de onde tirar números (ADR-067, contexto).
+
+**Independent Test**: `tests/observability/contract/test_usage_by_subject.py` e `unit/test_request_usage.py` (memória e
+Postgres), e `tests/bootstrap/integration/test_platform_usage_by_subject.py` (ponta a ponta, sem rede).
+
+**Acceptance Scenarios**:
+
+1. **Given** chamadas de `user:ana`, `user:bia` e chamadas gravadas antes do subject, **When** o relatório é pedido por
+   subject, **Then** há uma linha por subject e uma linha `key: null`, e o total é o mesmo do relatório por modelo.
+2. **Given** o filtro `subject=user:ana`, **When** o relatório é pedido em qualquer agrupamento, **Then** só as chamadas
+   dela entram.
+3. **Given** uma execução com chamadas de custo informado, **When** a 008 pede o uso da requisição, **Then** recebe os
+   tokens somados e o custo informado; uma segunda retirada devolve nada.
+4. **Given** chamadas sem custo informado, **When** o uso é pedido, **Then** o custo vem da tabela de preços do dia; sem
+   preço, `cost` nulo (ou parcial) e `priced` falso.
+5. **Given** uma conta apagada, **When** a troca pelo pseudônimo roda, **Then** as linhas de uso dela passam ao
+   pseudônimo, com os mesmos números, e o relatório conta quantas.
+
+### Functional Requirements (ADR-067)
+
+- **FR-033**: O `execution_started` DEVE levar o subject de quem pediu, quando há, e as linhas de chamada e de execução
+  do uso DEVEM guardá-lo.
+- **FR-034**: O relatório de uso DEVE agrupar por subject e DEVE aceitar o filtro por subject em qualquer agrupamento,
+  recusando, com o campo nomeado, o subject fora de `user:…`/`svc:…`.
+- **FR-035**: A 009 DEVE oferecer o uso de uma requisição (chamadas, tokens de entrada e saída, custo e se ficou
+  completo), pela mesma regra de custo do relatório, retirado uma vez e descartado com a execução se ninguém o pedir.
+- **FR-036**: A troca pelo pseudônimo (FR-031) DEVE alcançar as linhas de uso do subject, sem mudar os números — no
+  servidor, também as execuções abertas e o lote ainda não gravado, de modo que nenhuma linha gravada depois cite o
+  subject.
+
+### Success Criteria (ADR-067)
+
+- **SC-013**: A soma de `x_axon.usage` das respostas de um subject é igual à linha dele no relatório por subject, a
+  menos do arredondamento (6 casas, meio-par): a diferença é de até US$ 0,000001 por grupo arredondado, somando os
+  grupos de dia e modelo da linha do relatório e os de cada resposta (uma resposta tem um grupo por dia e modelo que
+  chamou).

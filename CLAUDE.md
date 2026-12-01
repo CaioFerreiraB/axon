@@ -822,6 +822,16 @@ build, navegação pela rede, nunca os prefixos do core). O nginx serve o manife
 projetos `celular`, `celular-escuro` e `pwa` do Playwright cobrem isso; os outros bloqueiam o service worker. Desenho:
 Penpot, página "Console — celular". O core está em `0.7.0rc18` (tag `v0.7.0-rc18`, contratos `0.2.5`, sem mudança).
 
+Uso por usuário e por resposta (ADR-067, pedido pela integração com o Gris): o `ExecutionStarted` da 009 leva o
+`subject` do grant (a 005 o emite), e o destino de uso o grava em `model_calls` e `executions` (migração `006` da
+`observability`). `GET /admin/v1/usage` aceita `by=subject` e o filtro `subject=user:<id>`; as chamadas de antes ficam em
+`key: null` ("não registrado"). Cada resposta de chat traz `x_axon.usage` (`input_tokens`, `output_tokens`, `calls`,
+`cost` em texto decimal ou nulo, `currency`, `priced`) sem streaming, no último chunk e no 502 — ausente quando a
+execução não chamou modelo ou a coleta falhou —, e o `usage` da OpenAI só sem streaming: o seam *Request Usage* da 009 (`UsageService.take`) retira as chamadas que o `UsageDestination` guardou
+da execução e aplica a regra de custo do relatório. O apagamento de conta troca o subject das linhas de uso pelo
+pseudônimo (`usage_rows`), também nas execuções abertas e no lote ainda não gravado (`UsageDestination.replace_subject`,
+com `flush` serializado). A console tem "Por usuário" em Uso e custo. O core está em `0.7.0rc19` (tag pendente do aval).
+
 O `axon-generic` é o exemplo a copiar num pack novo: piso de Python dos contratos (`>=3.12`, não o 3.14 do core),
 dependência pela faixa derivada da `contract_version` (`>=0.1,<0.2`, ADR-014) com `[tool.uv.sources] ... { workspace =
 true }`, suíte de conformidade nos próprios testes e zero import do core (import-linter, nas duas direções). Ele é

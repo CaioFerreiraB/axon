@@ -296,18 +296,20 @@ paths:
       summary: "Uso e custo"
       x-en-summary: "Usage and cost"
       description: |
-        Chamadas, requisições, tokens e custo por modelo ou por Assistant, no total e por dia. O custo é o que o
-        provider informou mais, pela tabela de preços, os tokens das chamadas sem custo informado. Valores monetários em
-        texto decimal.
+        Chamadas, requisições, tokens e custo por modelo, por Assistant ou por quem pediu (`subject`), no total e por
+        dia; `subject=` restringe o relatório a uma pessoa ou sistema. O custo é o que o provider informou mais, pela
+        tabela de preços, os tokens das chamadas sem custo informado. Valores monetários em texto decimal.
       x-en-description: |
-        Calls, requests, tokens and cost per model or per Assistant, in total and per day. Cost is what the provider
-        reported plus, from the price table, the tokens of calls without a reported cost. Money values as decimal text.
+        Calls, requests, tokens and cost per model, per Assistant or per requester (`subject`), in total and per day;
+        `subject=` narrows the report to one person or system. Cost is what the provider reported plus, from the price
+        table, the tokens of calls without a reported cost. Money values as decimal text.
       x-axon-scopes: [admin]
       parameters:
         - $ref: "#/components/parameters/From"
         - $ref: "#/components/parameters/To"
         - $ref: "#/components/parameters/Tz"
-        - $ref: "#/components/parameters/By"
+        - $ref: "#/components/parameters/UsageBy"
+        - $ref: "#/components/parameters/Subject"
         - $ref: "#/components/parameters/Origin"
       responses:
         "200":
@@ -1058,7 +1060,7 @@ components:
     UsageRow:
       type: object
       properties:
-        key: {type: string, example: openrouter/openai/gpt-4.1-mini}
+        key: {type: [string, "null"], example: openrouter/openai/gpt-4.1-mini}
         calls: {type: integer}
         requests: {type: integer}
         input_tokens: {type: integer}

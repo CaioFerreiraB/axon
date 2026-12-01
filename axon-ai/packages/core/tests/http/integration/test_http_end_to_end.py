@@ -33,8 +33,9 @@ ASSISTANT = "geral"
 class RealGrant:
     """O grant que a composition root montará na Fase 1, com a composição vinda do Pack Registry."""
 
-    def __init__(self, composition: Any) -> None:
+    def __init__(self, composition: Any, principal: Principal) -> None:
         self.assistant = ASSISTANT
+        self.principal = principal
         self.flow = "chat"
         self.composition = composition
         self.models = ModelPolicy(roles={"generation": ModelRef(provider="ollama", model=MODEL)}, allow=("ollama/*",))
@@ -49,7 +50,7 @@ class PackGrants:
     async def resolve(self, *, model: str, principal: Principal) -> RealGrant:
         if model.split("/", 1)[0] != ASSISTANT:
             raise AssistantNotFound(model)
-        return RealGrant(self._packs.compose(["generic"]))
+        return RealGrant(self._packs.compose(["generic"]), principal)
 
 
 def _platform(llm: Any, trace: RecordingTraceSink) -> TestClient:
