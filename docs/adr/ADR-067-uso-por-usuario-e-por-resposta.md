@@ -50,8 +50,10 @@ modelo chegam ao destino de uso da 009 pelo trace, com o `request_id`, e o fan-o
    - Sem `take`, a entrada de uma execução terminada expira em 5 min, e a de uma aberta, com a execução
      (`EXECUTION_TTL`, 1 h). Isso cobre o eval e as conexões que caem. No teto de entradas (o do buffer), sai primeiro
      a terminada mais antiga; uma aberta só sai sem nenhuma terminada, com aviso no log.
-   - O arredondamento é o do relatório: 6 casas por grupo de dia e modelo. Por isso a soma das respostas de um subject,
-     a linha dele no relatório e o total por modelo podem diferir em até US$ 0,000001 por grupo.
+   - O arredondamento é o do relatório: 6 casas por grupo de dia e modelo, tanto no relatório quanto em cada resposta.
+     Por isso a soma das respostas de um subject, a linha dele no relatório e o total por modelo podem diferir em até
+     US$ 0,000001 por grupo arredondado, contando os grupos da linha do relatório e os de cada resposta (três respostas
+     de um milionésimo e meio cada podem somar zero, enquanto a linha mostra 0,000002).
    - O fan-out é síncrono, então, quando a 008 recebe o `FinalEvent`, todas as chamadas da execução já foram somadas.
 5. **A 008 devolve o uso em dois formatos.**
    - `x_axon.usage`, na resposta sem streaming, no último chunk do streaming e no 502:

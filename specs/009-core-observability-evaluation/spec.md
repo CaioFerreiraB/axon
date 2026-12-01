@@ -436,4 +436,6 @@ Postgres), e `tests/bootstrap/integration/test_platform_usage_by_subject.py` (po
 ### Success Criteria (ADR-067)
 
 - **SC-013**: A soma de `x_axon.usage` das respostas de um subject é igual à linha dele no relatório por subject, a
-  menos do arredondamento do relatório (6 casas por grupo de dia e modelo: até US$ 0,000001 por grupo).
+  menos do arredondamento (6 casas, meio-par): a diferença é de até US$ 0,000001 por grupo arredondado, somando os
+  grupos de dia e modelo da linha do relatório e os de cada resposta (uma resposta tem um grupo por dia e modelo que
+  chamou).
