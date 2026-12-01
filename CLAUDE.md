@@ -37,6 +37,21 @@ e `axon-scouting` (pack de domínio escoteiro). Spec-kit 1.0.6, integração Cla
    instancia serviços e adapters. Todo `design.md` tem a seção "Portas e adapters". Porta nova só onde há I/O,
    não-determinismo ou troca prevista.
 
+## Skills de design (interface, UX, gráficos)
+
+Valem para toda superfície visual: a console (`axon-ai/console/`), as páginas da 012, os gráficos da conversa (ADR-052)
+e a marca (`brand-kit/`). `DESIGN.md` e `PRODUCT.md` mandam sobre o gosto de qualquer skill.
+- **Direção, crítica, auditoria e polimento: `impeccable`** (plugin; lê `DESIGN.md`, `PRODUCT.md` e `.impeccable/`).
+  Tela nova ou redesenho começa por ele.
+- **Animação e detalhe de interação: `emil-design-eng`** (easing, duração, press/hover, origem de popover,
+  reduced-motion; revisão em tabela Before/After). Vários elementos animando juntos (stagger, crossfade, troca de
+  view): `choreograph`.
+- **Revisão de conformidade: `web-design-guidelines`** (Vercel Web Interface Guidelines, regras fixadas em
+  `references/command.md`; saída `file:line`). Complementa o `audit` do impeccable e o axe do Playwright.
+- **Gráficos: `dataviz`**, antes da primeira linha de qualquer gráfico, tile ou KPI (o `DailyChart` e a página Meio
+  ambiente da console, o desenhista `axon-chart.js` da 008). A paleta dele é provisória: valem as 8 cores de série e os
+  tokens do `DESIGN.md`.
+
 ## Fluxo por spec
 
 ```text
