@@ -1,0 +1,76 @@
+---
+title: "Os flows, passo a passo"
+description: "Como o motor responde em cada flow, chat, agentic e rag_first, e como escolher o certo para cada Assistant."
+order: 2
+minutes: 10
+pair: concept-flows
+icon: activity
+kind: concept
+---
+
+import FlowDiagram from "../../../components/diagrams/FlowDiagram.astro";
+
+O **flow** é a receita que o motor de execução segue para responder. Ele é escolhido no Assistant, nunca no pedido. Os
+três flows começam e terminam do mesmo jeito: a **preparação** dá a cada pack a chance de montar o prompt e o contexto,
+e a **geração** escreve a resposta, que sai em streaming enquanto os **validators** do pack a conferem. O que muda é o
+meio.
+
+## chat: responde direto
+
+<FlowDiagram flow="chat" lang="pt" />
+
+Uma chamada de modelo, do papel `generation`. É o flow mais barato e mais rápido, e serve para conversa geral, redação e
+tudo o que não depende de dados de fora. Se a pergunta traz imagens da resposta anterior, uma etapa opcional decide se
+elas vão para a geração.
+
+## agentic: usa ferramentas em laço
+
+<FlowDiagram flow="agentic" lang="pt" />
+
+1. Depois da preparação, abre-se uma **sessão de ferramentas**: o catálogo junta as ferramentas dos packs e dos
+   servidores MCP do Assistant, com namespace (`generic.calculate`, `financeiro.saldo`).
+2. O **controller** recebe a conversa e o catálogo e devolve uma ação em JSON: chamar uma ferramenta, com os argumentos,
+   ou responder.
+3. O **gateway** valida os argumentos pelo esquema, executa com prazo e teto de tamanho e devolve o resultado
+   **cercado**, marcado como conteúdo não confiável.
+4. O laço repete até o controller responder ou o limite de passos (`limits.max_iterations`, 3 por padrão).
+5. A **geração** recebe os passos do laço e escreve a resposta, sem chamar mais nenhuma ferramenta.
+
+Se o controller falha ou devolve uma ação inválida, o motor segue para a geração com o que já tem e registra um aviso;
+a resposta não se perde. O flow exige os papéis `generation` e `controller`. Veja [O controller e o
+laço](../conceito-controller/).
+
+## rag_first: busca antes de responder
+
+<FlowDiagram flow="rag_first" lang="pt" />
+
+1. A preparação do pack pode transformar a pergunta em **filtros** (tipo de documento, data de referência, recorte).
+2. Cada ferramenta de recuperação do catálogo roda com a pergunta e traz os **candidatos** (`AXON_RAG_CANDIDATES`, 20
+   por padrão).
+3. Cada pack **reordena** os próprios trechos com o reranker dele, e a junção leva os melhores à geração
+   (`AXON_RAG_PASSAGES`, 5 por padrão).
+4. O **portão** confere a cobertura: há trechos e, se o operador definiu `AXON_RAG_MIN_SCORE`, o melhor alcança o limiar.
+5. Coberto, **uma única chamada** de geração responde com os trechos, cada um identificado pelo documento, a seção e a
+   página, e as citações viram `[n]`.
+6. Sem cobertura, um Assistant que tem `controller` escala para o laço do `agentic`; sem controller, a geração responde
+   avisando que nenhum documento foi encontrado.
+
+Se a busca falha, o motor encerra **sem gerar**: uma resposta sem fonte num flow que promete fonte seria pior que um
+erro claro.
+
+## Qual escolher
+
+| Situação | Flow |
+|---|---|
+| conversa geral, redação, resumo do que a pessoa colou | `chat` |
+| consultar sistemas, calcular, desenhar gráficos com dados de agora | `agentic` |
+| responder sobre um acervo de documentos, sempre com fonte | `rag_first` |
+| acervo com perguntas que às vezes pedem ferramentas | `rag_first` com `controller` |
+
+Sem `flow` no YAML, um Assistant com um só pack usa o flow preferido do pack, ou `chat`. Com dois packs ou mais, o
+`flow` é obrigatório.
+
+## O que se vê de fora
+
+Cada etapa publica o seu progresso, que a API manda no stream: uma linha por etapa como raciocínio, ou a timeline de
+status do Open WebUI com o desfecho e o tempo de cada uma. Tudo também vira evento no trace da requisição.

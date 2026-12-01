@@ -12,13 +12,15 @@ const { lang } = Astro.props;
 const T = {
   pt: {
     title: "Tutoriais",
-    lede: "Do repositório vazio a um agente que consulta seus sistemas, em passos curtos. Cada tutorial começa de onde o anterior parou.",
+    lede: "Primeiro os conceitos, para entender como a plataforma pensa; depois os guias práticos, do repositório vazio a um agente que consulta seus sistemas.",
+    groups: { concept: ["Conceitos", "O que é cada peça e como elas se encaixam."], guide: ["Guias práticos", "Uma tarefa por tutorial, cada um começando de onde o anterior parou."] },
     meta: "Tutoriais do Axon: instalar, descrever Assistants, chamar a API, conectar servidores MCP, criar packs, usar a console e o Open WebUI.",
     min: "min",
   },
   en: {
     title: "Tutorials",
-    lede: "From an empty repository to an agent that queries your systems, in short steps. Each tutorial picks up where the last one stopped.",
+    lede: "First the concepts, to understand how the platform thinks; then the practical guides, from an empty repository to an agent that queries your systems.",
+    groups: { concept: ["Concepts", "What each piece is and how they fit together."], guide: ["Practical guides", "One task per tutorial, each picking up where the last one stopped."] },
     meta: "Axon tutorials: install, describe Assistants, call the API, connect MCP servers, build packs, use the console and Open WebUI.",
     min: "min",
   },
@@ -31,25 +33,37 @@ const list = await tutorials(lang);
     <h1 class="display small">{T.title}</h1>
     <p class="lede">{T.lede}</p>
   </section>
-  <section class="wrap">
-    <ol class="list">
-      {
-        list.map((entry: any) => (
-          <li>
-            <a href={href(lang, "tutorials", `${slug(entry.id)}/`)}>
-              <span class="icon"><Icon name={entry.data.icon} size={20} /></span>
-              <span class="text">
-                <span class="title">{entry.data.title}</span>
-                <span class="desc">{entry.data.description}</span>
-              </span>
-              <span class="min">{entry.data.minutes} {T.min}</span>
-              <Icon name="arrow" size={16} class="go" />
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
+  {
+    (["concept", "guide"] as const).map((kind) => (
+      <section class="wrap group" aria-labelledby={`tg-${kind}`}>
+        <div class="ghead">
+          <h2 id={`tg-${kind}`}>{T.groups[kind][0]}</h2>
+          <p>{T.groups[kind][1]}</p>
+        </div>
+        <ol class="list">
+          {list
+            .filter((entry: any) => entry.data.kind === kind)
+            .map((entry: any) => (
+              <li>
+                <a href={href(lang, "tutorials", `${slug(entry.id)}/`)}>
+                  <span class="icon">
+                    <Icon name={entry.data.icon} size={20} />
+                  </span>
+                  <span class="text">
+                    <span class="title">{entry.data.title}</span>
+                    <span class="desc">{entry.data.description}</span>
+                  </span>
+                  <span class="min">
+                    {entry.data.minutes} {T.min}
+                  </span>
+                  <Icon name="arrow" size={16} class="go" />
+                </a>
+              </li>
+            ))}
+        </ol>
+      </section>
+    ))
+  }
 </Base>
 
 <style>
@@ -63,9 +77,30 @@ const list = await tutorials(lang);
     margin: 24px 0 0;
     max-width: 58ch;
   }
+  .group:last-of-type .list {
+    margin-bottom: 120px;
+  }
+  .ghead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: 32px 0 14px;
+  }
+  .ghead h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .ghead p {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 15px;
+  }
   .list {
     list-style: none;
-    margin: 0 0 120px;
+    margin: 0 0 40px;
     padding: 0;
     border-top: 1px solid var(--line);
     counter-reset: step;

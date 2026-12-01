@@ -210,7 +210,7 @@ const groups = [...new Set(all.map((t) => t.group))];
     color: var(--ink);
   }
   .table-wrap {
-    overflow-x: auto;
+    overflow-wrap: anywhere;
     margin: 20px 0;
   }
   table {
@@ -233,7 +233,6 @@ const groups = [...new Set(all.map((t) => t.group))];
   }
   td:first-child {
     color: var(--ink);
-    white-space: nowrap;
   }
   .split {
     display: grid;

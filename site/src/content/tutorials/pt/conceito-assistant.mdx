@@ -1,0 +1,69 @@
+---
+title: "O que é um Assistant"
+description: "A unidade que as pessoas e os sistemas usam: o que um Assistant junta, quem pode usá-lo e como ele fica disponível."
+order: 1
+minutes: 6
+pair: concept-assistant
+icon: bot
+kind: concept
+---
+
+Um **Assistant** é o que aparece como modelo para quem conversa. No Open WebUI ele está na lista de modelos; no SDK da
+OpenAI, o nome dele vai em `model`. Por trás do nome, ele junta tudo o que define uma conversa:
+
+| Parte | O que decide |
+|---|---|
+| `flow` | o caminho da pergunta: `chat`, `agentic` ou `rag_first` |
+| `packs` | o conhecimento: prompt, ferramentas, busca e validação |
+| `mcp` | as ferramentas de outros sistemas |
+| `collections` | os acervos de documentos que a busca pode ler |
+| `models` | o modelo de cada papel e a allowlist |
+| `limits` | requisições por minuto, passos do laço, teto de contexto |
+| `visibility` e `auth` | quem pode usar, e por qual credencial |
+
+A pergunta nunca amplia nada disso. Um pedido com `tools`, `packs` ou `mcp` é recusado com 400 nomeando o campo: as
+capacidades são do Assistant, não de quem chama.
+
+## De sistema e de usuário
+
+Os **Assistants de sistema** ficam no `assistants.yaml` da instalação e vão na imagem. Mudar um deles é um commit e um
+deploy, com uma exceção: as seções que o arquivo libera em `overrides` (`models`, `mcp` e `auth`) mudam pela console, na
+hora.
+
+Os **Assistants de usuário** são criados por cada pessoa, pela API (`/v1/assistants`), e levam `~` no nome:
+`~meu-rag`. Eles só existem se o operador escreveu uma política para o grupo da pessoa:
+
+```yaml
+user_assistants:
+  policies:
+    - match: "group:equipe"
+      packs: [generic]
+      flows: [chat, agentic]
+      models:
+        allow: ["openrouter/openai/*"]
+      limits:
+        rpm: 10
+      write_tools: false
+```
+
+O rascunho que passa da política é recusado com `400 policy_violation`, nomeando o campo. Um Assistant de usuário só
+aparece para o dono.
+
+## Quem pode usar
+
+`auth.schemes` diz por qual credencial se entra (`oidc` para pessoas, `api_key` para sistemas) e `auth.allow` diz quem:
+`*`, `user:ana`, `svc:relatorios` ou `group:equipe`. A lista de modelos de cada um (`GET /v1/models`) traz só o que ele
+pode usar, e quem pede um Assistant que não pode usar recebe o mesmo **404** de um que não existe.
+
+## Disponível ou não
+
+Um Assistant fica **indisponível**, com o motivo, quando falta algo de que ele depende: um pack em erro, um servidor MCP
+fora do registro, o papel `controller` num flow `agentic`. Quem o usaria recebe `424` com os motivos em
+`x_axon.reasons`; os outros Assistants continuam atendendo. `axon assistants validate` mostra tudo antes do deploy.
+
+## O modelo na chamada
+
+`model: "geral"` usa o modelo de geração do Assistant. `model: "geral/openrouter/openai/gpt-4.1-mini"` troca só o papel
+`generation`, e só por um modelo que a allowlist aceite.
+
+Para escrever o primeiro, siga [O primeiro Assistant](../primeiro-assistant/).

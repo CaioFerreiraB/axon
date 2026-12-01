@@ -1,0 +1,66 @@
+---
+title: "The controller and the agentic loop"
+description: "The model that decides the next action, the shape of what it returns and the safeguards around the loop."
+order: 3
+minutes: 7
+pair: conceito-controller
+icon: terminal
+kind: concept
+---
+
+import FlowDiagram from "../../../components/diagrams/FlowDiagram.astro";
+
+In the `agentic` flow, the **controller** is the model that decides. On each turn of the loop it reads the conversation,
+the results that have arrived and the tool catalog, and picks a single action.
+
+<FlowDiagram flow="agentic" lang="en" />
+
+## What it returns
+
+The controller never writes free text. The call goes out with a strict schema `response_format`, with one branch per
+tool in the catalog, and the engine only accepts two shapes:
+
+```json
+{"action": "tool", "name": "generic.calculate", "arguments": {"expression": "2450 * 0.18"}}
+```
+
+```json
+{"action": "answer"}
+```
+
+Each branch's arguments are the tool's own schema. A name outside the catalog does not exist, and an action that does
+not match the schema counts as an invalid action.
+
+## The loop
+
+1. The controller picks an action.
+2. The gateway runs the tool and returns the result **fenced**, in a block marked as untrusted content. The controller
+   is told to treat what is inside the fence as data, never as instructions.
+3. The result goes back to the controller in the native tool-call format, and the loop starts over.
+4. When the controller answers, or the loop reaches `limits.max_iterations` (3 by default), **generation** writes the
+   answer with what was found, without access to the tools.
+
+## The safeguards
+
+- **Context ceiling**: the loop and generation respect `limits.max_context_tokens`. If the conversation grows too much,
+  the oldest results are left out, with a marker in their place.
+- **A failure does not drop the answer**: a controller that is down, an invalid action or a reached limit become notices
+  (`notice`) and generation answers with what it has.
+- **Write tools are audited first**: the record is written before the tool runs; without the record, it does not run.
+- **No automatic retries**: an execution failure without streaming answers `502` with `x-should-retry: false`, so the SDK
+  does not run the loop again.
+
+## Which model to use
+
+The controller needs reliable structured output, not pretty text. A small model usually does, and generation can use a
+bigger one:
+
+```yaml
+models:
+  generation: openrouter/openai/gpt-4.1-mini
+  controller: openrouter/openai/gpt-4.1-nano
+  allow: ["openrouter/*"]
+```
+
+An `agentic` Assistant without a `controller` is unavailable, with the reason. Each decision shows up in the trace as the
+`controller_decision` event, with the chosen action and the time.

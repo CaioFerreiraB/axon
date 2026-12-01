@@ -1,0 +1,20 @@
+---
+// Cada grupo de rotas da referência e cada guia, no mesmo nível de /docs/.
+import DocsGuide from "../../components/docs/DocsGuide.astro";
+import DocsTag from "../../components/docs/DocsTag.astro";
+import { GUIDE_ORDER, GUIDES, type GuideId } from "../../lib/guides";
+import { tags, type TagInfo } from "../../lib/openapi";
+
+const LANG = "pt" as const;
+
+export function getStaticPaths() {
+  const lang = "pt" as const;
+  return [
+    ...tags().map((tag) => ({ params: { slug: tag.slug }, props: { tag, guide: undefined } })),
+    ...GUIDE_ORDER.map((guide) => ({ params: { slug: GUIDES[guide][lang].slug }, props: { tag: undefined, guide } })),
+  ];
+}
+const { tag, guide } = Astro.props as { tag?: TagInfo; guide?: GuideId };
+---
+
+{tag ? <DocsTag lang={LANG} tag={tag} /> : <DocsGuide lang={LANG} guide={guide!} />}

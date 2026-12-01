@@ -1,0 +1,72 @@
+---
+title: "The architecture in detail"
+description: "Axon's modules, what each one does, how they talk and the full path of a request, from the header to the trace."
+order: 8
+minutes: 14
+pair: arquitetura
+icon: layout
+kind: concept
+---
+
+import Architecture from "../../../components/home/Architecture.astro";
+import Sequence from "../../../components/diagrams/Sequence.astro";
+import { chatSequence } from "../../../lib/sequences";
+
+Axon is a **modular monolith**: a single process, with modules behind declared boundaries. Its shape follows three
+ideas: **microkernel** (a domain-agnostic core, with knowledge in packs), **modules with seams** (a module only talks to
+another through its public interface) and **ports and adapters** (I/O, time and secrets live behind ports).
+
+<Architecture lang="en" figureOnly />
+
+## The modules
+
+| Module | What it does |
+|---|---|
+| Contracts | the library packs and core share: pack, tool, passage, citation, chart |
+| Packs | discovers, loads, configures and composes the enabled packs |
+| Assistants and access | reads `assistants.yaml`, authenticates, resolves the grant, applies budgets and overrides |
+| Capability gateway | builds the catalog per execution and runs tools with validation, fence and audit |
+| Execution engine | runs the `chat`, `agentic` and `rag_first` flows and emits progress, tokens and the final event |
+| Model router | resolves each role's model, applies the allowlist and talks to Ollama, OpenAI and OpenRouter |
+| MCP | the server registry, per-server policy, a client restricted to the grant, a watched network |
+| HTTP API | the `/v1`, `/private/v1` and `/admin/v1` surfaces, SSE streaming, conversations and the queue |
+| Observability | per-request trace, evaluation, usage and cost, environmental impact, Langfuse |
+| Identity | the OIDC provider, accounts, groups and signing keys |
+| Composition | the only place that instantiates everything: profiles, configuration, staged boot and the `axon` CLI |
+| Console | the administration interface, which only talks to `/admin/v1` |
+
+## The boundary rules
+
+- A module exposes what others may use in an `api.py` and only imports the others' `api.py`. Node names, tables and
+  internal classes stay inside.
+- Policies live in `domain/`, pure: no I/O, no clock, testable without a server.
+- I/O, time, secrets and the trace go through **ports** (`ports.py`), implemented by **adapters** (`adapters/`).
+  Libraries like FastAPI, LangGraph, the OpenAI SDK and the MCP SDK are confined to the adapters.
+- Only composition instantiates services and adapters. `import-linter` fails the build that breaks any of these rules.
+
+That is why swapping the engine's framework, a module's database or a model provider changes only one module.
+
+## One request, end to end
+
+<Sequence {...chatSequence("en")} />
+
+1. The **API** authenticates and validates the body. No model runs before that.
+2. **Assistants and access** resolve the grant: flow, packs, collections, MCP servers, models, limits.
+3. The **queue** gives a slot (`AXON_MAX_EXECUTIONS`, with `AXON_QUEUE_SIZE` waiting places).
+4. The **engine** runs the flow. Preparation calls the packs; the loop and retrieval go through the **gateway**; models go
+   through the **router**.
+5. Each token goes out right away as an SSE chunk; streaming validators check it first.
+6. Every step becomes an event in the request's **trace**: `model_call`, `tool_call`, `controller_decision`,
+   `retrieval`, `coverage_gate`. Usage, cost, impact and evaluation come from it.
+
+## Where the data lives
+
+In the `persistent` profile, each module has its own Postgres schema (`assistants`, `http`, `mcp`, `capabilities`,
+`identity`, `observability`), with the migrations in its own adapter. In the `memory` profile, everything stays in
+memory, for development. The trace goes to JSONL, Langfuse or memory.
+
+## How it is installed
+
+Installation is layered: the base images (`axon-build`, `axon-runtime`, `axon-console`) are published with each version,
+and each installation is its own repository, created from the template, that picks the packs and the configuration. See
+[Install Axon](../install/).

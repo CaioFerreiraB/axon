@@ -10,7 +10,7 @@ interface Props {
 const t = ui[Astro.props.lang];
 ---
 
-<button type="button" class="open" data-search-open aria-haspopup="dialog">
+<button type="button" class="open" data-search-open aria-haspopup="dialog" aria-label={t.searchLabel}>
   <Icon name="search" size={15} />
   <span class="label">{t.search}</span>
   <kbd>/</kbd>

@@ -2,6 +2,7 @@
 // Uma página de grupo de rotas: o título do grupo e as operações dele.
 import DocsShell from "./DocsShell.astro";
 import Operation from "./Operation.astro";
+import { GUIDES, type GuideId } from "../../lib/guides";
 import { groupLabel, markdown, type TagInfo, tagTitle, text } from "../../lib/openapi";
 import { href, type Lang } from "../../i18n/ui";
 
@@ -11,6 +12,8 @@ interface Props {
 }
 const { lang, tag } = Astro.props;
 const title = tagTitle(tag.tag, lang);
+const RELATED: Record<string, GuideId> = { chat: "calls", conversations: "threads", models: "auth", operation: "auth" };
+const related = RELATED[tag.slug] ? GUIDES[RELATED[tag.slug]][lang] : undefined;
 ---
 
 <DocsShell lang={lang} title={title} description={text(tag.tag, "description", lang)} current={tag.slug} alternate={href(lang === "pt" ? "en" : "pt", "docs", `${tag.slug}/`)}>
@@ -18,6 +21,15 @@ const title = tagTitle(tag.tag, lang);
     <p class="group">{groupLabel(tag.group, lang)}</p>
     <h1 class="h2">{title}</h1>
     <div class="lead" set:html={markdown(text(tag.tag, "description", lang))} />
+    {
+      related && (
+        <a class="related" href={href(lang, "docs", `${related.slug}/`)}>
+          <span>{lang === "pt" ? "Guia" : "Guide"}</span>
+          <b>{related.title}</b>
+          {related.description}
+        </a>
+      )
+    }
   </header>
   {tag.entries.map((entry) => <Operation entry={entry} lang={lang} />)}
 </DocsShell>
@@ -35,5 +47,32 @@ const title = tagTitle(tag.tag, lang);
   .lead {
     color: var(--ink-2);
     max-width: 70ch;
+  }
+  .related {
+    display: grid;
+    gap: 2px;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 14.5px;
+    max-width: 640px;
+    transition: border-color 0.16s ease;
+  }
+  .related:hover {
+    border-color: var(--signal);
+    color: var(--ink-2);
+  }
+  .related span {
+    font-size: 12.5px;
+    color: var(--signal-ink);
+    font-weight: 550;
+  }
+  .related b {
+    color: var(--ink);
+    font-weight: 600;
   }
 </style>

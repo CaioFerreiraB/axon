@@ -6,7 +6,10 @@ export async function tutorials(lang: Lang) {
   const all = await getCollection("tutorials");
   return all
     .filter((entry: { id: string }) => entry.id.startsWith(`${lang}/`))
-    .sort((a: { data: { order: number } }, b: { data: { order: number } }) => a.data.order - b.data.order);
+    .sort(
+      (a: { data: { order: number; kind: string } }, b: { data: { order: number; kind: string } }) =>
+        (a.data.kind === b.data.kind ? 0 : a.data.kind === "concept" ? -1 : 1) || a.data.order - b.data.order,
+    );
 }
 
 export function slug(id: string): string {

@@ -1,0 +1,63 @@
+---
+title: "Autenticação e acesso"
+description: "Como pessoas e sistemas se identificam, o que a plataforma confere em cada pedido e por que quem não pode ver recebe 404."
+order: 7
+minutes: 9
+pair: concept-authentication
+icon: lock
+kind: concept
+---
+
+import Sequence from "../../../components/diagrams/Sequence.astro";
+import { apiKeySequence, oidcSequence } from "../../../lib/sequences";
+
+O Axon separa duas perguntas: **quem é** (autenticação) e **o que pode** (acesso). A primeira tem duas respostas, a
+segunda é sempre a mesma regra.
+
+## Pessoas: o login da própria plataforma
+
+A plataforma é o próprio provedor de identidade OIDC: login por usuário ou e-mail, troca obrigatória da senha
+temporária, página "Minha conta" e, se o operador ligar, Google, só para contas já cadastradas. O Open WebUI e a console
+são clientes desse provedor, e o fluxo é o de código de autorização com PKCE:
+
+<Sequence {...oidcSequence("pt")} />
+
+- O access token tem a audiência `axon` (chat) ou `axon-admin` (console), e a API o verifica pelas chaves públicas do
+  próprio provedor, sem rede.
+- As chaves de assinatura (RS256) ficam seladas pela **chave mestra** da instalação, `AXON_MASTER_KEY`, e podem ser
+  rotacionadas (`axon identity keys rotate`).
+- Cinco falhas de login em 15 minutos bloqueiam o usuário e a origem por um tempo.
+
+## Sistemas: chaves de API
+
+<Sequence {...apiKeySequence("pt")} />
+
+A chave `axn_<id>_<segredo>` aparece uma vez; a plataforma guarda só o hash. Cada chave tem um subject (`svc:relatorios`
+ou `user:ana`), grupos e **escopos**:
+
+| Escopo | Alcança |
+|---|---|
+| `inference` | conversar: chat, modelos e conversas na superfície privada |
+| `users` | gerenciar contas e grupos pela administração |
+| `admin` | administrar, junto com o grupo de administração; só a linha de comando concede |
+
+## As três superfícies
+
+| Superfície | Credencial |
+|---|---|
+| `/v1` | token OIDC de uma pessoa |
+| `/private/v1` | chave de API |
+| `/admin/v1` | token da console ou chave com `admin` (ou `users`, nas rotas de contas) |
+
+## O acesso: o grant
+
+Depois de saber quem é, a plataforma resolve o **grant**: o Assistant pedido, para aquele chamador, com tudo o que ele
+pode usar. As regras:
+
+- O esquema tem de estar em `auth.schemes` e o chamador tem de casar com `auth.allow` do Assistant.
+- Quem não pode recebe **404**, o mesmo de um Assistant que não existe. A API nunca diz "existe, mas não é para você".
+- O orçamento (`limits.rpm`) é por par pessoa × Assistant, numa janela deslizante; esgotado, `429` com `Retry-After`.
+- Um Assistant de usuário só existe para o dono, e só sob a política do grupo dele.
+- Na administração, quem não administra recebe o 404 de rota inexistente em **toda** rota.
+
+O guia [Autenticação](../../docs/autenticacao/) da referência mostra os mesmos passos com as chamadas de API.

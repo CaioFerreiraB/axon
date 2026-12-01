@@ -1,6 +1,7 @@
 ---
 import "../styles/site.css";
 import { ClientRouter } from "astro:transitions";
+import GitHubMark from "../components/ui/GitHubMark.astro";
 import Icon from "../components/ui/Icon.astro";
 import Search from "../components/ui/Search.astro";
 import ThemeToggle from "../components/ui/ThemeToggle.astro";
@@ -91,7 +92,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           </div>
           <Search lang={lang} />
           <ThemeToggle lang={lang} />
-          <a class="gh" href={REPO}><Icon name="github" size={16} />{t.github}</a>
+          <a class="gh" href={REPO}><GitHubMark size={16} />{t.github}</a>
           <details class="menu">
             <summary aria-label={t.navLabel}><Icon name="menu" size={20} /></summary>
             <div class="menu-panel">

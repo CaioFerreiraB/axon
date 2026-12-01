@@ -2,12 +2,15 @@
 // Diagrama de arquitetura em blocos: clientes → API → Assistants e motor (controller e geração) → roteador de modelos e
 // gateway de capacidades → packs e MCP; tudo emite para a observabilidade. Posições absolutas numa prancha de 1184×740
 // que rola de lado em telas estreitas.
+import ArchitectureStack from "./ArchitectureStack.astro";
 import type { Lang } from "../../i18n/ui";
 
 interface Props {
   lang: Lang;
+  /** Só a prancha, sem título nem notas: para o tutorial de arquitetura. */
+  figureOnly?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, figureOnly = false } = Astro.props;
 
 const T = {
   pt: {
@@ -89,95 +92,170 @@ const LINES: [number, number, number, number, Kind][] = [
 const COLORS: Record<Kind, string> = { base: "var(--arrow)", tool: "var(--tool)", dash: "var(--arrow)", obs: "var(--arrow-faint)" };
 ---
 
-<section class="wrap sec" id="arquitetura" aria-labelledby="ar-title">
-  <div class="sec-head">
-    <h2 class="h2" id="ar-title">{T.title}</h2>
-    <p set:html={T.text} />
-  </div>
-  <div class="ar-scroll" tabindex="0" role="region" aria-label={T.label} data-pagefind-ignore>
-    <figure class="ar">
-      <svg class="ar-lines" viewBox="0 0 1184 740" aria-hidden="true">
-        <defs>
-          {
-            (["base", "tool", "obs"] as const).map((kind) => (
-              <marker id={`ah-${kind}`} orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
-                <path d="M0 0 L4 2 L0 4 Z" style={`fill:${COLORS[kind]}`} />
-              </marker>
-            ))
-          }
-        </defs>
+{
+  figureOnly ? (
+<div class="ar-box"><div class="ar-stack" data-pagefind-ignore><ArchitectureStack t={T} /></div>
+    <div class="ar-fit" role="img" aria-label={T.label} data-ar-fit data-pagefind-ignore>
+        <figure class="ar">
+          <svg class="ar-lines" viewBox="0 0 1184 740" aria-hidden="true">
+            <defs>
+              {
+                (["base", "tool", "obs"] as const).map((kind) => (
+                  <marker id={`ah-${kind}`} orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
+                    <path d="M0 0 L4 2 L0 4 Z" style={`fill:${COLORS[kind]}`} />
+                  </marker>
+                ))
+              }
+            </defs>
+            {
+              LINES.map(([x1, y1, x2, y2, kind]) => (
+                <line class:list={["ln", kind]} x1={x1} y1={y1} x2={x2} y2={y2} style={`stroke:${COLORS[kind]}`} />
+              ))
+            }
+            {
+              ARROWS.map(([x1, y1, x2, y2, kind]) => (
+                <line
+                  class:list={["ln", kind]}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  style={`stroke:${COLORS[kind]}`}
+                  marker-end={`url(#ah-${kind === "dash" ? "base" : kind})`}
+                />
+              ))
+            }
+          </svg>
+          <div class="band obs" style="left:0;top:640px;width:1184px;height:80px">{T.obs[0]}<span>{T.obs[1]}</span></div>
+          <div class="band" style="left:528px;top:260px;width:280px;height:192px"></div>
+          <div class="c" style="left:264px;top:40px;width:200px;height:72px">{T.identity[0]}<span>{T.identity[1]}</span></div>
+          <div class="c" style="left:0;top:140px;width:200px;height:72px">{T.webui[0]}<span>{T.webui[1]}</span></div>
+          <div class="c" style="left:0;top:260px;width:200px;height:72px">{T.sdk[0]}<span>{T.sdk[1]}</span></div>
+          <div class="c" style="left:0;top:380px;width:200px;height:72px">{T.console[0]}<span>{T.console[1]}</span></div>
+          <div class="c" style="left:264px;top:140px;width:200px;height:312px;justify-content:flex-start;padding-top:18px">{T.api[0]}<span set:html={T.api[1]} /></div>
+          <div class="c core" style="left:528px;top:140px;width:280px;height:72px">{T.access[0]}<span>{T.access[1]}</span></div>
+          <div class="t" style="left:548px;top:276px">{T.engine}</div>
+          <div class="t sub" style="left:548px;top:300px">chat · agentic · rag_first</div>
+          <div class="c core" style="left:548px;top:348px;width:116px;height:72px">{T.controller[0]}<span>{T.controller[1]}</span></div>
+          <div class="c core" style="left:680px;top:348px;width:108px;height:72px">{T.generation[0]}<span>{T.generation[1]}</span></div>
+          <div class="c core" style="left:872px;top:260px;width:312px;height:72px">{T.router[0]}<span>{T.router[1]}</span></div>
+          <div class="c tool" style="left:872px;top:380px;width:312px;height:72px">{T.gateway[0]}<span>{T.gateway[1]}</span></div>
+          <div class="c tool" style="left:872px;top:500px;width:148px;height:88px">{T.packs[0]}<span>{T.packs[1]}</span></div>
+          <div class="c tool" style="left:1036px;top:500px;width:148px;height:88px">{T.mcp[0]}<span>{T.mcp[1]}</span></div>
+          <div class="l" style="left:466px;top:148px;width:60px">{T.labels.access}</div>
+          <div class="l" style="left:462px;top:328px;width:68px">{T.labels.question}</div>
+          <div class="l" style="left:680px;top:227px;width:40px">{T.labels.grant}</div>
+          <div class="l" style="left:808px;top:268px;width:64px">{T.labels.models}</div>
+          <div class="l" style="left:818px;top:388px;width:44px">{T.labels.tools}</div>
+          <div class="l" style="left:690px;top:556px;width:160px">{T.labels.prompt}</div>
+        </figure>
+      </div></div>
+  ) : (
+    <section class="wrap sec" id="arquitetura" aria-labelledby="ar-title">
+      <div class="sec-head">
+        <h2 class="h2" id="ar-title">{T.title}</h2>
+        <p set:html={T.text} />
+      </div>
+    <div class="ar-box"><div class="ar-stack" data-pagefind-ignore><ArchitectureStack t={T} /></div>
+    <div class="ar-fit" role="img" aria-label={T.label} data-ar-fit data-pagefind-ignore>
+        <figure class="ar">
+          <svg class="ar-lines" viewBox="0 0 1184 740" aria-hidden="true">
+            <defs>
+              {
+                (["base", "tool", "obs"] as const).map((kind) => (
+                  <marker id={`ah-${kind}`} orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
+                    <path d="M0 0 L4 2 L0 4 Z" style={`fill:${COLORS[kind]}`} />
+                  </marker>
+                ))
+              }
+            </defs>
+            {
+              LINES.map(([x1, y1, x2, y2, kind]) => (
+                <line class:list={["ln", kind]} x1={x1} y1={y1} x2={x2} y2={y2} style={`stroke:${COLORS[kind]}`} />
+              ))
+            }
+            {
+              ARROWS.map(([x1, y1, x2, y2, kind]) => (
+                <line
+                  class:list={["ln", kind]}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  style={`stroke:${COLORS[kind]}`}
+                  marker-end={`url(#ah-${kind === "dash" ? "base" : kind})`}
+                />
+              ))
+            }
+          </svg>
+          <div class="band obs" style="left:0;top:640px;width:1184px;height:80px">{T.obs[0]}<span>{T.obs[1]}</span></div>
+          <div class="band" style="left:528px;top:260px;width:280px;height:192px"></div>
+          <div class="c" style="left:264px;top:40px;width:200px;height:72px">{T.identity[0]}<span>{T.identity[1]}</span></div>
+          <div class="c" style="left:0;top:140px;width:200px;height:72px">{T.webui[0]}<span>{T.webui[1]}</span></div>
+          <div class="c" style="left:0;top:260px;width:200px;height:72px">{T.sdk[0]}<span>{T.sdk[1]}</span></div>
+          <div class="c" style="left:0;top:380px;width:200px;height:72px">{T.console[0]}<span>{T.console[1]}</span></div>
+          <div class="c" style="left:264px;top:140px;width:200px;height:312px;justify-content:flex-start;padding-top:18px">{T.api[0]}<span set:html={T.api[1]} /></div>
+          <div class="c core" style="left:528px;top:140px;width:280px;height:72px">{T.access[0]}<span>{T.access[1]}</span></div>
+          <div class="t" style="left:548px;top:276px">{T.engine}</div>
+          <div class="t sub" style="left:548px;top:300px">chat · agentic · rag_first</div>
+          <div class="c core" style="left:548px;top:348px;width:116px;height:72px">{T.controller[0]}<span>{T.controller[1]}</span></div>
+          <div class="c core" style="left:680px;top:348px;width:108px;height:72px">{T.generation[0]}<span>{T.generation[1]}</span></div>
+          <div class="c core" style="left:872px;top:260px;width:312px;height:72px">{T.router[0]}<span>{T.router[1]}</span></div>
+          <div class="c tool" style="left:872px;top:380px;width:312px;height:72px">{T.gateway[0]}<span>{T.gateway[1]}</span></div>
+          <div class="c tool" style="left:872px;top:500px;width:148px;height:88px">{T.packs[0]}<span>{T.packs[1]}</span></div>
+          <div class="c tool" style="left:1036px;top:500px;width:148px;height:88px">{T.mcp[0]}<span>{T.mcp[1]}</span></div>
+          <div class="l" style="left:466px;top:148px;width:60px">{T.labels.access}</div>
+          <div class="l" style="left:462px;top:328px;width:68px">{T.labels.question}</div>
+          <div class="l" style="left:680px;top:227px;width:40px">{T.labels.grant}</div>
+          <div class="l" style="left:808px;top:268px;width:64px">{T.labels.models}</div>
+          <div class="l" style="left:818px;top:388px;width:44px">{T.labels.tools}</div>
+          <div class="l" style="left:690px;top:556px;width:160px">{T.labels.prompt}</div>
+        </figure>
+      </div></div>
+      <div class="notes">
         {
-          LINES.map(([x1, y1, x2, y2, kind]) => (
-            <line class:list={["ln", kind]} x1={x1} y1={y1} x2={x2} y2={y2} style={`stroke:${COLORS[kind]}`} />
+          T.notes.map(([title, text, kind]) => (
+            <div>
+              <h3>
+                <i class:list={{ v: kind === "v" }} />
+                {title}
+              </h3>
+              <p set:html={text} />
+            </div>
           ))
         }
-        {
-          ARROWS.map(([x1, y1, x2, y2, kind]) => (
-            <line
-              class:list={["ln", kind]}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              style={`stroke:${COLORS[kind]}`}
-              marker-end={`url(#ah-${kind === "dash" ? "base" : kind})`}
-            />
-          ))
-        }
-      </svg>
-      <div class="band obs" style="left:0;top:640px;width:1184px;height:80px">{T.obs[0]}<span>{T.obs[1]}</span></div>
-      <div class="band" style="left:528px;top:260px;width:280px;height:192px"></div>
-      <div class="c" style="left:264px;top:40px;width:200px;height:72px">{T.identity[0]}<span>{T.identity[1]}</span></div>
-      <div class="c" style="left:0;top:140px;width:200px;height:72px">{T.webui[0]}<span>{T.webui[1]}</span></div>
-      <div class="c" style="left:0;top:260px;width:200px;height:72px">{T.sdk[0]}<span>{T.sdk[1]}</span></div>
-      <div class="c" style="left:0;top:380px;width:200px;height:72px">{T.console[0]}<span>{T.console[1]}</span></div>
-      <div class="c" style="left:264px;top:140px;width:200px;height:312px;justify-content:flex-start;padding-top:18px">{T.api[0]}<span set:html={T.api[1]} /></div>
-      <div class="c core" style="left:528px;top:140px;width:280px;height:72px">{T.access[0]}<span>{T.access[1]}</span></div>
-      <div class="t" style="left:548px;top:276px">{T.engine}</div>
-      <div class="t sub" style="left:548px;top:300px">chat · agentic · rag_first</div>
-      <div class="c core" style="left:548px;top:348px;width:116px;height:72px">{T.controller[0]}<span>{T.controller[1]}</span></div>
-      <div class="c core" style="left:680px;top:348px;width:108px;height:72px">{T.generation[0]}<span>{T.generation[1]}</span></div>
-      <div class="c core" style="left:872px;top:260px;width:312px;height:72px">{T.router[0]}<span>{T.router[1]}</span></div>
-      <div class="c tool" style="left:872px;top:380px;width:312px;height:72px">{T.gateway[0]}<span>{T.gateway[1]}</span></div>
-      <div class="c tool" style="left:872px;top:500px;width:148px;height:88px">{T.packs[0]}<span>{T.packs[1]}</span></div>
-      <div class="c tool" style="left:1036px;top:500px;width:148px;height:88px">{T.mcp[0]}<span>{T.mcp[1]}</span></div>
-      <div class="l" style="left:466px;top:148px;width:60px">{T.labels.access}</div>
-      <div class="l" style="left:462px;top:328px;width:68px">{T.labels.question}</div>
-      <div class="l" style="left:680px;top:227px;width:40px">{T.labels.grant}</div>
-      <div class="l" style="left:808px;top:268px;width:64px">{T.labels.models}</div>
-      <div class="l" style="left:818px;top:388px;width:44px">{T.labels.tools}</div>
-      <div class="l" style="left:690px;top:556px;width:160px">{T.labels.prompt}</div>
-    </figure>
-  </div>
-  <div class="notes">
-    {
-      T.notes.map(([title, text, kind]) => (
-        <div>
-          <h3>
-            <i class:list={{ v: kind === "v" }} />
-            {title}
-          </h3>
-          <p set:html={text} />
-        </div>
-      ))
-    }
-  </div>
-</section>
+      </div>
+    </section>
+  )
+}
 
 <style>
   .sec-head p :global(code) {
     font-size: 14px;
   }
-  .ar-scroll {
-    overflow-x: auto;
-    padding-bottom: 8px;
-    border-radius: 8px;
+  .ar-fit {
+    overflow: hidden;
   }
   .ar {
     position: relative;
     width: 1184px;
     height: 740px;
     margin: 0 auto;
+    zoom: var(--ar-zoom, 1);
+  }
+  .ar-stack {
+    display: none;
+  }
+  .ar-box {
+    container-type: inline-size;
+  }
+  @container (max-width: 820px) {
+    .ar-fit {
+      display: none;
+    }
+    .ar-stack {
+      display: block;
+    }
   }
   .ar-lines {
     position: absolute;
@@ -319,3 +397,20 @@ const COLORS: Record<Kind, string> = { base: "var(--arrow)", tool: "var(--tool)"
     }
   }
 </style>
+
+<script>
+  // A prancha tem 1184×740: abaixo disso ela encolhe para caber, sem rolagem lateral (no celular, a versão empilhada).
+  const fit = (box: HTMLElement): void => {
+    const width = box.clientWidth;
+    if (width > 0) box.style.setProperty("--ar-zoom", String(Math.min(1, width / 1184)));
+  };
+  const run = (): void =>
+    document.querySelectorAll<HTMLElement>("[data-ar-fit]").forEach((box) => {
+      fit(box);
+      if (box.dataset.mounted) return;
+      box.dataset.mounted = "1";
+      new ResizeObserver(() => fit(box)).observe(box);
+    });
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

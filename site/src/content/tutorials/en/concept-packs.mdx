@@ -1,0 +1,55 @@
+---
+title: "What a pack is"
+description: "How a domain's knowledge enters the platform, the hooks a pack can offer and why the core never imports it."
+order: 4
+minutes: 8
+pair: conceito-packs
+icon: package
+kind: concept
+---
+
+The Axon core knows nothing about any domain: it does not know a manual, a regulation or one of your systems. All of
+that arrives in **packs**. A pack is an ordinary Python package, installed in the image and discovered through the
+`axon.packs` entry point, that depends only on the contracts library, `axon-ai-contracts`. The core never imports a pack,
+and a pack never imports the core; the two only meet through the contracts.
+
+## What a pack can bring
+
+Each part is optional. The pack declares only what it uses.
+
+| Hook | What for |
+|---|---|
+| `manifest` | name, version, preferred flow, configuration schema and document collections |
+| `system_prompt` | the system prompt the pack contributes |
+| `prepare_context` | read the question and the conversation and return context and retrieval filters, with no clock of its own |
+| `tools` | native tools, with an argument schema and the code that runs them |
+| `retrievers` | search over a document collection, used by `rag_first` |
+| `reranker` | the final order of the pack's own passages |
+| `validators` | check the answer; streaming ones check each piece before it goes out |
+| `prepare` | download or build data (a model, an index) at image build time, never at runtime |
+| `eval_metrics` | the pack's own metrics for golden-set evaluation |
+
+## How it enters a conversation
+
+1. The installation installs the package and enables it in `packs.yaml`, with its configuration, validated against the
+   manifest's schema at build and at boot.
+2. An Assistant cites the pack in `packs: [mine]`.
+3. During execution, the engine calls the pack's hooks at each step of the flow: the prompt and context in preparation,
+   the tools in the catalog, retrieval and rerank in `rag_first`, the validators in generation.
+
+A pack's tools get its namespace: `count_words` becomes `mine.count_words`. An Assistant with two packs joins the prompts,
+catalogs and validators, in list order.
+
+## Versions and conformance
+
+The pack declares the `contract_version` it implements, and the dependency on `axon-ai-contracts` follows the range
+derived from it (`0.2.5` asks for `>=0.2.5,<0.3`). The contracts ship the conformance suite (`assert_pack_conforms`), the
+same one the core applies when loading: an incompatible pack fails the image build with `axon packs check`.
+
+## When a pack fails
+
+A pack in error (invalid configuration, incompatible version, an exception at load) is marked with the message in
+`axon packs list` and in `GET /private/v1/packs`. Only the Assistants that depend on it become unavailable; the rest of
+the platform comes up normally.
+
+To write yours, follow [Build a pack](../build-a-pack/). To see two real packs, open the [agents](../../agents/) page.

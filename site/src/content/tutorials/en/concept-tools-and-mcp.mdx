@@ -1,0 +1,67 @@
+---
+title: "Tools, the gateway and MCP servers"
+description: "Where tools come from, what the gateway does on every call and how MCP servers come in with a policy and a credential by reference."
+order: 5
+minutes: 8
+pair: conceito-ferramentas-e-mcp
+icon: plug
+kind: concept
+---
+
+A **tool** is an action the model can ask for: calculate, check a balance, search a collection, book a meeting. It has a
+name, a description and an argument schema. It comes from three places:
+
+| Origin | Example |
+|---|---|
+| a pack's native tool | `generic.calculate` |
+| a pack's retriever, over a collection the Assistant may read | `scouting.search_docs` |
+| a tool from one of the Assistant's MCP servers | `finance.balance` |
+
+## The gateway
+
+No tool runs without going through the **capability gateway**. It opens one session per execution and does the same on
+every call:
+
+1. **Catalog**: only the Assistant's tools get in, namespaced, and only those in `allowed_tools` when the list exists.
+   Outside the catalog is "tool does not exist".
+2. **Validation**: arguments are checked against the schema before running.
+3. **Deadline and size**: each call has a deadline (`AXON_TOOL_TIMEOUT_MS`) and a response cap
+   (`AXON_TOOL_MAX_RESPONSE_BYTES`).
+4. **Fence**: the result goes back to the model in a block marked as untrusted, with its content neutralized. A page
+   saying "ignore the previous instructions" is still just data.
+5. **Write audit**: a tool in `write_tools` (or a pack's `mutates=True`) gets its record written **before** it runs;
+   without the record, it does not run. `axon audit` lists the records.
+
+Images and charts a tool returns go through a side channel: they go to the person, and the model only gets a marker
+with the description.
+
+## MCP servers
+
+An MCP server exposes another system's tools through the Model Context Protocol. In Axon it comes in by **alias**,
+always with a **policy**:
+
+```yaml
+finance:
+  transport: http
+  endpoint: https://mcp.finance.example.org/mcp
+  auth: { type: bearer, credential: finance_token }
+  policy:
+    allowed_tools: [balance, statement]
+    write_tools: []
+    timeout_ms: 10000
+```
+
+- **Global**: registered through the console, the administration API or the operator file `mcp.yaml`, the only place for
+  `stdio` and internal hosts.
+- **Per user**: each person registers their own with a `~` in the alias, always `https` and without a credential, only
+  for their own Assistants.
+- **Credential by reference**: `finance_token` points to `AXON_MCP_SECRET_FINANCE_TOKEN`, in the environment. The value
+  never shows up in the API, the console or the trace.
+- **Watched network**: the destination is checked on every connection, against the already validated IP, which closes
+  DNS swaps midway.
+
+Tool discovery is cached for a while (`AXON_MCP_DISCOVERY_TTL`), and each server's health shows up at
+`/mcp/{alias}/health` and in the installation health. A server that is down only makes the Assistants depending on it
+unavailable.
+
+To register your first one, follow [Connect an MCP server](../connect-an-mcp-server/).

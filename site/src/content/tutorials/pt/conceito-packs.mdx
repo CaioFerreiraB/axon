@@ -1,0 +1,56 @@
+---
+title: "O que é um pack"
+description: "Como o conhecimento de um domínio entra na plataforma, os ganchos que um pack pode oferecer e por que o núcleo nunca o importa."
+order: 4
+minutes: 8
+pair: concept-packs
+icon: package
+kind: concept
+---
+
+O núcleo do Axon não sabe nada de domínio: não conhece um manual, um regulamento nem um sistema de vocês. Tudo isso chega
+em **packs**. Um pack é um pacote Python comum, instalado na imagem e descoberto pelo entry point `axon.packs`, que
+depende só da biblioteca de contratos, `axon-ai-contracts`. O núcleo nunca importa um pack, e um pack nunca importa o
+núcleo; os dois só se encontram pelos contratos.
+
+## O que um pack pode trazer
+
+Cada parte é opcional. O pack declara só o que usa.
+
+| Gancho | Para quê |
+|---|---|
+| `manifest` | nome, versão, flow preferido, esquema da configuração e coleções de documentos |
+| `system_prompt` | o prompt de sistema que o pack contribui |
+| `prepare_context` | ler a pergunta e a conversa e devolver contexto e filtros de busca, sem relógio próprio |
+| `tools` | ferramentas nativas, com esquema de argumentos e o código que as executa |
+| `retrievers` | busca num acervo de documentos, usada pelo `rag_first` |
+| `reranker` | a ordem final dos trechos do próprio pack |
+| `validators` | conferem a resposta; os de streaming conferem cada pedaço antes de ele sair |
+| `prepare` | baixar ou montar dados (um modelo, um índice) no build da imagem, nunca em runtime |
+| `eval_metrics` | métricas próprias para a avaliação com conjunto dourado |
+
+## Como ele entra numa conversa
+
+1. A instalação instala o pacote e o habilita em `packs.yaml`, com a configuração dele, validada pelo esquema do
+   manifest no build e no boot.
+2. Um Assistant cita o pack em `packs: [meu]`.
+3. Na execução, o motor chama os ganchos do pack em cada etapa do flow: o prompt e o contexto na preparação, as
+   ferramentas no catálogo, a busca e o rerank no `rag_first`, os validators na geração.
+
+As ferramentas de um pack ganham o namespace dele: `contar_palavras` vira `meu.contar_palavras`. Um Assistant com dois
+packs junta os prompts, os catálogos e os validators, na ordem da lista.
+
+## Versões e conformidade
+
+O pack declara a `contract_version` que implementa, e a dependência de `axon-ai-contracts` segue a faixa derivada dela
+(`0.2.5` pede `>=0.2.5,<0.3`). Os contratos trazem a suíte de conformidade (`assert_pack_conforms`), a mesma que o
+núcleo aplica na carga: um pack incompatível reprova o build da imagem com `axon packs check`.
+
+## Quando um pack falha
+
+Um pack em erro (configuração inválida, versão incompatível, exceção na carga) fica marcado com a mensagem em
+`axon packs list` e em `GET /private/v1/packs`. Só os Assistants que dependem dele ficam indisponíveis; o resto da
+plataforma sobe normalmente.
+
+Para escrever o seu, siga [Criar um pack](../criar-um-pack/). Para ver dois packs reais, abra a página de
+[agents](../../agents/).

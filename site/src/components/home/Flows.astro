@@ -1,0 +1,341 @@
+---
+// Os três flows do motor, lado a lado num seletor: o diagrama do caminho, o passo a passo, quando usar e o YAML.
+import { Code } from "astro:components";
+import FlowDiagram from "../diagrams/FlowDiagram.astro";
+import Icon from "../ui/Icon.astro";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === "pt";
+
+type Flow = "chat" | "agentic" | "rag_first";
+interface FlowText {
+  id: Flow;
+  tag: string;
+  steps: string[];
+  when: string[];
+  roles: string;
+  yaml: string;
+}
+const T: { title: string; text: string; list: string; how: string; when: string; config: string; roles: string; more: string; flows: FlowText[] } = pt
+  ? {
+      title: "Três jeitos de chegar à resposta.",
+      text: "O flow é escolhido no Assistant, não no pedido. Os três começam igual, com a preparação dos packs, e terminam igual, com a geração validada em streaming; o que muda é o meio.",
+      list: "Flows",
+      how: "Passo a passo",
+      when: "Quando usar",
+      config: "No assistants.yaml",
+      roles: "Papéis de modelo",
+      more: "Entender os flows a fundo",
+      flows: [
+        {
+          id: "chat",
+          tag: "responde direto",
+          steps: [
+            "Os packs preparam o contexto e o prompt de sistema.",
+            "O modelo de geração escreve a resposta, numa chamada só.",
+            "Os validators conferem cada pedaço antes de ele sair.",
+          ],
+          when: ["Conversa geral e redação.", "Respostas que não dependem de dados de outros sistemas.", "O menor custo e a menor latência."],
+          roles: "generation",
+          yaml: "flow: chat\npacks: [generic]\nmodels:\n  generation: openrouter/openai/gpt-4.1-nano\n  allow: [\"openrouter/*\"]",
+        },
+        {
+          id: "agentic",
+          tag: "usa ferramentas em laço",
+          steps: [
+            "Os packs preparam o contexto; o catálogo junta as ferramentas dos packs e dos servidores MCP.",
+            "O controller escolhe uma ação: chamar uma ferramenta, com os argumentos, ou responder.",
+            "O gateway valida os argumentos, executa e devolve o resultado cercado. O laço se repete até a resposta ou o limite de passos (3 por padrão).",
+            "A geração escreve a resposta com o que foi encontrado, sem chamar mais nada.",
+          ],
+          when: ["Perguntas que exigem consultar sistemas: um ERP, uma agenda, um banco.", "Cálculos e gráficos sobre dados que chegam na hora.", "Tarefas com mais de um passo."],
+          roles: "generation + controller",
+          yaml: "flow: agentic\npacks: [generic]\nmcp: [financeiro]\nmodels:\n  generation: openrouter/openai/gpt-4.1-mini\n  controller: openrouter/openai/gpt-4.1-nano\n  allow: [\"openrouter/*\"]\nlimits:\n  max_iterations: 8",
+        },
+        {
+          id: "rag_first",
+          tag: "busca antes de responder",
+          steps: [
+            "A preparação do pack pode transformar a pergunta em filtros, como o tipo de documento ou a data de referência.",
+            "Os retrievers trazem os candidatos (20 por padrão), e cada pack reordena os seus.",
+            "O portão confere a cobertura. Com trechos, uma única chamada de geração responde citando as fontes [n].",
+            "Sem cobertura, um Assistant com controller escala para o laço de ferramentas; sem controller, gera avisando que nenhum documento foi encontrado.",
+          ],
+          when: ["Perguntas sobre um acervo de documentos.", "Quando toda resposta precisa de fonte, com página e link.", "Normas, manuais, políticas, atas."],
+          roles: "generation (+ controller, opcional)",
+          yaml: "flow: rag_first\npacks: [acervo]\ncollections: [acervo]\nmodels:\n  generation: openrouter/openai/gpt-4.1-mini\n  allow: [\"openrouter/*\"]",
+        },
+      ],
+    }
+  : {
+      title: "Three ways to reach the answer.",
+      text: "The flow is chosen in the Assistant, not in the request. All three start the same, with the packs' preparation, and end the same, with validated streaming generation; what changes is the middle.",
+      list: "Flows",
+      how: "Step by step",
+      when: "When to use it",
+      config: "In assistants.yaml",
+      roles: "Model roles",
+      more: "Understand the flows in depth",
+      flows: [
+        {
+          id: "chat",
+          tag: "answers directly",
+          steps: [
+            "The packs prepare the context and the system prompt.",
+            "The generation model writes the answer, in a single call.",
+            "The validators check each piece before it goes out.",
+          ],
+          when: ["General conversation and writing.", "Answers that do not depend on data from other systems.", "The lowest cost and latency."],
+          roles: "generation",
+          yaml: "flow: chat\npacks: [generic]\nmodels:\n  generation: openrouter/openai/gpt-4.1-nano\n  allow: [\"openrouter/*\"]",
+        },
+        {
+          id: "agentic",
+          tag: "uses tools in a loop",
+          steps: [
+            "The packs prepare the context; the catalog gathers the tools from the packs and the MCP servers.",
+            "The controller picks an action: call a tool, with arguments, or answer.",
+            "The gateway validates the arguments, runs the tool and returns the fenced result. The loop repeats until the answer or the step limit (3 by default).",
+            "Generation writes the answer with what was found, calling nothing else.",
+          ],
+          when: ["Questions that require querying systems: an ERP, a calendar, a database.", "Calculations and charts over data that arrives on the spot.", "Tasks with more than one step."],
+          roles: "generation + controller",
+          yaml: "flow: agentic\npacks: [generic]\nmcp: [finance]\nmodels:\n  generation: openrouter/openai/gpt-4.1-mini\n  controller: openrouter/openai/gpt-4.1-nano\n  allow: [\"openrouter/*\"]\nlimits:\n  max_iterations: 8",
+        },
+        {
+          id: "rag_first",
+          tag: "retrieves before answering",
+          steps: [
+            "The pack's preparation can turn the question into filters, like the document type or the reference date.",
+            "The retrievers bring the candidates (20 by default), and each pack reranks its own.",
+            "The gate checks coverage. With passages, a single generation call answers citing the sources [n].",
+            "Without coverage, an Assistant with a controller escalates to the tool loop; without one, it generates saying no document was found.",
+          ],
+          when: ["Questions about a document collection.", "When every answer needs a source, with page and link.", "Norms, manuals, policies, minutes."],
+          roles: "generation (+ controller, optional)",
+          yaml: "flow: rag_first\npacks: [library]\ncollections: [library]\nmodels:\n  generation: openrouter/openai/gpt-4.1-mini\n  allow: [\"openrouter/*\"]",
+        },
+      ],
+    };
+---
+
+<section class="wrap sec" id="flows" aria-labelledby="fl-title">
+  <div class="sec-head">
+    <h2 class="h2" id="fl-title">{T.title}</h2>
+    <p>{T.text}</p>
+  </div>
+  <div data-flows>
+    <div class="picker" role="tablist" aria-label={T.list}>
+      {
+        T.flows.map((f, i) => (
+          <button type="button" role="tab" id={`fl-tab-${f.id}`} aria-controls={`fl-panel-${f.id}`} aria-selected={i === 1 ? "true" : "false"} tabindex={i === 1 ? 0 : -1}>
+            <code>{f.id}</code>
+            <span>{f.tag}</span>
+          </button>
+        ))
+      }
+    </div>
+    {
+      T.flows.map((f, i) => (
+        <div class="panel" role="tabpanel" id={`fl-panel-${f.id}`} aria-labelledby={`fl-tab-${f.id}`} hidden={i !== 1}>
+          <div class="diagram">
+            <FlowDiagram flow={f.id} lang={lang} />
+          </div>
+          <div class="cols">
+            <div>
+              <h3>{T.how}</h3>
+              <ol class="steps">
+                {f.steps.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ol>
+            </div>
+            <div>
+              <h3>{T.when}</h3>
+              <ul class="when">
+                {f.when.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              <h3 class="roles-h">{T.roles}</h3>
+              <p class="roles">
+                <code>{f.roles}</code>
+              </p>
+            </div>
+            <div>
+              <h3>{T.config}</h3>
+              <Code code={f.yaml} lang="yaml" themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} />
+            </div>
+          </div>
+        </div>
+      ))
+    }
+    <a class="more" href={href(lang, "tutorials", pt ? "conceito-flows/" : "concept-flows/")}>
+      {T.more}
+      <Icon name="arrow" size={15} stroke={2} />
+    </a>
+  </div>
+</section>
+
+<style>
+  .picker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .picker button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .picker button code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .picker button:hover {
+    background: var(--hover);
+  }
+  .picker button[aria-selected="true"] {
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow:
+      0 1px 2px var(--shadow),
+      inset 0 0 0 1px var(--line-3);
+  }
+  .panel {
+    margin-top: 28px;
+  }
+  .panel:not([hidden]) {
+    animation: in 0.4s var(--ease-out);
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .diagram {
+    padding: 28px 24px 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    gap: 40px;
+    margin-top: 36px;
+  }
+  h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .steps {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--ink-2);
+    font-size: 15.5px;
+  }
+  .steps li {
+    margin-bottom: 10px;
+    padding-left: 4px;
+    text-wrap: pretty;
+  }
+  .steps li::marker {
+    color: var(--signal-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .when {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .when li {
+    margin-bottom: 8px;
+  }
+  .roles-h {
+    margin-top: 24px;
+  }
+  .roles {
+    margin: 0;
+  }
+  .cols :global(pre.astro-code) {
+    font-size: 12.5px;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  @media (max-width: 1000px) {
+    .cols {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel:not([hidden]) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const select = (tab: HTMLButtonElement, focus = false): void => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        select(tabs[(i + step + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-flows]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

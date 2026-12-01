@@ -1,0 +1,292 @@
+---
+// Diagrama de sequência: participantes em colunas, mensagens em linhas. Serve aos guias de autenticação, de chamada e de
+// conversas. `call` é seta cheia, `reply` é tracejada, `self` volta ao próprio participante e `note` é uma faixa de texto.
+interface Participant {
+  id: string;
+  label: string;
+  sub?: string;
+}
+interface Step {
+  from: string;
+  to?: string;
+  label: string;
+  kind?: "call" | "reply" | "self" | "note";
+  tone?: "signal" | "tool" | "muted";
+}
+interface Props {
+  participants: Participant[];
+  steps: Step[];
+  label: string;
+}
+const { participants, steps, label } = Astro.props;
+
+const COL = participants.length > 4 ? 172 : 220;
+const LEFT = 20;
+const HEAD = 64;
+const ROW = 46;
+const width = LEFT * 2 + COL * participants.length;
+const center = (id: string) => LEFT + COL * participants.findIndex((p) => p.id === id) + COL / 2;
+const top = HEAD + 30;
+const height = top + steps.length * ROW + 20;
+const uid = `sq-${Math.random().toString(36).slice(2, 8)}`;
+const name = (id: string) => participants.find((p) => p.id === id)?.label ?? id;
+const last = participants[participants.length - 1]?.id;
+---
+
+<figure class={`sequence n${participants.length}`}>
+  <ol class="list" aria-label={label}>
+    {
+      steps.map((s) => (
+        <li class:list={[s.kind === "note" ? "note-item" : "step", s.tone ?? "signal", { reply: s.kind === "reply" }]}>
+          {s.kind === "note" ? (
+            s.label
+          ) : (
+            <>
+              <span class="who">
+                {name(s.from)}
+                {s.to && s.to !== s.from && (
+                  <>
+                    <span class="arrow" aria-hidden="true">{s.kind === "reply" ? " ⇠ " : " → "}</span>
+                    <span class="visually-hidden">{" → "}</span>
+                    {name(s.to)}
+                  </>
+                )}
+              </span>
+              <code>{s.label}</code>
+            </>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="scroll" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${width} ${height}`} style={`max-width:${width}px`} aria-hidden="true">
+      <defs>
+        {
+          (["signal", "tool", "muted"] as const).map((tone) => (
+            <marker id={`${uid}-${tone}`} orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3" overflow="visible">
+              <path d="M0 0 L6 3 L0 6 Z" class={`head ${tone}`} />
+            </marker>
+          ))
+        }
+      </defs>
+      {
+        participants.map((p, i) => {
+          const x = LEFT + COL * i;
+          return (
+            <g class="part">
+              <rect x={x + 10} y={8} width={COL - 20} height={HEAD - 8} rx="10" />
+              <text x={x + COL / 2} y={p.sub ? 34 : 42} text-anchor="middle" class="ptitle">
+                {p.label}
+              </text>
+              {p.sub && (
+                <text x={x + COL / 2} y={52} text-anchor="middle" class="psub">
+                  {p.sub}
+                </text>
+              )}
+              <line x1={x + COL / 2} y1={HEAD} x2={x + COL / 2} y2={height - 8} class="life" />
+            </g>
+          );
+        })
+      }
+      {
+        steps.map((s, i) => {
+          const y = top + i * ROW + 18;
+          const tone = s.tone ?? "signal";
+          if (s.kind === "note") {
+            const xs = [center(s.from), center(s.to ?? s.from)];
+            const x1 = Math.min(...xs) - COL / 2 + 16;
+            const x2 = Math.max(...xs) + COL / 2 - 16;
+            return (
+              <g class="note">
+                <rect x={x1} y={y - 18} width={x2 - x1} height={30} rx="7" />
+                <text x={(x1 + x2) / 2} y={y + 2} text-anchor="middle">
+                  {s.label}
+                </text>
+              </g>
+            );
+          }
+          if (s.kind === "self" || !s.to || s.to === s.from) {
+            const x = center(s.from);
+            const left = s.from === last;
+            return (
+              <g class={`msg ${tone}`}>
+                <path d={left ? `M${x} ${y - 8} h-34 v16 h30` : `M${x} ${y - 8} h34 v16 h-30`} marker-end={`url(#${uid}-${tone})`} />
+                <text x={left ? x - 42 : x + 42} y={y + 4} class="mlabel" text-anchor={left ? "end" : "start"}>
+                  {s.label}
+                </text>
+              </g>
+            );
+          }
+          const x1 = center(s.from);
+          const x2 = center(s.to);
+          const dir = x2 > x1 ? 1 : -1;
+          return (
+            <g class:list={["msg", tone, { reply: s.kind === "reply" }]}>
+              <line x1={x1 + dir * 4} y1={y} x2={x2 - dir * 6} y2={y} marker-end={`url(#${uid}-${tone})`} />
+              <text x={(x1 + x2) / 2} y={y - 7} text-anchor="middle" class="mlabel">
+                {s.label}
+              </text>
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .sequence {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--surface);
+    container-type: inline-size;
+  }
+  .list {
+    display: none;
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0 0 0 26px;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  /* A lista entra quando o desenho encolheria abaixo de ~78% do tamanho natural. */
+  @container (max-width: 546px) {
+    .n3 .list,
+    .n2 .list {
+      display: flex;
+    }
+    .n3 .scroll,
+    .n2 .scroll {
+      display: none;
+    }
+  }
+  @container (max-width: 718px) {
+    .n4 .list {
+      display: flex;
+    }
+    .n4 .scroll {
+      display: none;
+    }
+  }
+  @container (max-width: 836px) {
+    .n5 .list,
+    .n6 .list {
+      display: flex;
+    }
+    .n5 .scroll,
+    .n6 .scroll {
+      display: none;
+    }
+  }
+  .list .step {
+    position: relative;
+    counter-increment: step;
+  }
+  .list .step::before {
+    content: counter(step) ".";
+    position: absolute;
+    left: -26px;
+    width: 20px;
+    text-align: right;
+    color: var(--signal-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .list .who {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .list .arrow {
+    color: var(--signal);
+  }
+  .list .tool .arrow {
+    color: var(--tool);
+  }
+  .list code {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+  .list .note-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--signal-wash);
+    color: var(--ink);
+    margin-left: -26px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .part rect {
+    fill: var(--raised);
+    stroke: var(--line-3);
+  }
+  .ptitle {
+    font: 600 15px var(--font-sans);
+    fill: var(--ink);
+  }
+  .psub {
+    font: 400 12px var(--font-mono);
+    fill: var(--ink-3);
+  }
+  .life {
+    stroke: var(--line-3);
+    stroke-dasharray: 3 5;
+  }
+  .msg line,
+  .msg path {
+    fill: none;
+    stroke-width: 1.6;
+  }
+  .msg.signal line,
+  .msg.signal path {
+    stroke: var(--signal);
+  }
+  .msg.tool line,
+  .msg.tool path {
+    stroke: var(--tool);
+  }
+  .msg.muted line,
+  .msg.muted path {
+    stroke: var(--arrow);
+  }
+  .msg.reply line {
+    stroke-dasharray: 6 5;
+  }
+  .head.signal {
+    fill: var(--signal);
+  }
+  .head.tool {
+    fill: var(--tool);
+  }
+  .head.muted {
+    fill: var(--arrow);
+  }
+  .mlabel {
+    font: 500 13px var(--font-mono);
+    fill: var(--ink-2);
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  .note rect {
+    fill: var(--signal-wash);
+    stroke: var(--core-line);
+  }
+  .note text {
+    font: 500 13.5px var(--font-sans);
+    fill: var(--ink);
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+title: "Models per role"
+description: "How each Assistant picks a model for each job, which providers they come from and what the allowlist guarantees."
+order: 6
+minutes: 6
+pair: conceito-modelos
+icon: server
+kind: concept
+---
+
+Axon does not talk about an Assistant's "model", but about the model for each **role**. Each role has a different job,
+and so it can have a different model:
+
+| Role | Job | Required by |
+|---|---|---|
+| `generation` | writes the answer the person reads | every flow |
+| `controller` | picks the next action, in JSON | `agentic` (and `rag_first`'s escalation) |
+| `rerank` | reorders passages with a model | optional; no core flow requires it |
+
+```yaml
+models:
+  generation: openrouter/openai/gpt-4.1-mini
+  controller: openrouter/openai/gpt-4.1-nano
+  allow: ["openrouter/*", "ollama/*"]
+```
+
+## The providers
+
+Each model is `provider/model`:
+
+| Provider | Example | Credential |
+|---|---|---|
+| `ollama` | `ollama/qwen3:8b` | none; `AXON_OLLAMA_BASE_URL` |
+| `openai` | `openai/gpt-4.1-mini` | `AXON_OPENAI_API_KEY` |
+| `openrouter` | `openrouter/openai/gpt-4.1-mini` | `AXON_OPENROUTER_API_KEY` |
+
+A provider without a credential stays registered and explains what is missing in the health report and on the call,
+without taking the platform down. Automatic routing (`openrouter/auto`) is rejected: the operator always knows which
+model answers.
+
+## The allowlist
+
+`models.allow` is a list of patterns. Every model of the Assistant must match it, and so must the model the call asks
+for: `model: "geral/ollama/qwen3:8b"` swaps only the `generation` role and only if `ollama/*` is on the list. The console
+switches models inside the same allowlist and can **test** a model before saving.
+
+## Structured output and images
+
+No call of the `controller` role goes out without a strict output schema; with OpenAI, the platform converts the schema
+to the subset it accepts and undoes the conversion on the way back. To accept images in the question, the role declares
+vision:
+
+```yaml
+models:
+  generation: { model: openrouter/openai/gpt-4.1-mini, vision: true }
+  allow: ["openrouter/*"]
+```
+
+Without it, a question with an image gets `400 vision_unsupported` before any model is called.
+
+## Cost and impact
+
+Every call is in the trace with tokens, time and cost. OpenRouter reports the cost of each call; for the others, the
+console uses the price table. The energy and emissions of each answer are estimated by EcoLogits and show up on the
+Environment page.

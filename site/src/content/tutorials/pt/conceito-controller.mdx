@@ -1,0 +1,67 @@
+---
+title: "O controller e o laço agêntico"
+description: "O modelo que decide a próxima ação, o formato do que ele devolve e as proteções em volta do laço."
+order: 3
+minutes: 7
+pair: concept-controller
+icon: terminal
+kind: concept
+---
+
+import FlowDiagram from "../../../components/diagrams/FlowDiagram.astro";
+
+No flow `agentic`, o **controller** é o modelo que decide. A cada volta do laço ele lê a conversa, os resultados que já
+chegaram e o catálogo de ferramentas, e escolhe uma única ação.
+
+<FlowDiagram flow="agentic" lang="pt" />
+
+## O que ele devolve
+
+O controller nunca escreve texto livre. A chamada sai com um `response_format` de esquema estrito, com um ramo para cada
+ferramenta do catálogo, e o motor só aceita duas formas:
+
+```json
+{"action": "tool", "name": "generic.calculate", "arguments": {"expression": "2450 * 0.18"}}
+```
+
+```json
+{"action": "answer"}
+```
+
+Os argumentos de cada ramo são o esquema da própria ferramenta. Um nome fora do catálogo não existe, e uma ação que
+não casa com o esquema conta como ação inválida.
+
+## O laço
+
+1. O controller escolhe uma ação.
+2. O gateway executa a ferramenta e devolve o resultado **cercado**, num bloco marcado como conteúdo não confiável. O
+   controller é instruído a tratar o que está dentro da cerca como dado, nunca como instrução.
+3. O resultado volta para o controller no formato nativo de chamada de ferramenta, e o laço recomeça.
+4. Quando o controller responde, ou o laço chega a `limits.max_iterations` (3 por padrão), a **geração** escreve a
+   resposta com o que foi encontrado, sem acesso às ferramentas.
+
+## As proteções
+
+- **Teto de contexto**: o laço e a geração respeitam `limits.max_context_tokens`. Se a conversa cresce demais, os
+  resultados mais antigos são omitidos, com uma marca no lugar.
+- **Falha não derruba a resposta**: controller fora do ar, ação inválida ou limite atingido viram avisos (`notice`) e
+  a geração responde com o que já tem.
+- **Ferramenta de escrita é auditada antes**: o registro é gravado antes de a ferramenta rodar; sem registro, ela não
+  roda.
+- **Sem repetição automática**: uma falha de execução sem streaming responde `502` com `x-should-retry: false`, para o
+  SDK não rodar o laço de novo.
+
+## Qual modelo usar
+
+O controller precisa de saída estruturada confiável, não de um texto bonito. Um modelo pequeno costuma bastar, e a
+geração pode usar um maior:
+
+```yaml
+models:
+  generation: openrouter/openai/gpt-4.1-mini
+  controller: openrouter/openai/gpt-4.1-nano
+  allow: ["openrouter/*"]
+```
+
+Um Assistant `agentic` sem `controller` fica indisponível, com o motivo. Cada decisão aparece no trace como o evento
+`controller_decision`, com a ação escolhida e o tempo.

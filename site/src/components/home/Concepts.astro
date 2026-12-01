@@ -1,0 +1,445 @@
+---
+// O vocabulário do Axon: cada conceito com a definição, um exemplo, com o que ele se liga e o tutorial que o aprofunda.
+// Um seletor (lista de abas) troca o conceito; sem script, todos aparecem em sequência.
+import { Code } from "astro:components";
+import Icon from "../ui/Icon.astro";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+interface Concept {
+  id: string;
+  term: string;
+  short: string;
+  text: string;
+  links: string[];
+  code: string;
+  codeLang: string;
+  tutorial: string;
+}
+
+const pt = lang === "pt";
+const T: { title: string; text: string; list: string; uses: string; read: string; concepts: Concept[] } = pt
+  ? {
+      title: "Oito palavras para entender o Axon.",
+      text: "Tudo o que a plataforma faz se explica com estes conceitos. Escolha um para ver o que ele é, com o que se liga e como aparece na configuração.",
+      list: "Conceitos",
+      uses: "Liga-se a",
+      read: "Ler o tutorial",
+      concepts: [
+        {
+          id: "assistant",
+          term: "Assistant",
+          short: "o que aparece como modelo",
+          text: "É o que a pessoa escolhe para conversar. Um Assistant junta um flow, os packs, os servidores MCP, os modelos de cada papel e os limites, e diz quem pode usá-lo. Na API, o nome dele é o `model`.",
+          links: ["Flow", "Pack", "Servidor MCP", "Modelo por papel", "Acesso"],
+          code: "assistants:\n  geral:\n    visibility: public\n    auth: { schemes: [oidc, api_key], allow: [\"*\"] }\n    flow: agentic\n    packs: [generic]",
+          codeLang: "yaml",
+          tutorial: "conceito-assistant/",
+        },
+        {
+          id: "flow",
+          term: "Flow",
+          short: "o caminho da pergunta",
+          text: "É a receita que o motor segue para responder. `chat` responde direto; `agentic` deixa um controller usar ferramentas em laço; `rag_first` busca documentos antes e só gera com fonte.",
+          links: ["Controller", "Modelo por papel", "Pack"],
+          code: "flow: rag_first    # chat | agentic | rag_first",
+          codeLang: "yaml",
+          tutorial: "conceito-flows/",
+        },
+        {
+          id: "controller",
+          term: "Controller",
+          short: "o modelo que decide",
+          text: "No flow `agentic`, é o modelo que escolhe a próxima ação: chamar uma ferramenta do catálogo, com os argumentos, ou responder. Ele devolve JSON validado por esquema, nunca texto livre. O laço para no limite de passos do Assistant.",
+          links: ["Flow", "Ferramenta", "Modelo por papel"],
+          code: '{"action": "tool", "name": "generic.calculate",\n "arguments": {"expression": "2450 * 0.18"}}\n\n{"action": "answer"}',
+          codeLang: "json",
+          tutorial: "conceito-controller/",
+        },
+        {
+          id: "pack",
+          term: "Pack",
+          short: "o conhecimento de um domínio",
+          text: "É um pacote Python que traz o que o núcleo não sabe: prompt, ferramentas, busca em documentos, reordenação e validação da resposta. Depende só dos contratos e é descoberto por entry point; o núcleo nunca importa um pack.",
+          links: ["Ferramenta", "Flow", "Assistant"],
+          code: '[project.entry-points."axon.packs"]\ngeneric = "axon_generic.pack:GenericPack"',
+          codeLang: "toml",
+          tutorial: "conceito-packs/",
+        },
+        {
+          id: "tool",
+          term: "Ferramenta",
+          short: "uma ação que o modelo pode pedir",
+          text: "Uma capacidade com nome e esquema de argumentos, de um pack ou de um servidor MCP. Toda chamada passa pelo gateway: o catálogo tem namespace, os argumentos são validados, o resultado volta cercado e a escrita é auditada antes.",
+          links: ["Pack", "Servidor MCP", "Controller"],
+          code: "allowed_tools: [generic.calculate, financeiro.saldo]\nwrite_tools: []",
+          codeLang: "yaml",
+          tutorial: "conceito-ferramentas-e-mcp/",
+        },
+        {
+          id: "mcp",
+          term: "Servidor MCP",
+          short: "as ferramentas de outro sistema",
+          text: "Um servidor que fala o Model Context Protocol e expõe ferramentas de um ERP, de uma agenda, de um banco. Entra por alias, com uma política que diz quais ferramentas valem; a credencial é só uma referência a uma variável de ambiente.",
+          links: ["Ferramenta", "Assistant"],
+          code: "policy:\n  allowed_tools: [saldo, extrato]\nauth: { type: bearer, credential: financeiro_token }",
+          codeLang: "yaml",
+          tutorial: "conceito-ferramentas-e-mcp/",
+        },
+        {
+          id: "model",
+          term: "Modelo por papel",
+          short: "qual modelo faz o quê",
+          text: "Cada Assistant escolhe um modelo para cada papel: `generation` escreve a resposta, `controller` decide as ações, `rerank` reordena. Os modelos vêm do Ollama local, da OpenAI ou do OpenRouter, sempre dentro da allowlist.",
+          links: ["Assistant", "Controller", "Flow"],
+          code: "models:\n  generation: openrouter/openai/gpt-4.1-mini\n  controller: openrouter/openai/gpt-4.1-nano\n  allow: [\"openrouter/*\"]",
+          codeLang: "yaml",
+          tutorial: "conceito-modelos/",
+        },
+        {
+          id: "access",
+          term: "Acesso",
+          short: "quem pode usar o quê",
+          text: "Pessoas entram pelo login da própria plataforma (OIDC) e sistemas por chave de API com escopo. A resolução gera um grant: o que aquele chamador pode fazer com aquele Assistant. Quem não pode recebe 404, nunca 403.",
+          links: ["Assistant", "Servidor MCP"],
+          code: "auth:\n  schemes: [oidc]\n  allow: [\"group:equipe\", \"svc:relatorios\"]",
+          codeLang: "yaml",
+          tutorial: "conceito-autenticacao/",
+        },
+      ],
+    }
+  : {
+      title: "Eight words to understand Axon.",
+      text: "Everything the platform does is explained by these concepts. Pick one to see what it is, what it connects to and how it shows up in the configuration.",
+      list: "Concepts",
+      uses: "Connects to",
+      read: "Read the tutorial",
+      concepts: [
+        {
+          id: "assistant",
+          term: "Assistant",
+          short: "what shows up as a model",
+          text: "It is what a person picks to talk to. An Assistant brings together a flow, packs, MCP servers, the model for each role and limits, and says who may use it. In the API, its name is the `model`.",
+          links: ["Flow", "Pack", "MCP server", "Model per role", "Access"],
+          code: "assistants:\n  geral:\n    visibility: public\n    auth: { schemes: [oidc, api_key], allow: [\"*\"] }\n    flow: agentic\n    packs: [generic]",
+          codeLang: "yaml",
+          tutorial: "concept-assistant/",
+        },
+        {
+          id: "flow",
+          term: "Flow",
+          short: "the path of the question",
+          text: "It is the recipe the engine follows to answer. `chat` answers directly; `agentic` lets a controller use tools in a loop; `rag_first` retrieves documents first and only generates with a source.",
+          links: ["Controller", "Model per role", "Pack"],
+          code: "flow: rag_first    # chat | agentic | rag_first",
+          codeLang: "yaml",
+          tutorial: "concept-flows/",
+        },
+        {
+          id: "controller",
+          term: "Controller",
+          short: "the model that decides",
+          text: "In the `agentic` flow, it is the model that picks the next action: call a tool from the catalog, with arguments, or answer. It returns schema-validated JSON, never free text. The loop stops at the Assistant's step limit.",
+          links: ["Flow", "Tool", "Model per role"],
+          code: '{"action": "tool", "name": "generic.calculate",\n "arguments": {"expression": "2450 * 0.18"}}\n\n{"action": "answer"}',
+          codeLang: "json",
+          tutorial: "concept-controller/",
+        },
+        {
+          id: "pack",
+          term: "Pack",
+          short: "a domain's knowledge",
+          text: "A Python package that brings what the core does not know: a prompt, tools, document retrieval, reranking and answer validation. It depends only on the contracts and is discovered through an entry point; the core never imports a pack.",
+          links: ["Tool", "Flow", "Assistant"],
+          code: '[project.entry-points."axon.packs"]\ngeneric = "axon_generic.pack:GenericPack"',
+          codeLang: "toml",
+          tutorial: "concept-packs/",
+        },
+        {
+          id: "tool",
+          term: "Tool",
+          short: "an action the model can ask for",
+          text: "A capability with a name and an argument schema, from a pack or an MCP server. Every call goes through the gateway: the catalog is namespaced, arguments are validated, the result comes back fenced and writes are audited first.",
+          links: ["Pack", "MCP server", "Controller"],
+          code: "allowed_tools: [generic.calculate, finance.balance]\nwrite_tools: []",
+          codeLang: "yaml",
+          tutorial: "concept-tools-and-mcp/",
+        },
+        {
+          id: "mcp",
+          term: "MCP server",
+          short: "another system's tools",
+          text: "A server that speaks the Model Context Protocol and exposes tools from an ERP, a calendar, a database. It comes in by alias, with a policy saying which tools count; the credential is only a reference to an environment variable.",
+          links: ["Tool", "Assistant"],
+          code: "policy:\n  allowed_tools: [balance, statement]\nauth: { type: bearer, credential: finance_token }",
+          codeLang: "yaml",
+          tutorial: "concept-tools-and-mcp/",
+        },
+        {
+          id: "model",
+          term: "Model per role",
+          short: "which model does what",
+          text: "Each Assistant picks a model for each role: `generation` writes the answer, `controller` decides the actions, `rerank` reorders. Models come from local Ollama, OpenAI or OpenRouter, always inside the allowlist.",
+          links: ["Assistant", "Controller", "Flow"],
+          code: "models:\n  generation: openrouter/openai/gpt-4.1-mini\n  controller: openrouter/openai/gpt-4.1-nano\n  allow: [\"openrouter/*\"]",
+          codeLang: "yaml",
+          tutorial: "concept-models/",
+        },
+        {
+          id: "access",
+          term: "Access",
+          short: "who may use what",
+          text: "People sign in through the platform's own login (OIDC) and systems with a scoped API key. Resolution produces a grant: what that caller may do with that Assistant. Whoever may not gets a 404, never a 403.",
+          links: ["Assistant", "MCP server"],
+          code: "auth:\n  schemes: [oidc]\n  allow: [\"group:team\", \"svc:reports\"]",
+          codeLang: "yaml",
+          tutorial: "concept-authentication/",
+        },
+      ],
+    };
+
+const inline = (s: string) => s.replace(/`([^`]+)`/g, "<code>$1</code>");
+---
+
+<section class="wrap sec" id="conceitos" aria-labelledby="cc-title">
+  <div class="sec-head">
+    <h2 class="h2" id="cc-title">{T.title}</h2>
+    <p>{T.text}</p>
+  </div>
+  <div class="explorer" data-concepts>
+    <div class="terms" role="tablist" aria-label={T.list} aria-orientation="vertical">
+      {
+        T.concepts.map((c, i) => (
+          <button type="button" role="tab" id={`cc-tab-${c.id}`} aria-controls={`cc-panel-${c.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+            <span class="term">{c.term}</span>
+            <span class="short">{c.short}</span>
+          </button>
+        ))
+      }
+    </div>
+    {
+      T.concepts.map((c, i) => (
+        <div class="panel" role="tabpanel" id={`cc-panel-${c.id}`} aria-labelledby={`cc-tab-${c.id}`} hidden={i !== 0}>
+          <h3>{c.term}</h3>
+          <p class="def" set:html={inline(c.text)} />
+          <p class="uses">
+            <span>{T.uses}</span>
+            {c.links.map((l) => (
+              <span class="chip">{l}</span>
+            ))}
+          </p>
+          <div class="code">
+            <Code code={c.code} lang={c.codeLang as "yaml"} themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} />
+          </div>
+          <a class="read" href={href(lang, "tutorials", c.tutorial)}>
+            {T.read}
+            <Icon name="arrow" size={15} stroke={2} />
+          </a>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .explorer {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .terms {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-right: 1px solid var(--line-2);
+  }
+  .terms button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.16s ease;
+  }
+  .terms button:hover {
+    background: var(--hover);
+  }
+  .terms button[aria-selected="true"] {
+    background: var(--signal-wash);
+  }
+  .terms button[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--signal);
+  }
+  .term {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .short {
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .panel {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .panel:not([hidden]) {
+    animation: in 0.35s var(--ease-out);
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .panel h3 {
+    margin: 0;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    font-stretch: 92%;
+  }
+  .def {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+  .uses {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .uses > span:first-child {
+    margin-right: 4px;
+  }
+  .chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-3);
+    color: var(--ink-2);
+    background: var(--raised);
+  }
+  .code :global(pre.astro-code) {
+    font-size: 13px;
+  }
+  .read {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .read :global(svg) {
+    transition: transform 0.2s var(--ease-out);
+  }
+  .read:hover :global(svg) {
+    transform: translateX(3px);
+  }
+  @media (max-width: 900px) {
+    .explorer {
+      grid-template-columns: 1fr;
+    }
+    .terms {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line-2);
+    }
+    .terms button {
+      flex: none;
+      padding: 8px 12px;
+      border: 1px solid var(--line-2);
+      border-radius: 999px;
+    }
+    .terms button[aria-selected="true"] {
+      border-color: var(--signal);
+    }
+    .terms button[aria-selected="true"]::before {
+      display: none;
+    }
+    .term {
+      font-size: 14px;
+      font-weight: 550;
+    }
+    .panel {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .short {
+      display: none;
+    }
+    .panel {
+      padding: 24px 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel:not([hidden]) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const select = (tab: HTMLButtonElement, focus = false): void => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const step = ["ArrowDown", "ArrowRight"].includes(event.key) ? 1 : ["ArrowUp", "ArrowLeft"].includes(event.key) ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        select(tabs[(i + step + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-concepts]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

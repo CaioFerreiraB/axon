@@ -1,0 +1,77 @@
+---
+title: "The flows, step by step"
+description: "How the engine answers in each flow, chat, agentic and rag_first, and how to pick the right one for each Assistant."
+order: 2
+minutes: 10
+pair: conceito-flows
+icon: activity
+kind: concept
+---
+
+import FlowDiagram from "../../../components/diagrams/FlowDiagram.astro";
+
+The **flow** is the recipe the execution engine follows to answer. It is chosen in the Assistant, never in the request.
+All three flows start and end the same way: **preparation** gives each pack the chance to build the prompt and the
+context, and **generation** writes the answer, which streams out while the pack's **validators** check it. What changes
+is the middle.
+
+## chat: answers directly
+
+<FlowDiagram flow="chat" lang="en" />
+
+One model call, of the `generation` role. It is the cheapest and fastest flow, for general conversation, writing and
+anything that does not depend on outside data. If the question refers to images from the previous answer, an optional
+step decides whether they go to generation.
+
+## agentic: uses tools in a loop
+
+<FlowDiagram flow="agentic" lang="en" />
+
+1. After preparation, a **tool session** opens: the catalog gathers the tools from the Assistant's packs and MCP
+   servers, namespaced (`generic.calculate`, `finance.balance`).
+2. The **controller** gets the conversation and the catalog and returns an action in JSON: call a tool, with arguments,
+   or answer.
+3. The **gateway** validates the arguments against the schema, runs the tool with a deadline and a size cap and returns
+   the result **fenced**, marked as untrusted content.
+4. The loop repeats until the controller answers or hits the step limit (`limits.max_iterations`, 3 by default).
+5. **Generation** gets the loop's steps and writes the answer, without calling any more tools.
+
+If the controller fails or returns an invalid action, the engine moves on to generation with what it already has and
+logs a notice; the answer is not lost. The flow requires the `generation` and `controller` roles. See [The controller
+and the loop](../concept-controller/).
+
+## rag_first: retrieves before answering
+
+<FlowDiagram flow="rag_first" lang="en" />
+
+1. The pack's preparation can turn the question into **filters** (document type, reference date, scope).
+2. Each retrieval tool in the catalog runs with the question and brings back the **candidates**
+   (`AXON_RAG_CANDIDATES`, 20 by default).
+3. Each pack **reranks** its own passages with its reranker, and the merge takes the best to generation
+   (`AXON_RAG_PASSAGES`, 5 by default).
+4. The **gate** checks coverage: there are passages and, if the operator set `AXON_RAG_MIN_SCORE`, the best one reaches
+   the threshold.
+5. Covered, **a single** generation call answers with the passages, each one identified by document, section and page,
+   and the citations become `[n]`.
+6. Not covered, an Assistant with a `controller` escalates to the `agentic` loop; without a controller, generation
+   answers saying no document was found.
+
+If retrieval fails, the engine stops **without generating**: an answer with no source in a flow that promises a source
+would be worse than a clear error.
+
+## Which one to pick
+
+| Situation | Flow |
+|---|---|
+| general conversation, writing, summarizing what the person pasted | `chat` |
+| querying systems, calculating, drawing charts with current data | `agentic` |
+| answering about a document collection, always with a source | `rag_first` |
+| a collection whose questions sometimes need tools | `rag_first` with a `controller` |
+
+Without `flow` in the YAML, an Assistant with a single pack uses the pack's preferred flow, or `chat`. With two packs or
+more, `flow` is required.
+
+## What you see from outside
+
+Each step publishes its progress, which the API sends in the stream: one line per step as reasoning, or Open WebUI's
+status timeline with each step's outcome and duration. Everything also becomes an event in the request's trace.

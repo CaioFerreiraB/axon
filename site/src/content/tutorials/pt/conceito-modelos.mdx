@@ -1,0 +1,63 @@
+---
+title: "Modelos por papel"
+description: "Como cada Assistant escolhe um modelo para cada função, de quais provedores eles vêm e o que a allowlist garante."
+order: 6
+minutes: 6
+pair: concept-models
+icon: server
+kind: concept
+---
+
+O Axon não fala de "o modelo" de um Assistant, e sim do modelo de cada **papel**. Cada papel tem uma função diferente,
+e por isso pode ter um modelo diferente:
+
+| Papel | Função | Exigido por |
+|---|---|---|
+| `generation` | escreve a resposta que a pessoa lê | todos os flows |
+| `controller` | escolhe a próxima ação, em JSON | `agentic` (e a escalada do `rag_first`) |
+| `rerank` | reordena trechos com um modelo | opcional; nenhum flow do núcleo o exige |
+
+```yaml
+models:
+  generation: openrouter/openai/gpt-4.1-mini
+  controller: openrouter/openai/gpt-4.1-nano
+  allow: ["openrouter/*", "ollama/*"]
+```
+
+## Os provedores
+
+Cada modelo é `provider/modelo`:
+
+| Provider | Exemplo | Credencial |
+|---|---|---|
+| `ollama` | `ollama/qwen3:8b` | nenhuma; `AXON_OLLAMA_BASE_URL` |
+| `openai` | `openai/gpt-4.1-mini` | `AXON_OPENAI_API_KEY` |
+| `openrouter` | `openrouter/openai/gpt-4.1-mini` | `AXON_OPENROUTER_API_KEY` |
+
+Um provider sem credencial continua registrado e explica a falta na saúde e na chamada, sem derrubar a plataforma. O
+roteamento automático (`openrouter/auto`) é recusado: o operador sempre sabe qual modelo responde.
+
+## A allowlist
+
+`models.allow` é uma lista de padrões. Todo modelo do Assistant precisa casar com ela, e o modelo que a chamada pede
+também: `model: "geral/ollama/qwen3:8b"` troca só o papel `generation` e só se `ollama/*` estiver na lista. A console
+troca os modelos dentro da mesma allowlist e pode **testar** um modelo antes de gravar.
+
+## Saída estruturada e imagens
+
+Nenhuma chamada do papel `controller` sai sem esquema de saída estrito; na OpenAI, a plataforma converte o esquema para
+o subconjunto que ela aceita e desfaz a conversão na volta. Para aceitar imagens na pergunta, o papel declara visão:
+
+```yaml
+models:
+  generation: { model: openrouter/openai/gpt-4.1-mini, vision: true }
+  allow: ["openrouter/*"]
+```
+
+Sem isso, uma pergunta com imagem recebe `400 vision_unsupported` antes de chamar qualquer modelo.
+
+## Custo e impacto
+
+Cada chamada fica no trace com tokens, tempo e custo. O OpenRouter informa o custo de cada chamada; para os outros, a
+console usa a tabela de preços. A energia e as emissões de cada resposta são estimadas pelo EcoLogits e aparecem na
+página Meio ambiente.

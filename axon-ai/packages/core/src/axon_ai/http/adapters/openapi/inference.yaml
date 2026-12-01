@@ -162,8 +162,8 @@ paths:
       tags: [conversations]
       summary: "Listar as conversas"
       x-en-summary: "List conversations"
-      description: "As conversas de quem chama, da mais recente para a mais antiga."
-      x-en-description: "The caller's conversations, most recent first."
+      description: "As conversas de quem chama, da mais recente para a mais antiga, em páginas: mande o `next_cursor` da resposta em `cursor` para a próxima. Para ler as mensagens de uma, use `GET /conversations/{conversation_id}`."
+      x-en-description: "The caller's conversations, most recent first, in pages: send the response's `next_cursor` as `cursor` for the next one. To read one's messages, use `GET /conversations/{conversation_id}`."
       x-axon-scopes: [inference]
       parameters:
         - $ref: "#/components/parameters/Limit"
@@ -190,8 +190,8 @@ paths:
       tags: [conversations]
       summary: "Ler uma conversa"
       x-en-summary: "Read a conversation"
-      description: "A conversa com as mensagens. As imagens aparecem como marcas no texto e em `attachments`."
-      x-en-description: "The conversation with its messages. Images show up as markers in the text and in `attachments`."
+      description: "A conversa com todas as mensagens já trocadas, em ordem, cada uma com as citações, as marcações dos validators e o `request_id` do trace. As imagens aparecem como marcas no texto e em `attachments`, e os bytes vêm da rota de anexos. Para continuar a conversa, mande o `conversation_id` no próximo `POST /chat/completions`."
+      x-en-description: "The conversation with every message exchanged so far, in order, each with citations, validator flags and the trace `request_id`. Images show up as markers in the text and in `attachments`, and the bytes come from the attachments route. To continue the conversation, send the `conversation_id` in the next `POST /chat/completions`."
       x-axon-scopes: [inference]
       responses:
         "200":
@@ -284,8 +284,8 @@ components:
         stream: {type: boolean, default: false}
         conversation_id:
           type: string
-          description: "Continua uma conversa guardada no servidor."
-          x-en: "Continues a conversation stored on the server."
+          description: "Continua uma conversa guardada no servidor: mande o id que veio em `X-Conversation-Id` e só a mensagem nova; o histórico guardado é juntado pela API e o resto de `messages` é descartado. Conversa de outro Assistant é `400`."
+          x-en: "Continues a conversation stored on the server: send the id that came in `X-Conversation-Id` and only the new message; the API joins the stored history and the rest of `messages` is discarded. Another Assistant's conversation is a `400`."
         temperature: {type: number, description: Aceito e ignorado., x-en: Accepted and ignored.}
         top_p: {type: number, description: Aceito e ignorado., x-en: Accepted and ignored.}
         max_tokens: {type: integer, description: Aceito e ignorado., x-en: Accepted and ignored.}

@@ -229,6 +229,11 @@ svg {
   max-width: 100%;
 }
 
+/* Um componente que dá `display` a um elemento não pode fazer o `hidden` parar de esconder. */
+[hidden] {
+  display: none !important;
+}
+
 .wrap {
   max-width: var(--max);
   margin-inline: auto;
@@ -363,11 +368,14 @@ svg {
 }
 
 /* Bloco de código (Shiki e os nossos) */
+/* Nenhuma rolagem lateral no site: o código quebra a linha, e um token longo quebra onde precisar. */
 pre.astro-code,
 .code pre {
   margin: 0;
   padding: 16px 18px;
-  overflow-x: auto;
+  overflow-x: hidden !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.7;
   background: var(--code-bg) !important;

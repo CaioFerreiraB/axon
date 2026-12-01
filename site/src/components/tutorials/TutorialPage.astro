@@ -133,8 +133,8 @@ const toc = headings.filter((h: { depth: number }) => h.depth === 2);
     margin: 0 0 20px;
   }
   .prose :global(table) {
-    display: block;
-    overflow-x: auto;
+    width: 100%;
+    overflow-wrap: anywhere;
     border-collapse: collapse;
     font-size: 14.5px;
     margin: 0 0 20px;

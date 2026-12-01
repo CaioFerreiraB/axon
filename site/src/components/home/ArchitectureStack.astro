@@ -1,0 +1,136 @@
+---
+// A arquitetura empilhada, para telas estreitas: as mesmas peças da prancha, em camadas de cima para baixo.
+interface Props {
+  t: Record<string, any>;
+}
+const { t } = Astro.props;
+const strip = (s: string) => s.replace(/<br>/g, " · ");
+---
+
+<ol class="stack" aria-label={t.label}>
+  <li>
+    <div class="row">
+      <div class="c">{t.webui[0]}<span>{t.webui[1]}</span></div>
+      <div class="c">{t.sdk[0]}<span>{t.sdk[1]}</span></div>
+      <div class="c">{t.console[0]}<span>{t.console[1]}</span></div>
+    </div>
+  </li>
+  <li>
+    <div class="row">
+      <div class="c wide">{t.api[0]}<span>{strip(t.api[1])}</span></div>
+      <div class="c">{t.identity[0]}<span>{t.identity[1]}</span></div>
+    </div>
+  </li>
+  <li data-label={t.labels.access}>
+    <div class="c core">{t.access[0]}<span>{t.access[1]}</span></div>
+  </li>
+  <li data-label={t.labels.grant}>
+    <div class="band">
+      <b>{t.engine}</b>
+      <code>chat · agentic · rag_first</code>
+      <div class="row">
+        <div class="c core">{t.controller[0]}<span>{t.controller[1]}</span></div>
+        <div class="c core">{t.generation[0]}<span>{t.generation[1]}</span></div>
+      </div>
+    </div>
+  </li>
+  <li data-label={`${t.labels.models} · ${t.labels.tools}`}>
+    <div class="row">
+      <div class="c core">{t.router[0]}<span>{t.router[1]}</span></div>
+      <div class="c tool">{t.gateway[0]}<span>{t.gateway[1]}</span></div>
+    </div>
+  </li>
+  <li>
+    <div class="row">
+      <div class="c tool">{t.packs[0]}<span>{t.packs[1]}</span></div>
+      <div class="c tool">{t.mcp[0]}<span>{t.mcp[1]}</span></div>
+    </div>
+  </li>
+  <li class="obs-row">
+    <div class="c obs">{t.obs[0]}<span>{t.obs[1]}</span></div>
+  </li>
+</ol>
+
+<style>
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .stack li {
+    position: relative;
+  }
+  .stack li + li::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -24px;
+    height: 22px;
+    padding-left: 14px;
+    border-left: 2px solid var(--arrow);
+    margin-left: 18px;
+    font: 500 11.5px/22px var(--font-mono);
+    color: var(--ink-2);
+  }
+  .stack .obs-row::before {
+    border-left-style: dotted;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .c {
+    flex: 1 1 140px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-3);
+    background: var(--raised);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .c.wide {
+    flex-basis: 100%;
+  }
+  .c span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .c.core {
+    border-color: var(--core-line);
+    background: var(--core-wash);
+  }
+  .c.tool {
+    border-color: var(--tool-line);
+    background: var(--tool-wash);
+  }
+  .c.obs {
+    background: var(--surface);
+  }
+  .band {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed var(--core-line);
+    border-radius: 14px;
+  }
+  .band b {
+    font-size: 13px;
+    color: var(--signal-ink);
+  }
+  .band code {
+    width: fit-content;
+    font-size: 12px;
+  }
+</style>

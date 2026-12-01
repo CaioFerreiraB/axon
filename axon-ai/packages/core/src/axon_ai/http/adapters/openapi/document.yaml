@@ -52,8 +52,8 @@ tags:
   - name: conversations
     x-title: "Conversas"
     x-en-title: "Conversations"
-    description: "Conversas guardadas no servidor."
-    x-en: "Conversations stored on the server."
+    description: "Conversas guardadas no servidor: a primeira mensagem cria a conversa e devolve o id em `X-Conversation-Id`; as seguintes mandam o `conversation_id` e só a mensagem nova. Estas rotas listam, leem e apagam as conversas de quem chama."
+    x-en: "Conversations stored on the server: the first message creates the conversation and returns its id in `X-Conversation-Id`; the next ones send the `conversation_id` and only the new message. These routes list, read and delete the caller's conversations."
   - name: user-assistants
     x-title: "Assistants de usuário"
     x-en-title: "User Assistants"

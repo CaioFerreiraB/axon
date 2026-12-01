@@ -1,0 +1,64 @@
+---
+title: "Authentication and access"
+description: "How people and systems identify themselves, what the platform checks on every request and why whoever may not see gets a 404."
+order: 7
+minutes: 9
+pair: conceito-autenticacao
+icon: lock
+kind: concept
+---
+
+import Sequence from "../../../components/diagrams/Sequence.astro";
+import { apiKeySequence, oidcSequence } from "../../../lib/sequences";
+
+Axon separates two questions: **who it is** (authentication) and **what it may do** (access). The first has two answers;
+the second is always the same rule.
+
+## People: the platform's own login
+
+The platform is its own OIDC identity provider: login by username or e-mail, a required change of the temporary
+password, a "My account" page and, if the operator turns it on, Google, only for accounts already registered. Open WebUI
+and the console are clients of this provider, and the flow is the authorization code flow with PKCE:
+
+<Sequence {...oidcSequence("en")} />
+
+- The access token has the `axon` audience (chat) or `axon-admin` (console), and the API checks it against the
+  provider's own public keys, with no network call.
+- The signing keys (RS256) are sealed by the installation's **master key**, `AXON_MASTER_KEY`, and can be rotated
+  (`axon identity keys rotate`).
+- Five failed logins in 15 minutes lock the user and the origin for a while.
+
+## Systems: API keys
+
+<Sequence {...apiKeySequence("en")} />
+
+The `axn_<id>_<secret>` key shows once; the platform only stores its hash. Each key has a subject (`svc:reports` or
+`user:ana`), groups and **scopes**:
+
+| Scope | Reaches |
+|---|---|
+| `inference` | chatting: chat, models and conversations on the private surface |
+| `users` | managing accounts and groups through administration |
+| `admin` | administering, together with the administrators group; only the command line grants it |
+
+## The three surfaces
+
+| Surface | Credential |
+|---|---|
+| `/v1` | a person's OIDC token |
+| `/private/v1` | an API key |
+| `/admin/v1` | the console token or a key with `admin` (or `users`, on the account routes) |
+
+## Access: the grant
+
+Once it knows who it is, the platform resolves the **grant**: the requested Assistant, for that caller, with everything
+they may use. The rules:
+
+- The scheme must be in the Assistant's `auth.schemes` and the caller must match its `auth.allow`.
+- Whoever may not gets a **404**, the same as an Assistant that does not exist. The API never says "it exists, but not
+  for you".
+- The budget (`limits.rpm`) is per person × Assistant pair, in a sliding window; used up, `429` with `Retry-After`.
+- A user Assistant only exists for its owner, and only under their group's policy.
+- In administration, whoever does not administer gets the missing-route 404 on **every** route.
+
+The reference's [Authentication](../../docs/authentication/) guide shows the same steps with the API calls.

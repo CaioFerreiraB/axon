@@ -113,7 +113,13 @@ const first: Key = "flow";
     </div>
     <div class="map" role="group" aria-label={T.mapLabel}>
       <div class="z za" data-zone="acesso"><h3>{T.zones.acesso}</h3><div class="chips"><span class="chip"><i></i>{T.chips.oidc}</span><span class="chip"><i></i>{T.chips.key}</span><span class="chip">{T.chips.allow}</span></div></div>
-      <div class="z zf on" data-zone="flow"><h3>{T.zones.flow}</h3><div class="loop"><span class="box">{T.chips.controller[0]}<small>{T.chips.controller[1]}</small></span><svg class="wire" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 4 H38 M38 10 H2"></path></svg><span class="box">{T.chips.gateway[0]}<small>{T.chips.gateway[1]}</small></span><svg class="wire" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 7 H38"></path></svg><span class="box">{T.chips.generation[0]}<small>{T.chips.generation[1]}</small></span></div></div>
+      <div class="z zf on" data-zone="flow"><h3>{T.zones.flow}</h3><div class="loop">
+        <span class="box ctl">{T.chips.controller[0]}<small>{T.chips.controller[1]}</small></span>
+        <svg class="wire w-loop" viewBox="0 0 64 34" aria-hidden="true"><path d="M4 11 H56" marker-end="url(#cv-ah)"></path><path d="M60 23 H8" marker-end="url(#cv-ah)"></path><defs><marker id="cv-ah" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z"></path></marker></defs></svg>
+        <span class="box gw">{T.chips.gateway[0]}<small>{T.chips.gateway[1]}</small></span>
+        <svg class="wire w-down" viewBox="0 0 14 26" aria-hidden="true"><path d="M7 2 V20" marker-end="url(#cv-ah)"></path></svg>
+        <span class="box gen">{T.chips.generation[0]}<small>{T.chips.generation[1]}</small></span>
+      </div></div>
       <div class="z zt" data-zone="tools"><h3>{T.zones.tools}</h3><div class="chips"><span class="chip"><i class="v"></i>generic.calculate</span><span class="chip"><i class="v"></i>generic.chart</span><span class="chip"><i class="v"></i>financeiro.saldo</span></div></div>
       <div class="z zm" data-zone="modelos"><h3>{T.zones.modelos}</h3><div class="row"><span>{T.chips.gen}</span><code>gpt-4.1-mini</code></div><div class="row"><span>controller</span><code>gpt-4.1-nano</code></div></div>
       <div class="z zl" data-zone="limites"><h3>{T.zones.limites}</h3><div class="row"><span>{T.chips.perMinute}</span><code>30 req</code></div><div class="row"><span>{T.chips.loop}</span><code>{T.chips.upTo}</code></div></div>
@@ -167,7 +173,7 @@ const first: Key = "flow";
     font-family: var(--font-mono);
     font-size: 13.5px;
     line-height: 1.85;
-    overflow-x: auto;
+    overflow-x: hidden;
   }
   .ln {
     display: inline-block;
@@ -180,7 +186,10 @@ const first: Key = "flow";
   }
   .l {
     display: block;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-left: 40px;
+    text-indent: -40px;
   }
   .g {
     display: block;
@@ -303,12 +312,37 @@ const first: Key = "flow";
     color: var(--ink-2);
   }
   .loop {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    grid-template-areas:
+      "ctl loop gw"
+      "down . ."
+      "gen . .";
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    column-gap: 6px;
+  }
+  .ctl {
+    grid-area: ctl;
+  }
+  .gw {
+    grid-area: gw;
+  }
+  .gen {
+    grid-area: gen;
+  }
+  .w-loop {
+    grid-area: loop;
+    width: 64px;
+    height: 34px;
+  }
+  .w-down {
+    grid-area: down;
+    justify-self: center;
+    width: 14px;
+    height: 26px;
   }
   .box {
+    min-width: 0;
     padding: 8px 12px;
     border-radius: 8px;
     border: 1px solid var(--line-3);
@@ -322,18 +356,20 @@ const first: Key = "flow";
     font-weight: 400;
     color: var(--ink-2);
   }
-  .wire {
-    width: 40px;
-    height: 14px;
-    flex: none;
-  }
-  .wire path {
+  .wire > path {
     fill: none;
     stroke: var(--arrow);
     stroke-width: 1.5;
     stroke-dasharray: 4 4;
   }
-  .z.on .wire path {
+  .wire marker path {
+    fill: var(--arrow);
+    stroke: none;
+  }
+  .z.on .wire marker path {
+    fill: var(--signal);
+  }
+  .z.on .wire > path {
     stroke: var(--signal);
     animation: flow 0.8s linear infinite;
   }
@@ -402,7 +438,7 @@ const first: Key = "flow";
     .z.on {
       transform: none;
     }
-    .z.on .wire path {
+    .z.on .wire > path {
       animation: none;
     }
   }

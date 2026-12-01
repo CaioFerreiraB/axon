@@ -2,6 +2,7 @@
 // A casca da referência: barra lateral com os guias e os grupos de rotas (o grupo aberto mostra as operações) e o
 // conteúdo ao lado. No celular, a barra vira um seletor no topo.
 import Base from "../../layouts/Base.astro";
+import { GUIDE_ORDER, GUIDES } from "../../lib/guides";
 import { doc, groupLabel, slugOf, tagTitle, tags, text } from "../../lib/openapi";
 import { href, type Lang } from "../../i18n/ui";
 
@@ -28,6 +29,13 @@ const groups = [...new Set(all.map((t) => t.group))];
         <p class="version">{doc.info.title} · {L.version} <code>{doc.info.version}</code></p>
         <h2>{L.guides}</h2>
         <a href={href(lang, "docs")} aria-current={current === undefined ? "page" : undefined}>{L.overview}</a>
+        {
+          GUIDE_ORDER.map((g) => (
+            <a href={href(lang, "docs", `${GUIDES[g][lang].slug}/`)} aria-current={current === GUIDES[g][lang].slug ? "page" : undefined}>
+              {GUIDES[g][lang].title}
+            </a>
+          ))
+        }
         {
           groups.map((group) => (
             <>
@@ -61,6 +69,13 @@ const groups = [...new Set(all.map((t) => t.group))];
         <span>{L.jump}</span>
         <select data-docs-jump>
           <option value={href(lang, "docs")} selected={current === undefined}>{L.overview}</option>
+          {
+            GUIDE_ORDER.map((g) => (
+              <option value={href(lang, "docs", `${GUIDES[g][lang].slug}/`)} selected={current === GUIDES[g][lang].slug}>
+                {L.guides} · {GUIDES[g][lang].title}
+              </option>
+            ))
+          }
           {
             all.map((t) => (
               <option value={href(lang, "docs", `${t.slug}/`)} selected={current === t.slug}>

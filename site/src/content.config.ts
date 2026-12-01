@@ -11,7 +11,9 @@ const tutorials = defineCollection({
     order: z.number(),
     minutes: z.number(),
     pair: z.string(),
-    icon: z.enum(["terminal", "file", "message", "plug", "package", "layout", "users"]),
+    icon: z.enum(["terminal", "file", "message", "plug", "package", "layout", "users", "bot", "activity", "server", "lock"]),
+    /** `concept` explica uma ideia; `guide` faz uma tarefa. A lista mostra os conceitos primeiro. */
+    kind: z.enum(["concept", "guide"]).default("guide"),
   }),
 });
 

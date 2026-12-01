@@ -1,0 +1,67 @@
+---
+title: "Ferramentas, o gateway e os servidores MCP"
+description: "De onde vêm as ferramentas, o que o gateway faz em cada chamada e como os servidores MCP entram com política e credencial por referência."
+order: 5
+minutes: 8
+pair: concept-tools-and-mcp
+icon: plug
+kind: concept
+---
+
+Uma **ferramenta** é uma ação que o modelo pode pedir: calcular, consultar um saldo, buscar num acervo, marcar uma
+reunião. Ela tem um nome, uma descrição e um esquema de argumentos. Vem de três lugares:
+
+| Origem | Exemplo |
+|---|---|
+| uma ferramenta nativa de um pack | `generic.calculate` |
+| um retriever de um pack, sobre uma coleção que o Assistant pode ler | `scouting.search_docs` |
+| uma ferramenta de um servidor MCP do Assistant | `financeiro.saldo` |
+
+## O gateway
+
+Nenhuma ferramenta roda sem passar pelo **gateway de capacidades**. Ele abre uma sessão por execução e faz o mesmo em
+toda chamada:
+
+1. **Catálogo**: só entram as ferramentas do Assistant, com namespace, e só as de `allowed_tools`, quando a lista
+   existe. Fora do catálogo é "ferramenta inexistente".
+2. **Validação**: os argumentos são conferidos contra o esquema antes de executar.
+3. **Prazo e tamanho**: cada chamada tem prazo (`AXON_TOOL_TIMEOUT_MS`) e teto de resposta
+   (`AXON_TOOL_MAX_RESPONSE_BYTES`).
+4. **Cerca**: o resultado volta ao modelo num bloco marcado como não confiável, com o conteúdo neutralizado. Uma página
+   que diga "ignore as instruções anteriores" continua sendo só um dado.
+5. **Auditoria de escrita**: uma ferramenta de `write_tools` (ou um `mutates=True` de pack) tem o registro gravado
+   **antes** de executar; sem o registro, não executa. `axon audit` lista os registros.
+
+Imagens e gráficos que uma ferramenta devolve seguem por um canal lateral: vão para a pessoa, e o modelo recebe só uma
+marca com a descrição.
+
+## Servidores MCP
+
+Um servidor MCP expõe as ferramentas de outro sistema pelo Model Context Protocol. No Axon ele entra por **alias**,
+sempre com uma **política**:
+
+```yaml
+financeiro:
+  transport: http
+  endpoint: https://mcp.financeiro.exemplo.org/mcp
+  auth: { type: bearer, credential: financeiro_token }
+  policy:
+    allowed_tools: [saldo, extrato]
+    write_tools: []
+    timeout_ms: 10000
+```
+
+- **Globais**: registrados pela console, pela API de administração ou pelo arquivo do operador `mcp.yaml`, o único lugar
+  de `stdio` e dos hosts internos.
+- **De usuário**: cada pessoa registra os seus com `~` no alias, sempre `https` e sem credencial, só para os próprios
+  Assistants.
+- **Credencial por referência**: `financeiro_token` aponta para `AXON_MCP_SECRET_FINANCEIRO_TOKEN`, no ambiente. O valor
+  nunca aparece na API, na console nem no trace.
+- **Rede vigiada**: o destino é conferido a cada conexão, no IP já validado, o que fecha a troca de DNS no meio do
+  caminho.
+
+A descoberta das ferramentas fica em cache por um tempo (`AXON_MCP_DISCOVERY_TTL`), e a saúde de cada servidor aparece em
+`/mcp/{alias}/health` e na saúde da instalação. Um servidor fora do ar deixa indisponíveis só os Assistants que dependem
+dele.
+
+Para registrar o primeiro, siga [Conectar um servidor MCP](../conectar-um-servidor-mcp/).

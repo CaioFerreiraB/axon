@@ -1,7 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Architecture from "./Architecture.astro";
+import Concepts from "./Concepts.astro";
 import ConsoleShowcase from "./ConsoleShowcase.astro";
+import Flows from "./Flows.astro";
 import Hero from "./Hero.astro";
 import Layers from "./Layers.astro";
 import LiveConfig from "./LiveConfig.astro";
@@ -29,6 +31,8 @@ const META = {
 <Base lang={lang} section="home" title={META.title} description={META.description} alternate={href(lang === "pt" ? "en" : "pt", "home")}>
   <Hero lang={lang} />
   <Layers lang={lang} />
+  <Concepts lang={lang} />
+  <Flows lang={lang} />
   <Architecture lang={lang} />
   <LiveConfig lang={lang} />
   <ConsoleShowcase lang={lang} />

@@ -1,0 +1,434 @@
+---
+// Os guias da referência: autenticação, uma chamada de chat e conversas. Cada um com o diagrama de sequência, o que
+// acontece em cada passo e exemplos que funcionam com o SDK da OpenAI.
+import { Code } from "astro:components";
+import DocsShell from "./DocsShell.astro";
+import Sequence from "../diagrams/Sequence.astro";
+import CodeTabs from "../ui/CodeTabs.astro";
+import { GUIDES, type GuideId } from "../../lib/guides";
+import { markdown } from "../../lib/openapi";
+import { BASE_URL } from "../../lib/samples";
+import { apiKeySequence, chatSequence, oidcSequence, threadSequence } from "../../lib/sequences";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  guide: GuideId;
+}
+const { lang, guide } = Astro.props;
+const pt = lang === "pt";
+const meta = GUIDES[guide][lang];
+const other = pt ? "en" : "pt";
+const md = (s: string) => markdown(s);
+const route = (tag: string, anchor = "") => href(lang, "docs", `${tag}/${anchor ? `#${anchor}` : ""}`);
+const THEMES = { light: "github-light-high-contrast", dark: "github-dark-dimmed" } as const;
+
+const oidc = oidcSequence(lang);
+const key = apiKeySequence(lang);
+const chat = chatSequence(lang);
+const thread = threadSequence(lang);
+
+const continueSamples = [
+  {
+    label: "Python",
+    lang: "python",
+    code: `from openai import OpenAI
+import os
+
+client = OpenAI(base_url="${BASE_URL}/private/v1", api_key=os.environ["AXON_API_KEY"])
+
+first = client.chat.completions.create(
+    model="geral",
+    messages=[{"role": "user", "content": ${pt ? '"Qual é o saldo da conta corrente?"' : '"What is the checking account balance?"'}}],
+)
+conversation_id = first.model_extra["x_axon"]["conversation_id"]
+
+# ${pt ? "Só a mensagem nova; o histórico fica no servidor." : "Only the new message; the history stays on the server."}
+second = client.chat.completions.create(
+    model="geral",
+    messages=[{"role": "user", "content": ${pt ? '"E a poupança?"' : '"And savings?"'}}],
+    extra_body={"conversation_id": conversation_id},
+)`,
+  },
+  {
+    label: "JavaScript",
+    lang: "js",
+    code: `import OpenAI from "openai";
+
+const client = new OpenAI({ baseURL: "${BASE_URL}/private/v1", apiKey: process.env.AXON_API_KEY });
+
+const { data: first, response } = await client.chat.completions
+  .create({ model: "geral", messages: [{ role: "user", content: ${pt ? '"Qual é o saldo da conta corrente?"' : '"What is the checking account balance?"'} }] })
+  .withResponse();
+const conversationId = response.headers.get("x-conversation-id");
+
+// ${pt ? "Só a mensagem nova; o histórico fica no servidor." : "Only the new message; the history stays on the server."}
+const second = await client.chat.completions.create({
+  model: "geral",
+  messages: [{ role: "user", content: ${pt ? '"E a poupança?"' : '"And savings?"'} }],
+  // @ts-expect-error ${pt ? "campo do Axon" : "Axon field"}
+  conversation_id: conversationId,
+});`,
+  },
+  {
+    label: "curl",
+    lang: "bash",
+    code: `curl -i ${BASE_URL}/private/v1/chat/completions \\
+  -H "Authorization: Bearer $AXON_API_KEY" -H "Content-Type: application/json" \\
+  -d '{"model": "geral", "messages": [{"role": "user", "content": "${pt ? "Qual é o saldo da conta corrente?" : "What is the checking account balance?"}"}]}'
+# X-Conversation-Id: conv_7f2…
+
+curl ${BASE_URL}/private/v1/chat/completions \\
+  -H "Authorization: Bearer $AXON_API_KEY" -H "Content-Type: application/json" \\
+  -d '{"model": "geral", "conversation_id": "conv_7f2…", "messages": [{"role": "user", "content": "${pt ? "E a poupança?" : "And savings?"}"}]}'`,
+  },
+];
+
+const readSamples = [
+  {
+    label: "Python",
+    lang: "python",
+    code: `import httpx
+import os
+
+api = httpx.Client(base_url="${BASE_URL}/private/v1", headers={"Authorization": f"Bearer {os.environ['AXON_API_KEY']}"})
+
+page = api.get("/conversations", params={"limit": 20}).json()
+for conversation in page["data"]:
+    print(conversation["id"], conversation["assistant"], conversation["message_count"])
+
+# ${pt ? "próxima página: params={'cursor': page['next_cursor']}" : "next page: params={'cursor': page['next_cursor']}"}
+thread = api.get(f"/conversations/{page['data'][0]['id']}").json()
+for message in thread["messages"]:
+    print(message["role"], message["content"])`,
+  },
+  {
+    label: "JavaScript",
+    lang: "js",
+    code: `const api = (path) =>
+  fetch(\`${BASE_URL}/private/v1\${path}\`, { headers: { Authorization: \`Bearer \${process.env.AXON_API_KEY}\` } }).then((r) => r.json());
+
+const page = await api("/conversations?limit=20");
+const thread = await api(\`/conversations/\${page.data[0].id}\`);
+for (const message of thread.messages) console.log(message.role, message.content);`,
+  },
+  {
+    label: "curl",
+    lang: "bash",
+    code: `curl "${BASE_URL}/private/v1/conversations?limit=20" -H "Authorization: Bearer $AXON_API_KEY"
+curl ${BASE_URL}/private/v1/conversations/conv_7f2… -H "Authorization: Bearer $AXON_API_KEY"`,
+  },
+];
+
+const threadJson = `{
+  "id": "conv_7f2…",
+  "assistant": "geral",
+  "model": "openrouter/openai/gpt-4.1-mini",
+  "created_at": "2026-11-30T14:02:11+00:00",
+  "last_activity_at": "2026-11-30T14:03:40+00:00",
+  "message_count": 4,
+  "messages": [
+    {"role": "user", "content": "${pt ? "Qual é o saldo da conta corrente?" : "What is the checking account balance?"}", "at": "…", "request_id": "req_…",
+     "citations": [], "flags": [], "attachments": []},
+    {"role": "assistant", "content": "…", "at": "…", "request_id": "req_…",
+     "citations": [], "flags": [], "attachments": []}
+  ]
+}`;
+
+const tokenSamples = [
+  {
+    label: "Python",
+    lang: "python",
+    code: `import os
+
+from openai import OpenAI
+
+# ${pt ? "Pessoas: o access token do login (audiência axon), na superfície pública." : "People: the login access token (audience axon), on the public surface."}
+people = OpenAI(base_url="${BASE_URL}/v1", api_key=access_token)
+
+# ${pt ? "Sistemas: a chave de API, na superfície privada." : "Systems: the API key, on the private surface."}
+system = OpenAI(base_url="${BASE_URL}/private/v1", api_key=os.environ["AXON_API_KEY"])`,
+  },
+  {
+    label: "curl",
+    lang: "bash",
+    code: `curl ${BASE_URL}/.well-known/openid-configuration
+curl ${BASE_URL}/v1/models -H "Authorization: Bearer $ACCESS_TOKEN"
+curl ${BASE_URL}/private/v1/models -H "Authorization: Bearer $AXON_API_KEY"`,
+  },
+];
+---
+
+<DocsShell lang={lang} title={meta.title} description={meta.description} current={meta.slug} alternate={href(other, "docs", `${GUIDES[guide][other].slug}/`)}>
+  <article class="guide">
+    <h1 class="h2">{meta.title}</h1>
+    <p class="lead">{meta.description}</p>
+
+    {
+      guide === "auth" && (
+        <>
+          <section>
+            <h2>{pt ? "Pessoas e sistemas" : "People and systems"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Toda requisição leva `Authorization: Bearer <credencial>`. **Pessoas** entram pelo login da própria plataforma, um provedor OIDC embutido, e chegam com um access token. **Sistemas** usam uma chave de API emitida pelo operador. A superfície decide qual das duas vale:"
+                  : "Every request carries `Authorization: Bearer <credential>`. **People** sign in through the platform's own login, a built-in OIDC provider, and arrive with an access token. **Systems** use an API key issued by the operator. The surface decides which one works:",
+              )}
+            />
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{pt ? "Superfície" : "Surface"}</th>
+                    <th>{pt ? "Aceita" : "Accepts"}</th>
+                    <th>{pt ? "Uso" : "Use"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>/v1</code></td>
+                    <td>{pt ? "token OIDC, audiência axon" : "OIDC token, audience axon"}</td>
+                    <td>{pt ? "Open WebUI e aplicativos em nome de uma pessoa" : "Open WebUI and apps acting for a person"}</td>
+                  </tr>
+                  <tr>
+                    <td><code>/private/v1</code></td>
+                    <td>{pt ? "chave de API" : "API key"}</td>
+                    <td>{pt ? "integrações, scripts, outros serviços" : "integrations, scripts, other services"}</td>
+                  </tr>
+                  <tr>
+                    <td><code>/admin/v1</code></td>
+                    <td>{pt ? "token da console (axon-admin) ou chave com escopo admin" : "console token (axon-admin) or key with the admin scope"}</td>
+                    <td>{pt ? "a console e a automação da administração" : "the console and administration automation"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section>
+            <h2>{pt ? "O login de uma pessoa" : "A person's login"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "O fluxo é o de código de autorização com PKCE. O Open WebUI e a console são clientes cadastrados no `identity.yaml` da instalação. A API verifica a assinatura do token pelas chaves públicas do próprio provedor, sem nenhuma chamada de rede."
+                  : "The flow is the authorization code flow with PKCE. Open WebUI and the console are clients registered in the installation's `identity.yaml`. The API checks the token signature against the provider's own public keys, with no network call.",
+              )}
+            />
+            <Sequence {...oidc} />
+          </section>
+          <section>
+            <h2>{pt ? "A chave de um sistema" : "A system's key"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "A chave `axn_<id>_<segredo>` aparece uma vez, na emissão ou na rotação; a plataforma guarda só o hash. Cada chave tem escopos: `inference` conversa, `users` gerencia contas e grupos, `admin` administra junto com o grupo de administração, e só a linha de comando concede `admin`."
+                  : "The `axn_<id>_<secret>` key shows once, at issue or rotation; the platform only stores its hash. Each key has scopes: `inference` chats, `users` manages accounts and groups, `admin` administers together with the administrators group, and only the command line grants `admin`.",
+              )}
+            />
+            <Sequence {...key} />
+          </section>
+          <section>
+            <h2>{pt ? "Quem pode usar cada Assistant" : "Who may use each Assistant"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Depois de autenticar, a API resolve o **grant**: o Assistant pedido, para aquele chamador. Ele vem de `auth.schemes` e `auth.allow` do Assistant (`*`, `user:ana`, `svc:relatorios`, `group:equipe`). Quem não está na lista recebe o mesmo **404** de um Assistant que não existe, e `/v1/models` lista só o que cada um pode usar."
+                  : "After authenticating, the API resolves the **grant**: the requested Assistant, for that caller. It comes from the Assistant's `auth.schemes` and `auth.allow` (`*`, `user:ana`, `svc:reports`, `group:team`). Whoever is not on the list gets the same **404** as an Assistant that does not exist, and `/v1/models` lists only what each one may use.",
+              )}
+            />
+            <CodeTabs lang={lang} tabs={tokenSamples} />
+          </section>
+        </>
+      )
+    }
+
+    {
+      guide === "calls" && (
+        <>
+          <section>
+            <h2>{pt ? "O caminho de um pedido" : "The path of a request"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Uma chamada a `POST /chat/completions` passa por quatro portas antes de qualquer modelo rodar: a credencial, o corpo, o grant e a fila. Só depois o motor executa o flow do Assistant e devolve cada pedaço na hora em que ele chega."
+                  : "A call to `POST /chat/completions` goes through four gates before any model runs: the credential, the body, the grant and the queue. Only then does the engine run the Assistant's flow and return each piece the moment it arrives.",
+              )}
+            />
+            <Sequence {...chat} />
+          </section>
+          <section>
+            <h2>{pt ? "O que pode dar errado em cada porta" : "What can go wrong at each gate"}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{pt ? "Etapa" : "Step"}</th>
+                    <th>Status</th>
+                    <th>{pt ? "Quando" : "When"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>{pt ? "credencial" : "credential"}</td><td><code>401</code></td><td>{pt ? "ausente, inválida ou de outra superfície" : "missing, invalid or for another surface"}</td></tr>
+                  <tr><td>{pt ? "corpo" : "body"}</td><td><code>400</code> · <code>413</code></td><td set:html={md(pt ? "campo que amplia a execução (`tools`, `packs`, `mcp`…), data de referência, imagem inválida, corpo grande demais" : "a field that widens the execution (`tools`, `packs`, `mcp`…), a reference date, an invalid image, a body too large").replace(/<\/?p>/g, "")} /></tr>
+                  <tr><td>grant</td><td><code>404</code> · <code>424</code> · <code>429</code></td><td>{pt ? "Assistant inexistente ou não autorizado; indisponível; orçamento esgotado" : "missing or unauthorized Assistant; unavailable; budget used up"}</td></tr>
+                  <tr><td>{pt ? "fila" : "queue"}</td><td><code>503</code></td><td>{pt ? "vagas e fila cheias, ou a espera acabou; com Retry-After" : "slots and queue full, or the wait ran out; with Retry-After"}</td></tr>
+                  <tr><td>{pt ? "execução" : "execution"}</td><td><code>502</code></td><td>{pt ? "sem streaming, algum registro de erro; com x-should-retry: false" : "without streaming, some error record; with x-should-retry: false"}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Nada de 4xx acontece depois que um modelo foi chamado. Em streaming, uma falha na execução não vira status: o último chunk traz `finish_reason: \"error\"` e os motivos em `x_axon.errors`, e o stream ainda termina em `data: [DONE]`."
+                  : "No 4xx happens after a model was called. When streaming, an execution failure does not become a status: the last chunk carries `finish_reason: \"error\"` and the reasons in `x_axon.errors`, and the stream still ends in `data: [DONE]`.",
+              )}
+            />
+          </section>
+          <section>
+            <h2>{pt ? "O que chega no stream" : "What arrives in the stream"}</h2>
+            <Code
+              code={`data: {"choices":[{"delta":{"role":"assistant"}}]}                         ${pt ? "← abre" : "← opens"}
+data: {"choices":[{"delta":{"reasoning_content":"${pt ? "Usando a ferramenta generic.calculate…" : "Using the tool generic.calculate…"}\\n"}}],
+       "x_axon":{"progress":{"stage":"tool","detail":"generic.calculate"}}}   ${pt ? "← progresso" : "← progress"}
+data: {"choices":[{"delta":{"content":"18% de 2.450 "}}]}                    ${pt ? "← texto" : "← text"}
+data: {"choices":[{"delta":{"content":"é 441."}}]}
+data: {"choices":[{"delta":{},"finish_reason":"stop"}],
+       "x_axon":{"request_id":"req_…","citations":[],"flags":[],"errors":[]}} ${pt ? "← fim" : "← end"}
+data: [DONE]`}
+              lang="text"
+              themes={THEMES}
+            />
+            <Fragment
+              set:html={md(
+                pt
+                  ? "O progresso sai como `reasoning_content` até o primeiro texto (o padrão) ou, com `x-axon-progress: status`, como eventos `status` do Open WebUI, uma linha por etapa com o desfecho e o tempo. Clientes que não conhecem esses campos os ignoram."
+                  : "Progress comes as `reasoning_content` until the first text (the default) or, with `x-axon-progress: status`, as Open WebUI `status` events, one line per step with its outcome and duration. Clients that do not know these fields ignore them.",
+              )}
+            />
+            <p><a href={route("chat")}>{pt ? "Ver as operações de chat" : "See the chat operations"}</a></p>
+          </section>
+        </>
+      )
+    }
+
+    {
+      guide === "threads" && (
+        <>
+          <section>
+            <h2>{pt ? "Toda conversa já é uma thread" : "Every conversation is already a thread"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Sem `conversation_id`, o pedido cria uma conversa no servidor e grava a pergunta e a resposta. O id volta no cabeçalho `X-Conversation-Id` e em `x_axon.conversation_id`, no corpo ou no primeiro chunk do stream. Para continuar, mande o id e **só a mensagem nova**: a API junta o histórico guardado e descarta o resto do que o cliente mandou."
+                  : "Without `conversation_id`, the request creates a conversation on the server and stores the question and the answer. The id comes back in the `X-Conversation-Id` header and in `x_axon.conversation_id`, in the body or in the first stream chunk. To continue, send the id and **only the new message**: the API joins the stored history and discards the rest of what the client sent.",
+              )}
+            />
+            <Sequence {...thread} />
+          </section>
+          <section>
+            <h2>{pt ? "Continuar uma conversa" : "Continue a conversation"}</h2>
+            <CodeTabs lang={lang} tabs={continueSamples} />
+            <ul>
+              <li set:html={md(pt ? "Só uma resposta que terminou sem erro é gravada; uma falha não deixa resposta pela metade no histórico." : "Only an answer that ended without error is stored; a failure leaves no half answer in the history.").replace(/<\/?p>/g, "")} />
+              <li set:html={md(pt ? "A conversa é do dono e do Assistant: id de outra pessoa ou inexistente dá `404`, e de outro Assistant, `400 conversation_assistant_mismatch`." : "A conversation belongs to its owner and Assistant: someone else's or a missing id gives `404`, and another Assistant's, `400 conversation_assistant_mismatch`.").replace(/<\/?p>/g, "")} />
+              <li set:html={md(pt ? "Conversas sem atividade expiram (180 dias por padrão, configurável pelo operador)." : "Conversations with no activity expire (180 days by default, set by the operator).").replace(/<\/?p>/g, "")} />
+            </ul>
+          </section>
+          <section>
+            <h2>{pt ? "Recuperar as mensagens" : "Retrieve the messages"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "`GET /conversations` lista as conversas de quem chama, da mais recente para a mais antiga, em páginas (`limit` de 1 a 100, `cursor` com o `next_cursor` da página anterior). `GET /conversations/{id}` devolve a conversa com as mensagens, cada uma com as citações, as marcações e as imagens. As imagens vêm em `GET /conversations/{id}/attachments/{attachment_id}`."
+                  : "`GET /conversations` lists the caller's conversations, most recent first, in pages (`limit` from 1 to 100, `cursor` with the previous page's `next_cursor`). `GET /conversations/{id}` returns the conversation with its messages, each with citations, flags and images. Images come from `GET /conversations/{id}/attachments/{attachment_id}`.",
+              )}
+            />
+            <CodeTabs lang={lang} tabs={readSamples} />
+            <Code code={threadJson} lang="json" themes={THEMES} />
+          </section>
+          <section>
+            <h2>{pt ? "Não gravar nada" : "Store nothing"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Com `x-axon-store: false` e sem `conversation_id`, o pedido executa e nada é gravado: sem conversa, sem id na resposta. É como o Open WebUI conversa, porque ele guarda o próprio histórico e manda as mensagens anteriores a cada pedido. Mandar `x-axon-store: false` **com** um `conversation_id` é `400 store_conflict`."
+                  : "With `x-axon-store: false` and no `conversation_id`, the request runs and nothing is stored: no conversation, no id in the response. That is how Open WebUI talks, because it keeps its own history and sends the earlier messages with each request. Sending `x-axon-store: false` **with** a `conversation_id` is `400 store_conflict`.",
+              )}
+            />
+            <p><a href={route("conversations")}>{pt ? "Ver as operações de conversas" : "See the conversation operations"}</a></p>
+          </section>
+        </>
+      )
+    }
+  </article>
+</DocsShell>
+
+<style>
+  .guide {
+    max-width: 960px;
+  }
+  .lead {
+    margin: 16px 0 0;
+    font-size: 18px;
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+  section {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  section :global(p) {
+    margin: 0;
+    max-width: 72ch;
+  }
+  section :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  section ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  section li {
+    margin-bottom: 6px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .table-wrap {
+    overflow-wrap: anywhere;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+  td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  td:first-child {
+    color: var(--ink);
+  }
+  section :global(pre.astro-code) {
+    font-size: 12.5px;
+  }
+</style>

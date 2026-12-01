@@ -1,0 +1,73 @@
+---
+title: "A arquitetura em detalhe"
+description: "Os módulos do Axon, o que cada um faz, como se falam e o caminho completo de uma requisição, do cabeçalho ao trace."
+order: 8
+minutes: 14
+pair: architecture
+icon: layout
+kind: concept
+---
+
+import Architecture from "../../../components/home/Architecture.astro";
+import Sequence from "../../../components/diagrams/Sequence.astro";
+import { chatSequence } from "../../../lib/sequences";
+
+O Axon é um **monolito modular**: um processo só, com módulos de fronteira declarada. A forma segue três ideias:
+**microkernel** (um núcleo agnóstico de domínio, com o conhecimento nos packs), **módulos com seams** (um módulo só fala
+com outro pela interface pública dele) e **portas e adaptadores** (I/O, tempo e segredos ficam atrás de portas).
+
+<Architecture lang="pt" figureOnly />
+
+## Os módulos
+
+| Módulo | O que faz |
+|---|---|
+| Contratos | a biblioteca que packs e núcleo compartilham: pack, ferramenta, trecho, citação, gráfico |
+| Packs | descobre, carrega, configura e compõe os packs habilitados |
+| Assistants e acesso | lê o `assistants.yaml`, autentica, resolve o grant, aplica orçamento e sobreposições |
+| Gateway de capacidades | monta o catálogo por execução e executa as ferramentas com validação, cerca e auditoria |
+| Motor de execução | roda os flows `chat`, `agentic` e `rag_first` e emite progresso, tokens e o evento final |
+| Roteador de modelos | resolve o modelo de cada papel, aplica a allowlist e fala com Ollama, OpenAI e OpenRouter |
+| MCP | registro dos servidores, política por servidor, cliente restrito ao grant, rede vigiada |
+| API HTTP | as superfícies `/v1`, `/private/v1` e `/admin/v1`, o streaming SSE, as conversas e a fila |
+| Observabilidade | trace por requisição, avaliação, uso e custo, impacto ambiental, Langfuse |
+| Identidade | o provedor OIDC, as contas, os grupos e as chaves de assinatura |
+| Composição | o único lugar que instancia tudo: perfis, configuração, boot por etapas e a CLI `axon` |
+| Console | a interface de administração, que fala só com `/admin/v1` |
+
+## As regras de fronteira
+
+- Um módulo expõe o que outros podem usar num `api.py` e só importa o `api.py` dos outros. Nomes de nós, tabelas e
+  classes internas ficam dentro.
+- As políticas ficam em `domain/`, puras: sem I/O, sem relógio, testáveis sem servidor.
+- I/O, tempo, segredos e trace passam por **portas** (`ports.py`), implementadas por **adaptadores** (`adapters/`).
+  Bibliotecas como FastAPI, LangGraph, o SDK da OpenAI e o do MCP ficam presas aos adaptadores.
+- Só a composição instancia serviços e adaptadores. O `import-linter` reprova a build que quebra qualquer uma dessas
+  regras.
+
+Por isso trocar o framework do motor, o banco de um módulo ou o provider de modelos muda um módulo só.
+
+## Uma requisição, do começo ao fim
+
+<Sequence {...chatSequence("pt")} />
+
+1. A **API** autentica e valida o corpo. Nada de modelo roda antes disso.
+2. **Assistants e acesso** resolvem o grant: flow, packs, coleções, servidores MCP, modelos, limites.
+3. A **fila** dá uma vaga (`AXON_MAX_EXECUTIONS`, com `AXON_QUEUE_SIZE` lugares de espera).
+4. O **motor** roda o flow. A preparação chama os packs; o laço e a busca passam pelo **gateway**; os modelos passam
+   pelo **roteador**.
+5. Cada token sai na hora como chunk SSE; os validators de streaming conferem antes.
+6. Cada etapa vira um evento do **trace** da requisição: `model_call`, `tool_call`, `controller_decision`, `retrieval`,
+   `coverage_gate`. Dele saem o uso, o custo, o impacto e a avaliação.
+
+## Onde os dados ficam
+
+No perfil `persistent`, cada módulo tem o próprio schema no Postgres (`assistants`, `http`, `mcp`, `capabilities`,
+`identity`, `observability`), com as migrações no próprio adaptador. No perfil `memory`, tudo fica em memória, para
+desenvolvimento. O trace vai para JSONL, Langfuse ou memória.
+
+## Como se instala
+
+A instalação é em camadas: as imagens base (`axon-build`, `axon-runtime`, `axon-console`) são publicadas a cada versão,
+e cada instalação é um repositório próprio, criado do modelo, que escolhe os packs e a configuração. Veja [Instalar o
+Axon](../instalar/).
