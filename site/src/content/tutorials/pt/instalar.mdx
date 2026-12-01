@@ -1,0 +1,97 @@
+---
+title: Instalar o Axon
+description: Crie a sua instalação a partir do modelo, suba a plataforma com Docker Compose e entre na console.
+order: 1
+minutes: 15
+pair: install
+icon: terminal
+---
+
+Uma **instalação** é um repositório seu: escolhe a versão da plataforma, os packs, a configuração e os serviços de que
+os packs dependem. Ela nasce do modelo em `template/` do repositório
+[`axon-deploy`](https://github.com/CaioFerreiraB/axon-deploy), que usa as imagens base publicadas no GHCR
+(`axon-build`, `axon-runtime` e `axon-console`).
+
+Você vai precisar de Docker com Compose e de uma chave de um provedor de modelos. O modelo vem configurado para o
+OpenRouter.
+
+## Criar o repositório da instalação
+
+```bash
+git clone https://github.com/CaioFerreiraB/axon-deploy
+cp -r axon-deploy/template minha-instalacao
+cd minha-instalacao && git init
+```
+
+| Arquivo | O que é |
+|---|---|
+| `Dockerfile` | os packs sobre `axon-build`, depois `axon packs prepare` e `axon packs check`; o runtime sobre `axon-runtime` |
+| `config/` | `packs.yaml`, `assistants.yaml` e `identity.yaml`; vão para `/etc/axon` na imagem |
+| `compose.yml` | a stack: só imagens com tag fixa, sem porta publicada, proxy numa rede externa |
+| `compose.local.yml` | build local e portas, para rodar na sua máquina |
+| `.env.example` | as variáveis da stack; segredos só no `.env`, nunca em arquivo versionado |
+
+## Preencher o ambiente
+
+```bash
+cp .env.example .env
+```
+
+No `.env`, preencha pelo menos:
+
+```bash
+COMPOSE_FILE=compose.yml:compose.local.yml
+COMPOSE_PROFILES=webui,console
+POSTGRES_PASSWORD=...                 # openssl rand -hex 24
+AXON_MASTER_KEY=...                   # openssl rand -base64 32; guarde-a
+AXON_PUBLIC_URL=http://localhost:8080
+AXON_CHAT_URL=http://localhost:3000
+AXON_OPENROUTER_API_KEY=...
+AXON_IDENTITY_SECRET_OPEN_WEBUI=...   # openssl rand -hex 24
+WEBUI_SECRET_KEY=...                  # openssl rand -hex 24
+```
+
+A **chave mestra** sela a chave que assina os tokens. Sem ela, as sessões caem a cada reinício; perdida, é preciso
+rodar `axon identity keys rotate --force`.
+
+## Subir a plataforma
+
+```bash
+docker compose up --build
+```
+
+O build instala os packs do `ARG PACKS` do `Dockerfile` (no modelo, só o `generic`), prepara os dados de cada um e
+reprova a imagem se algum pack não for compatível com a versão da plataforma.
+
+| Serviço | Endereço |
+|---|---|
+| API | `http://localhost:8000` |
+| Console | `http://localhost:8080` |
+| Chat (Open WebUI) | `http://localhost:3000` |
+
+## Criar o primeiro administrador
+
+```bash
+docker compose exec axon axon users create admin --email admin@exemplo.org --group admin
+```
+
+A senha temporária aparece uma vez. Entre na console com ela; a troca é exigida no primeiro login.
+
+## Conferir a saúde
+
+```bash
+docker compose exec axon axon health
+```
+
+Cada item sai numa linha: o banco, os packs, os servidores MCP, os providers de modelo. O código de saída é 0 com tudo
+saudável, 1 com algo degradado e 2 com algo crítico fora do ar.
+
+## Publicar
+
+Cada push na branch principal publica a imagem da instalação pelo workflow `release.yml` do modelo. Num servidor, a
+stack é o `compose.yml` com a tag publicada e as variáveis do `.env.example`, atrás de um proxy reverso que encaminha o
+domínio da console para `axon-console:8080` e o do chat para `axon-chat:8080`. O passo a passo com Portainer e Caddy está
+no README do modelo.
+
+Mudar a configuração é um commit e uma imagem nova. No dia a dia, modelos, servidores MCP e quem usa cada Assistant
+mudam pela console, nas seções que o `assistants.yaml` libera.

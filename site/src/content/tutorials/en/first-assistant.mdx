@@ -1,0 +1,84 @@
+---
+title: Your first Assistant
+description: Describe an Assistant in assistants.yaml, with a flow, packs, models per role, limits and who may use it.
+order: 2
+minutes: 10
+pair: primeiro-assistant
+icon: file
+---
+
+An **Assistant** is what shows up as a model to whoever is chatting. It ties together a flow, packs, MCP servers, the
+model for each role and limits, and says who may use it. System Assistants live in `config/assistants.yaml`.
+
+## The smallest Assistant
+
+```yaml
+assistants:
+  geral:
+    visibility: public
+    auth:
+      schemes: [oidc, api_key]
+      allow: ["*"]
+    flow: chat
+    packs: [generic]
+    models:
+      generation: openrouter/openai/gpt-4.1-nano
+      allow: ["openrouter/*"]
+api_keys:
+  admin_group: admin
+```
+
+| Field | What it does |
+|---|---|
+| `visibility` | `public` or `private`; `*` in `allow` only works on a public one |
+| `auth.schemes` | `oidc` (people, through the platform login) and `api_key` (systems) |
+| `auth.allow` | `*`, `user:ana`, `svc:reports` or `group:team` |
+| `flow` | `chat`, `agentic` or `rag_first` |
+| `packs` | the packs that bring the prompt, tools and validation |
+| `models` | `provider/model` per role; `allow` is the model allowlist |
+| `api_keys.admin_group` | the group that administers through the API and the console |
+
+Whoever is not in `allow` gets a 404 when calling the Assistant, the same as an Assistant that does not exist.
+
+## An agent that uses tools
+
+In the `agentic` flow, a **controller** model picks the next action: call a tool from the catalog or answer. Generation
+writes the answer with what was found.
+
+```yaml
+assistants:
+  analyst:
+    visibility: private
+    auth:
+      schemes: [oidc]
+      allow: ["group:team"]
+    flow: agentic
+    packs: [generic]
+    mcp: [finance]
+    models:
+      generation: openrouter/openai/gpt-4.1-mini
+      controller: openrouter/openai/gpt-4.1-nano
+      allow: ["openrouter/*"]
+    limits:
+      rpm: 30
+      max_iterations: 8
+    overrides: [models, mcp, auth]
+```
+
+- `limits.rpm` is the budget per person per minute; `max_iterations`, the cap on controller steps.
+- `allowed_tools` and `write_tools` (optional) narrow the tools, always namespaced: `generic.calculate`,
+  `finance.balance`. A public Assistant cannot have a write tool.
+- `overrides` says what the console may change without a new deployment: `models`, `mcp` and `auth`. The rest shows as
+  locked in the console, with the reason.
+
+## Validate before bringing it up
+
+```bash
+docker compose exec axon axon assistants validate
+```
+
+The command checks every reference: enabled packs, existing flows, the roles the flow requires (`agentic` without a
+`controller` is unavailable), MCP servers and namespaced tools. An Assistant with a problem becomes unavailable with the
+reason; the others keep answering.
+
+Since the configuration ships in the image, changing the file is a commit and a `docker compose up --build`.

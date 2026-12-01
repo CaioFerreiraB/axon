@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Axon — O caminho do sinal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0F19;color:#F1F3F7;font-family:"Mona Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:#2563EB;color:#FFFFFF}
+a{color:#93B4FB}a:hover{color:#C9D3FB}
+:focus-visible{outline:2px solid #93B4FB;outline-offset:3px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:48px;box-sizing:border-box}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;border-bottom:1px solid #1A2130;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.navlinks{display:flex;gap:28px;font-size:14px;flex-wrap:wrap}
+.navlinks a{color:#A3ABBB;text-decoration:none;transition:color .16s ease}
+.navlinks a:hover{color:#F1F3F7}
+.navright{display:flex;align-items:center;gap:16px;font-size:13px}
+.lang{display:flex;gap:2px;padding:3px;border:1px solid #242B3A;border-radius:999px}
+.lang a{padding:4px 10px;border-radius:999px;text-decoration:none;color:#8C94A6;font-weight:500}
+.lang a.on{background:#1A2130;color:#F1F3F7}
+.gh{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #353D4F;border-radius:8px;color:#F1F3F7;text-decoration:none;font-weight:500;transition:background-color .16s ease}
+.gh:hover{background:#1A2130;color:#F1F3F7}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-block:80px 104px}
+.display{font-size:clamp(3.25rem,6.6vw,5.9rem);line-height:.95;letter-spacing:-.045em;font-weight:620;margin:0;font-variation-settings:"wdth" 88;text-wrap:balance}
+.lede{font-size:19px;line-height:1.55;color:#A3ABBB;margin:28px 0 0;max-width:34ch;text-wrap:pretty}
+.lede b{color:#F1F3F7;font-weight:500}
+.ctas{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:8px;font-weight:550;font-size:15px;text-decoration:none;transition:background-color .16s ease,transform .16s ease,border-color .16s ease}
+.btn:active{transform:scale(.97)}
+.btn-p{background:#2563EB;color:#FFFFFF}
+.btn-p:hover{background:#1D4ED8;color:#FFFFFF}
+.btn-s{border:1px solid #353D4F;color:#F1F3F7}
+.btn-s:hover{border-color:#5A6478;background:#111724;color:#F1F3F7}
+.req{margin-top:48px;border:1px solid #242B3A;border-radius:10px;background:#0E1320;overflow:hidden;max-width:460px}
+.req-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #1A2130;font-size:12px;color:#8C94A6}
+.req pre{margin:0;padding:14px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#C7CEDB;white-space:pre;overflow-x:auto}
+.t-m{color:#93B4FB}.t-s{color:#B9A8FA}.t-k{color:#8C94A6}
+.graph{position:relative;width:100%;aspect-ratio:1/1}
+.graph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wire{fill:none;stroke:#2A3346;stroke-width:1.25}
+.wire-lit{fill:none;stroke:#3882F6;stroke-width:1.5;stroke-linecap:round}
+.wire-tool{stroke:#8B5CF6}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:3px;padding:10px 14px;background:#111724;border:1px solid #353D4F;border-radius:10px;white-space:nowrap;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.kind{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:550;letter-spacing:.02em;color:#8C94A6}
+.kind i{width:6px;height:6px;border-radius:50%;background:#3882F6;display:block}
+.kind i.v{background:#8B5CF6}
+.lbl{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;color:#F1F3F7}
+.cap{font-size:11.5px;color:#A3ABBB}
+.layers{padding-block:24px 120px}
+.layers-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;padding-bottom:56px;border-bottom:1px solid #1A2130}
+.layers-head h2{font-size:clamp(2rem,3.6vw,3.25rem);line-height:1.04;letter-spacing:-.035em;font-weight:600;margin:0;font-variation-settings:"wdth" 92;text-wrap:balance}
+.layers-head p{margin:0;font-size:17px;line-height:1.6;color:#A3ABBB;text-wrap:pretty}
+.rail{position:relative}
+.rail-line{position:absolute;left:23px;top:0;bottom:0;width:1px;background:#242B3A}
+.rail-fill{position:absolute;left:23px;top:0;bottom:0;width:1px;background:#3882F6;transform-origin:top}
+.stop{display:grid;grid-template-columns:48px minmax(0,5fr) minmax(0,6fr);gap:32px;padding-block:48px;border-bottom:1px solid #141A27;align-items:start}
+.dot{width:11px;height:11px;border-radius:50%;margin:10px 0 0 18px;background:#0B0F19;border:1.5px solid #3882F6;position:relative;z-index:1}
+.stop h3{margin:0;font-size:24px;letter-spacing:-.02em;font-weight:600}
+.stop p{margin:10px 0 0;font-size:16px;line-height:1.6;color:#A3ABBB;max-width:46ch;text-wrap:pretty}
+.stop p code,.ids code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:#C7CEDB}
+.ids{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.ids li{padding:3px 9px;border:1px solid #242B3A;border-radius:6px;background:#0E1320}
+.fig{border:1px solid #1F2636;border-radius:10px;background:#0E1320;padding:18px 20px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.9;color:#A3ABBB}
+.fig .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fig .tag{color:#F1F3F7;min-width:84px}
+.fig .arr{color:#4B5568}
+.fig .hl{color:#93B4FB}.fig .hv{color:#B9A8FA}
+@media (prefers-reduced-motion:no-preference){
+  .on-motion .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s cubic-bezier(.22,1,.36,1) .25s forwards}
+  .on-motion .draw.d2{animation-delay:.9s}.on-motion .draw.d3{animation-delay:1.5s}
+  .on-motion .node{animation:rise .7s cubic-bezier(.22,1,.36,1) both}
+  .on-motion .node .lbl{animation:lit 1.2s linear infinite;animation-delay:inherit}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes rise{from{opacity:0;transform:translate(-50%,calc(-50% + 10px))}to{opacity:1;transform:translate(-50%,-50%)}}
+  @keyframes lit{0%{color:#93B4FB}18%,100%{color:#F1F3F7}}
+  @supports (animation-timeline:view()){
+    .on-motion .rail-fill{animation:grow linear both;animation-timeline:view();animation-range:cover 0% cover 85%}
+    .on-motion .stop{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    .on-motion .dot{animation:dot linear both;animation-timeline:view();animation-range:entry 60% cover 45%}
+    @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    @keyframes reveal{from{opacity:.25;filter:blur(6px);translate:0 24px}to{opacity:1;filter:blur(0);translate:0 0}}
+    @keyframes dot{from{background:#0B0F19}to{background:#3882F6}}
+  }
+}
+.sec{padding-block:120px;border-top:1px solid #1A2130}
+.sec-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;margin-bottom:56px}
+.sec-head h2{font-size:clamp(2rem,3.6vw,3.25rem);line-height:1.04;letter-spacing:-.035em;font-weight:600;margin:0;font-variation-settings:"wdth" 92;text-wrap:balance}
+.sec-head p{margin:0;font-size:17px;line-height:1.6;color:#A3ABBB;text-wrap:pretty}
+.sec-head p code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;color:#C7CEDB}
+.ar-scroll{overflow-x:auto;padding-bottom:8px;scrollbar-color:#353D4F transparent}
+.ar{position:relative;width:1184px;height:740px;margin:0 auto}
+.ar-c{position:absolute;box-sizing:border-box;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:#111724;border:1px solid #353D4F;border-radius:10px;font-size:15px;font-weight:600;color:#F1F3F7;letter-spacing:-.01em}
+.ar-c span{font-size:12.5px;font-weight:400;color:#A3ABBB;letter-spacing:0;line-height:1.45}
+.ar-c.tool{border-color:#5B47A8;background:#151228}
+.ar-c.core{border-color:#2F4F8F;background:#0F1A30}
+.ar-band{position:absolute;box-sizing:border-box;border:1px dashed #2F4F8F;border-radius:14px;background:rgba(56,130,246,.05)}
+.ar-band.obs{border-color:#353D4F;background:#0E1320;border-style:solid;display:flex;align-items:center;gap:24px;padding:0 24px;font-size:15px;font-weight:600}
+.ar-band.obs span{font-size:13px;font-weight:400;color:#A3ABBB}
+.ar-t{position:absolute;font-size:13px;font-weight:600;color:#93B4FB}
+.ar-t.sub{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:400;color:#A3ABBB}
+.ar-l{position:absolute;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;line-height:16px;color:#A3ABBB;text-align:center;white-space:nowrap}
+.ar-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px;margin-top:56px;padding-top:40px;border-top:1px solid #1A2130}
+.ar-notes h3{margin:0 0 8px;font-size:17px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.ar-notes h3 i{width:8px;height:8px;border-radius:50%;background:#3882F6;display:block}
+.ar-notes h3 i.v{background:#8B5CF6}
+.ar-notes p{margin:0;font-size:15px;line-height:1.6;color:#A3ABBB;text-wrap:pretty}
+.cv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid #242B3A;border-radius:16px;overflow:hidden;background:#0E1320}
+.cv-ed{background:#080B14;display:flex;flex-direction:column;min-width:0;border-right:1px solid #1A2130}
+.cv-tabs{display:flex;align-items:center;gap:8px;padding:0 14px;height:44px;border-bottom:1px solid #1A2130;font-size:12.5px;color:#8C94A6}
+.cv-tab{display:flex;align-items:center;gap:8px;height:100%;padding:0 6px;color:#F1F3F7;border-bottom:1.5px solid #3882F6;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.cv-code{padding:14px 0 18px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.85;overflow-x:auto}
+.cv-ln{display:inline-block;width:40px;padding-right:16px;text-align:right;color:#4B5568;user-select:none;transition:color .2s ease}
+.cv-l{display:block;white-space:pre}
+.cv-g{display:block;width:100%;margin:0;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .25s ease}
+.cv-g:hover{background:#101829}
+.cv-g.on{background:#14223F}
+.cv-g.on .cv-ln{color:#93B4FB}
+.yk{color:#93B4FB}.ys{color:#C4B5FD}.yp{color:#6B7489}.yv{color:#F1F3F7}
+.cv-hint{margin-top:auto;padding:12px 16px;border-top:1px solid #1A2130;font-size:12px;color:#8C94A6;display:flex;align-items:center;gap:8px}
+.cv-map{padding:24px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-content:start}
+.cv-z{border:1px solid #242B3A;border-radius:12px;background:#111724;padding:14px 16px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s ease,background-color .3s ease,opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1)}
+.cv-z h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.02em;color:#A3ABBB;display:flex;align-items:center;gap:8px}
+.cv-z.on{border-color:#3882F6;background:#14223F;transform:translateY(-2px)}
+.cv-z.on h3{color:#93B4FB}
+.cv-z.off{opacity:.45}
+.cv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cv-chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 9px;border-radius:6px;border:1px solid #2A3346;background:#0E1320;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:#E5E9F0}
+.cv-chip i{width:6px;height:6px;border-radius:50%;background:#3882F6;display:block}
+.cv-chip i.v{background:#8B5CF6}
+.cv-chip.lock{color:#8C94A6}
+.cv-loop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cv-box{padding:8px 12px;border-radius:8px;border:1px solid #353D4F;background:#0E1320;font-size:13px;font-weight:550}
+.cv-box small{display:block;font-size:11px;font-weight:400;color:#A3ABBB}
+.cv-wire{width:40px;height:14px;flex:none}
+.cv-wire path{fill:none;stroke:#4B5568;stroke-width:1.5;stroke-dasharray:4 4}
+.cv-z.on .cv-wire path{stroke:#3882F6;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-8}}
+.cv-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-top:1px solid #1A2130}
+.cv-row:first-of-type{border-top:0}
+.cv-row code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;color:#E5E9F0}
+.cv-ex{grid-column:1/-1;margin:6px 0 0;padding:14px 16px;border-radius:12px;border:1px solid #242B3A;background:#080B14;color:#E5E9F0;font-size:14.5px;line-height:1.55;display:flex;gap:12px;align-items:flex-start;min-height:52px}
+.cv-ex b{color:#93B4FB;font-weight:600;white-space:nowrap}
+.za{grid-column:span 6}.zf{grid-column:span 4}.zt{grid-column:span 2}.zm{grid-column:span 3}.zl{grid-column:span 3}.zo{grid-column:span 6}
+.co-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:center}
+.co-list{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column}
+.co-list li{display:flex;gap:14px;padding:14px 0;border-top:1px solid #1A2130;font-size:15px;line-height:1.5;color:#A3ABBB}
+.co-list li b{display:block;color:#F1F3F7;font-weight:600;font-size:15px}
+.co-list svg{flex:none;margin-top:2px;color:#93B4FB}
+.co-switch{display:inline-flex;gap:2px;padding:3px;border:1px solid #242B3A;border-radius:999px;margin-top:28px}
+.co-switch button{border:0;background:transparent;color:#A3ABBB;font:500 13px "Mona Sans",ui-sans-serif,system-ui,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.co-switch button.on{background:#1A2130;color:#F1F3F7}
+.co-stage{perspective:1800px;perspective-origin:30% 50%;padding-block:12px 4px}
+.co-stage:hover .cw{transform:rotateY(-3deg) rotateX(1deg)}
+.cw{--bg:#FFFFFF;--su:#F8FAFC;--re:#F1F5F9;--bo:#E5E7EB;--bf:#D1D5DB;--tx:#111827;--t2:#556070;--t3:#666D7C;--ac:#2563EB;--at:#1D4ED8;--as:#EFF4FF;--ok:#15803D;--s1:#2A78D6;--s2:#EB6834;--s3:#1BAF7A;--gr:#EEF1F5;--sh:0 40px 80px -30px rgba(0,0,0,.7)}
+.cw.dark{--bg:#0B0F19;--su:#111724;--re:#1A2130;--bo:#242B3A;--bf:#353D4F;--tx:#F1F3F7;--t2:#A3ABBB;--t3:#8C94A6;--ac:#2563EB;--at:#93B4FB;--as:#14223F;--ok:#4CC38A;--s1:#3987E5;--s2:#D95926;--s3:#199E70;--gr:#1A2130}
+.cw{width:960px;zoom:.74;transform:rotateY(-11deg) rotateX(3deg);transform-origin:left center;display:grid;grid-template-columns:216px minmax(0,1fr);background:var(--bg);color:var(--tx);border:1px solid #353D4F;border-radius:14px;overflow:hidden;box-shadow:var(--sh);font-size:14px;transition:background-color .35s ease,color .35s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+@media (max-width:1240px){.cw{zoom:.62}}
+@media (max-width:900px){.cw{zoom:.6;transform:rotateY(-6deg)}}
+@media (max-width:640px){.cw{zoom:.36;transform:none}.co-stage:hover .cw{transform:none}}
+.cw-side{background:var(--su);border-right:1px solid var(--bo);padding:18px 12px 14px;display:flex;flex-direction:column;gap:20px}
+.cw-brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.cw-brand b{display:block;font-size:14px;font-weight:600;line-height:1.2}
+.cw-brand small{display:block;font-size:12px;color:var(--t2)}
+.cw-nav{display:flex;flex-direction:column;gap:2px}
+.cw-nav span{display:flex;align-items:center;gap:10px;height:32px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:500;color:var(--t2)}
+.cw-nav span.on{background:var(--re);color:var(--tx)}
+.cw-user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px;border-top:1px solid var(--bo);font-size:13px}
+.cw-av{width:26px;height:26px;border-radius:50%;background:var(--as);color:var(--at);display:grid;place-items:center;font-size:12px;font-weight:600}
+.cw-main{padding:22px 28px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.cw-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.cw-head h4{margin:0;font-size:24px;font-weight:600;letter-spacing:-.017em}
+.cw-head p{margin:4px 0 0;font-size:13px;color:var(--t2)}
+.cw-segs{display:flex;gap:8px}
+.cw-seg{display:flex;padding:2px;border:1px solid var(--bo);border-radius:6px;background:var(--su)}
+.cw-seg span{padding:4px 10px;border-radius:4px;font-size:13px;font-weight:500;color:var(--t2)}
+.cw-seg span.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.cw-strip{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));border:1px solid var(--bo);border-radius:8px}
+.cw-cell{padding:12px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cw-cell + .cw-cell{border-left:1px solid var(--bo)}
+.cw-cell small{font-size:13px;font-weight:500;color:var(--t2)}
+.cw-cell b{font-size:24px;font-weight:600;letter-spacing:-.014em;line-height:1.1;font-variant-numeric:tabular-nums}
+.cw-cell b.cw-big{font-size:36px;letter-spacing:-.025em}
+.cw-cell em{font-style:normal;font-size:12.5px;color:var(--t2)}
+.cw-panel{border:1px solid var(--bo);border-radius:8px;padding:14px 18px}
+.cw-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px}
+.cw-ph b{font-size:16px;font-weight:600}
+.cw-ph p{margin:2px 0 0;font-size:13px;color:var(--t2)}
+.cw-legend{display:flex;gap:14px;font-size:12.5px;color:var(--t2);list-style:none;margin:8px 0 0;padding:0;justify-content:flex-end}
+.cw-legend li{display:flex;align-items:center;gap:6px}
+.cw-legend i{width:10px;height:10px;border-radius:3px;display:block}
+.cw-plot{position:relative;height:150px;margin-left:56px}
+.cw-grid{position:absolute;left:0;right:0;border-top:1px solid var(--gr)}
+.cw-grid span{position:absolute;right:calc(100% + 8px);top:-8px;font-size:11.5px;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cw-base{position:absolute;left:0;right:0;bottom:0;border-top:1px solid var(--bf)}
+.cw-bars{position:absolute;inset:0;display:flex;align-items:stretch;gap:4px}
+.cw-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding-top:2px;cursor:default;border-radius:4px 4px 0 0}
+.cw-bar:hover,.cw-bar.on{background:var(--re)}
+.cw-bar i{display:block;flex:none}
+.cw-bar i:first-child{border-radius:4px 4px 0 0}
+.cw-x{display:flex;justify-content:space-between;margin:8px 0 0 56px;font-size:11.5px;color:var(--t3)}
+.cw-tip{position:absolute;bottom:calc(100% - 30px);transform:translateX(-50%);min-width:180px;padding:10px 12px;border-radius:8px;border:1px solid var(--bo);background:var(--bg);box-shadow:0 12px 24px -8px rgba(0,0,0,.25);font-size:12.5px;pointer-events:none;z-index:2}
+.cw-tip b{display:block;font-size:12.5px;margin-bottom:6px}
+.cw-tip div{display:flex;justify-content:space-between;gap:16px;color:var(--t2);font-variant-numeric:tabular-nums}
+.cw-tip div span{display:flex;align-items:center;gap:6px}
+.cw-tip div i{width:8px;height:8px;border-radius:2px;display:block}
+.cw-tip .tot{color:var(--tx);border-top:1px solid var(--bo);margin-top:6px;padding-top:6px;font-weight:600}
+.cw-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cw-table th{text-align:left;font-size:12.5px;font-weight:500;color:var(--t2);padding:4px 10px 6px;border-bottom:1px solid var(--bo)}
+.cw-table td{padding:6px 10px;border-bottom:1px solid var(--bo);font-variant-numeric:tabular-nums}
+.cw-table td:first-child{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.cw-table th.n,.cw-table td.n{text-align:right}
+.cw-table i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px}
+.co-note{margin-top:12px;font-size:12.5px;color:#8C94A6}
+@media (prefers-reduced-motion:reduce){.pulse{display:none}.cv-z,.cv-g,.cw{transition:none}.cv-z.on{transform:none}.cv-z.on .cv-wire path{animation:none}}
+@media (max-width:900px){
+  .sec{padding-block:80px}
+  .sec-head,.co-grid{grid-template-columns:1fr;gap:20px}
+  .cv{grid-template-columns:1fr}
+  .cv-map{padding:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .za,.zf,.zt,.zm,.zl,.zo{grid-column:1/-1}
+}
+.off-motion .pulse{display:none}
+@media (max-width:900px){
+  .wrap{padding-inline:20px}
+  .navlinks{display:none}
+  .hero{grid-template-columns:1fr;gap:40px;padding-block:48px 72px}
+  .lede{font-size:17px}
+  .node{padding:7px 9px}.lbl{font-size:10.5px}.cap,.lg{display:none}
+  .layers-head{grid-template-columns:1fr;gap:16px}
+  .stop{grid-template-columns:32px minmax(0,1fr);gap:16px}
+  .stop .fig{grid-column:2}
+  .rail-line,.rail-fill{left:15px}.dot{margin-left:10px}
+}
+</style>
+</helmet>
+<div class="{{ rootClass }}" style="background:#0B0F19;min-height:5600px">
+<header class="wrap">
+<nav class="nav" aria-label="Principal">
+<a class="brand" href="#inicio" aria-label="Axon, início">
+<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="s1-g" gradientUnits="userSpaceOnUse" x1="7.93" y1="13.3" x2="28.05" y2="24.26"><stop offset="0" stop-color="#5070FA"></stop><stop offset="0.25" stop-color="#5A7AFA"></stop><stop offset="0.5" stop-color="#92A6F9"></stop><stop offset="0.75" stop-color="#ACBBF9"></stop><stop offset="1" stop-color="#C9D3FB"></stop></linearGradient><linearGradient id="s1-f" gradientUnits="userSpaceOnUse" x1="10.87" y1="0" x2="17.19" y2="0"><stop offset="0" stop-color="#121212"></stop><stop offset="1" stop-color="#F7F7F7"></stop></linearGradient><mask id="s1-m" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect x="0" y="0" width="32" height="32" fill="#fff"></rect><path d="M10.74 18.99L10.58 19.6L10.43 20.21L10.32 20.82L10.22 21.44L10.14 22.05L10.09 22.66L10.06 23.27L10.06 23.68L17.6 23.68L17.6 18.99Z" fill="url(#s1-f)"></path></mask></defs><path fill="url(#s1-g)" mask="url(#s1-m)" d="M17.01 4.3C17.52 4.3 17.94 4.4 18.42 4.51C18.96 4.64 19.49 4.99 19.88 5.39C21.61 7.15 20.8 9.07 21.17 11.21C21.46 12.86 22.43 14.69 23.54 15.95C24.22 16.73 24.98 17.42 25.94 17.83C27.64 18.55 28.28 17.97 29.64 19.86C30.65 21.26 30.45 23.26 29.44 24.6C28.09 26.4 25.34 26.48 23.72 25.01C22.78 24.15 22.99 23.52 21.76 22.66C20.45 21.75 18.61 21.22 17.01 21.26C15.01 21.31 13.19 22.02 11.45 22.95C11.24 23.07 10.22 23.52 10.13 23.59C10.11 23.61 9.87 24.95 9.73 25.24C8.91 26.91 7.27 27.81 5.41 27.68C2.49 27.47 0.7 23.86 2.25 21.39C3.64 19.17 5.33 19.570 7.35 18.45C9.23 17.41 11 15.3 12 13.43C12.49 12.51 12.87 11.48 13.06 10.47C13.27 9.32 13.13 8.18 13.36 7.23C13.76 5.58 15.31 4.3 17.01 4.3ZM16.94 12.5C14.35 12.52 12.38 15.27 11.38 17.36C11.2 17.74 10.43 19.34 10.61 19.68C10.65 19.75 11.56 19.94 11.71 19.98C12.9 20.34 14.21 20.64 15.46 20.64C16.03 20.64 16.6 20.59 17.17 20.58C18.68 20.55 20.8 20.66 21.86 19.32C22.6 18.39 22.27 17.08 21.76 16.11C20.75 14.2 19.31 12.49 16.94 12.5Z"></path></svg>
+<svg width="66" height="17" viewBox="252.38 132.47 252.12 62.78" aria-hidden="true"><path fill="#F1F3F7" d="M252.38 164.31A30.25 30.94 0 1 1 312.88 164.31A30.25 30.94 0 1 1 252.38 164.31ZM264.50 164.31A18.13 18.56 0 1 0 300.76 164.31A18.13 18.56 0 1 0 264.50 164.31ZM300.88 164.31H312.88V193.30H300.88ZM319.12 135.00L333.80 135.00L377.38 193.30L362.70 193.30ZM362.70 135.00L377.38 135.00L333.80 193.30L319.12 193.30ZM378.64 163.31A30.06 30.81 0 1 1 438.76 163.31A30.06 30.81 0 1 1 378.64 163.31ZM390.64 163.31A18.06 18.62 0 1 0 426.76 163.31A18.06 18.62 0 1 0 390.64 163.31ZM446.25 161.60A29.125 29.125 0 0 1 504.50 161.60V193.3H492.38V161.60A17.0 17.0 0 0 0 458.38 161.60V193.3H446.25Z"></path></svg>
+</a>
+<div class="navlinks">
+<a href="#plataforma">Plataforma</a>
+<a href="#tutoriais">Tutoriais</a>
+<a href="#docs">Docs da API</a>
+<a href="#agents">Agents</a>
+</div>
+<div class="navright">
+<div class="lang" aria-label="Idioma"><a class="on" href="#pt" aria-current="true">PT</a><a href="#en">EN</a></div>
+<a class="gh" href="https://github.com/CaioFerreiraB/axon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>GitHub</a>
+</div>
+</nav>
+</header>
+
+<main id="inicio">
+<section class="wrap hero" aria-labelledby="h1">
+<div>
+<h1 class="display" id="h1">Da ideia<br>à execução.</h1>
+<p class="lede">Projete, conecte e execute sistemas agênticos num núcleo <b>modular e open source</b>: Assistants, flows, ferramentas MCP e modelos por papel atrás de uma API compatível com a da OpenAI.</p>
+<div class="ctas">
+<a class="btn btn-p" href="#tutoriais">Começar a construir<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+<a class="btn btn-s" href="#docs">Explorar a documentação</a>
+</div>
+<div class="req" aria-label="Exemplo de requisição">
+<div class="req-top"><span>A mesma chamada do SDK da OpenAI</span><span>curl</span></div>
+<pre><span class="t-m">POST</span> /v1/chat/completions
+Authorization: Bearer axn_…
+<span class="t-k">{</span> <span class="t-s">"model"</span>: <span class="t-s">"geral"</span>, <span class="t-s">"stream"</span>: true,
+  <span class="t-s">"messages"</span>: [{ <span class="t-s">"role"</span>: <span class="t-s">"user"</span>,
+    <span class="t-s">"content"</span>: <span class="t-s">"Quanto gastei no mês?"</span> }] <span class="t-k">}</span></pre>
+</div>
+</div>
+
+<figure class="graph" style="margin:0" aria-label="O caminho de uma requisição: da API ao Assistant, ao flow agentic, às ferramentas e ao modelo controller, à geração em streaming e ao trace">
+<svg viewBox="0 0 640 640" aria-hidden="true">
+<path class="wire" d="M320 40 V600"></path>
+<path class="wire" d="M320 270 C320 320 110 320 110 380 C110 440 320 440 320 490"></path>
+<path class="wire" d="M320 270 C320 320 530 320 530 380 C530 440 320 440 320 490"></path>
+<path class="wire-lit draw" pathLength="1" d="M320 40 V270"></path>
+<path class="wire-lit wire-tool draw d2" pathLength="1" d="M320 270 C320 320 110 320 110 380 C110 440 320 440 320 490"></path>
+<path class="wire-lit wire-tool draw d2" pathLength="1" d="M320 270 V490"></path>
+<path class="wire-lit draw d2" pathLength="1" d="M320 270 C320 320 530 320 530 380 C530 440 320 440 320 490"></path>
+<path class="wire-lit draw d3" pathLength="1" d="M320 490 V600"></path>
+<g class="pulse">
+<circle r="9" fill="#3882F6" opacity=".18"><animateMotion dur="3.6s" begin="1.6s" repeatCount="indefinite" path="M320 40 V270 C320 320 110 320 110 380 C110 440 320 440 320 490 V600"></animateMotion></circle>
+<circle r="3.5" fill="#C9D3FB"><animateMotion dur="3.6s" begin="1.6s" repeatCount="indefinite" path="M320 40 V270 C320 320 110 320 110 380 C110 440 320 440 320 490 V600"></animateMotion></circle>
+<circle r="9" fill="#8B5CF6" opacity=".2"><animateMotion dur="3.6s" begin="2.8s" repeatCount="indefinite" path="M320 40 V600"></animateMotion></circle>
+<circle r="3.5" fill="#DDD3FD"><animateMotion dur="3.6s" begin="2.8s" repeatCount="indefinite" path="M320 40 V600"></animateMotion></circle>
+<circle r="9" fill="#3882F6" opacity=".18"><animateMotion dur="3.6s" begin="4s" repeatCount="indefinite" path="M320 40 V270 C320 320 530 320 530 380 C530 440 320 440 320 490 V600"></animateMotion></circle>
+<circle r="3.5" fill="#C9D3FB"><animateMotion dur="3.6s" begin="4s" repeatCount="indefinite" path="M320 40 V270 C320 320 530 320 530 380 C530 440 320 440 320 490 V600"></animateMotion></circle>
+</g>
+</svg>
+<div class="node" style="left:50%;top:6.25%;animation-delay:.1s"><span class="kind"><i></i>API</span><span class="lbl">POST /v1/chat/completions</span></div>
+<div class="node" style="left:50%;top:23.4%;animation-delay:.35s"><span class="kind"><i></i>Assistant</span><span class="lbl">geral</span><span class="cap">acesso · orçamento · flow</span></div>
+<div class="node" style="left:50%;top:40.6%;animation-delay:.6s"><span class="kind"><i></i>Flow</span><span class="lbl">agentic</span><span class="cap">laço do controller</span></div>
+<div class="node" style="left:17.2%;top:59.4%;animation-delay:.95s"><span class="kind"><i class="v"></i>Pack</span><span class="lbl">generic<span class="lg">.calculate</span></span></div>
+<div class="node" style="left:50%;top:59.4%;animation-delay:1.05s"><span class="kind"><i class="v"></i>MCP</span><span class="lbl">financeiro<span class="lg">.listar_contas</span></span></div>
+<div class="node" style="left:82.8%;top:59.4%;animation-delay:1.15s"><span class="kind"><i></i>Modelo</span><span class="lbl">controller</span><span class="cap">dentro da allowlist</span></div>
+<div class="node" style="left:50%;top:78.1%;animation-delay:1.5s"><span class="kind"><i></i>Geração</span><span class="lbl">stream SSE</span><span class="cap">citações · gráficos</span></div>
+<div class="node" style="left:50%;top:93.75%;animation-delay:1.75s"><span class="kind"><i></i>Trace</span><span class="lbl">req_7c1e…</span><span class="cap">uso · custo · impacto</span></div>
+</figure>
+</section>
+
+<section class="wrap layers" id="plataforma" aria-labelledby="h2">
+<div class="layers-head">
+<h2 id="h2">Uma requisição, cinco camadas. Todas sob o seu controle.</h2>
+<p>Do pedido HTTP à resposta em streaming, cada etapa é um módulo com fronteira clara, e cada uma você liga, troca ou limita no arquivo da instalação.</p>
+</div>
+<div class="rail">
+<span class="rail-line" aria-hidden="true"></span>
+<span class="rail-fill" aria-hidden="true"></span>
+<ol style="list-style:none;margin:0;padding:0">
+<li class="stop">
+<span class="dot" aria-hidden="true"></span>
+<div><h3>Assistants</h3><p>Cada Assistant amarra flow, packs, servidores MCP, modelos e limites, e diz quem pode usá-lo. Quem não tem acesso nem fica sabendo que ele existe.</p>
+<ul class="ids"><li><code>visibility</code></li><li><code>auth.allow</code></li><li><code>limits.rpm</code></li><li><code>overrides</code></li></ul></div>
+<div class="fig"><div class="row"><span class="tag">OIDC</span><span class="arr">→</span><span>grupo <span class="hl">equipe</span></span><span class="arr">→</span><span class="hl">interno</span></div><div class="row"><span class="tag">chave</span><span class="arr">→</span><span>escopo <span class="hl">inference</span></span><span class="arr">→</span><span class="hl">geral</span></div><div class="row"><span class="tag">anônimo</span><span class="arr">→</span><span>404, nunca 403</span></div></div>
+</li>
+<li class="stop">
+<span class="dot" aria-hidden="true"></span>
+<div><h3>Flows</h3><p><code>chat</code> responde direto. <code>agentic</code> deixa um modelo controller escolher ferramentas em laço. <code>rag_first</code> busca, reordena e só gera com fonte.</p></div>
+<div class="fig"><div class="row"><span class="tag">chat</span><span>pergunta</span><span class="arr">→</span><span class="hl">geração</span></div><div class="row"><span class="tag">agentic</span><span>controller</span><span class="arr">⇄</span><span class="hv">tools</span><span class="arr">→</span><span class="hl">geração</span></div><div class="row"><span class="tag">rag_first</span><span>busca</span><span class="arr">→</span><span>rerank</span><span class="arr">→</span><span>portão</span><span class="arr">→</span><span class="hl">geração</span></div></div>
+</li>
+<li class="stop">
+<span class="dot" aria-hidden="true"></span>
+<div><h3>Ferramentas</h3><p>Packs e servidores MCP passam por um só gateway: catálogo com namespace, argumentos validados, resultado cercado e ferramenta de escrita auditada antes de executar.</p>
+<ul class="ids"><li><code>allowed_tools</code></li><li><code>write_tools</code></li><li><code>mcp.yaml</code></li></ul></div>
+<div class="fig"><div class="row"><span class="tag">catálogo</span><span class="hv">generic.calculate</span><span class="hv">financeiro.listar_contas</span></div><div class="row"><span class="tag">escrita</span><span>auditoria</span><span class="arr">→</span><span>só então executa</span></div><div class="row"><span class="tag">credencial</span><span>por referência, nunca no corpo</span></div></div>
+</li>
+<li class="stop">
+<span class="dot" aria-hidden="true"></span>
+<div><h3>Modelos</h3><p>Ollama local, OpenAI e OpenRouter, escolhidos por papel: geração, controller, rerank. Sempre dentro da allowlist que o operador definiu.</p></div>
+<div class="fig"><div class="row"><span class="tag">generation</span><span class="hl">openrouter/openai/gpt-4.1-mini</span></div><div class="row"><span class="tag">controller</span><span class="hl">openrouter/openai/gpt-4.1-nano</span></div><div class="row"><span class="tag">allow</span><span>"openrouter/*"</span></div></div>
+</li>
+<li class="stop">
+<span class="dot" aria-hidden="true"></span>
+<div><h3>Observação</h3><p>Trace por requisição, avaliação com conjunto dourado, uso e custo por dia e por modelo, e a estimativa de energia e emissões de cada resposta.</p></div>
+<div class="fig"><div class="row"><span class="tag">trace</span><span>retrieval · tool_call · controller_decision</span></div><div class="row"><span class="tag">eval</span><span><span class="hl">axon eval run</span> --golden conjunto.yaml</span></div><div class="row"><span class="tag">impacto</span><span>energia · CO₂e · água, por resposta</span></div></div>
+</li>
+</ol>
+</div>
+</section>
+
+<section class="wrap sec" id="arquitetura" aria-labelledby="h-ar">
+<div class="sec-head">
+<h2 id="h-ar">Como as peças se encaixam.</h2>
+<p>O núcleo não sabe nada de domínio. O conhecimento chega pelos packs, pelo contrato <code>axon-ai-contracts</code>; as ferramentas externas, por servidores MCP. Tudo passa pelo mesmo gateway, e um módulo só fala com outro por uma fronteira declarada.</p>
+</div>
+<div class="ar-scroll">
+<figure class="ar" style="margin:0 auto" aria-label="Arquitetura do Axon">
+<div class="ar-band obs" style="left:0px;top:640px;width:1184px;height:80px">Observabilidade<span>trace por requisição · avaliação com conjunto dourado · uso e custo · impacto ambiental · Langfuse</span></div>
+<div class="ar-band" style="left:528px;top:260px;width:280px;height:192px"></div>
+<svg role="img" aria-label="Do Open WebUI para a API HTTP" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:200px;top:172px;width:63px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-1)"></path></svg>
+<svg role="img" aria-label="Do SDK da OpenAI para a API HTTP" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:200px;top:292px;width:63px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-2)"></path></svg>
+<svg role="img" aria-label="Da console para a API HTTP" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:200px;top:412px;width:63px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-3)"></path></svg>
+<svg role="img" aria-label="Da identidade para a API HTTP" width="8" height="27" viewBox="0 0 8 27" preserveAspectRatio="none" style="position:absolute;left:360px;top:112px;width:8px;height:27px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 23" marker-end="url(#ah-4)"></path></svg>
+<svg role="img" aria-label="Da API HTTP para Assistants e acesso, que resolve quem pode usar" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:464px;top:172px;width:63px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-5)"></path></svg>
+<svg role="img" aria-label="Da API HTTP para o motor de execução, com a pergunta" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:464px;top:352px;width:63px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-6)"></path></svg>
+<svg role="img" aria-label="De Assistants e acesso para o motor de execução, com o grant" width="8" height="47" viewBox="0 0 8 47" preserveAspectRatio="none" style="position:absolute;left:664px;top:212px;width:8px;height:47px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 43" marker-end="url(#ah-7)"></path></svg>
+<svg role="img" aria-label="Do motor de execução para o roteador de modelos" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:808px;top:292px;width:63px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-8)"></path></svg>
+<svg role="img" aria-label="Do motor de execução para o gateway de capacidades, quando o controller escolhe uma tool" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position:absolute;left:808px;top:412px;width:63px;height:8px;overflow:visible;fill:none;stroke:#8B5CF6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8B5CF6" stroke="none" style="stroke:none;fill:#8B5CF6;fill:context-stroke"></path></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#ah-9)"></path></svg>
+<svg aria-hidden="true" width="8" height="24" viewBox="0 0 8 24" preserveAspectRatio="none" style="position:absolute;left:1024px;top:452px;width:8px;height:24px;overflow:visible;fill:none;stroke:#8B5CF6;stroke-width:2;stroke-linecap:round"><path d="M 4 0 L 4 24"></path></svg>
+<svg aria-hidden="true" width="164" height="8" viewBox="0 0 164 8" preserveAspectRatio="none" style="position:absolute;left:946px;top:472px;width:164px;height:8px;overflow:visible;fill:none;stroke:#8B5CF6;stroke-width:2;stroke-linecap:round"><path d="M 0 4 L 164 4"></path></svg>
+<svg role="img" aria-label="Do gateway para as tools dos packs" width="8" height="23" viewBox="0 0 8 23" preserveAspectRatio="none" style="position:absolute;left:942px;top:476px;width:8px;height:23px;overflow:visible;fill:none;stroke:#8B5CF6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8B5CF6" stroke="none" style="stroke:none;fill:#8B5CF6;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 19" marker-end="url(#ah-10)"></path></svg>
+<svg role="img" aria-label="Do gateway para os servidores MCP" width="8" height="23" viewBox="0 0 8 23" preserveAspectRatio="none" style="position:absolute;left:1106px;top:476px;width:8px;height:23px;overflow:visible;fill:none;stroke:#8B5CF6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="ah-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8B5CF6" stroke="none" style="stroke:none;fill:#8B5CF6;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 19" marker-end="url(#ah-11)"></path></svg>
+<svg aria-hidden="true" width="204" height="8" viewBox="0 0 204 8" preserveAspectRatio="none" style="position:absolute;left:668px;top:540px;width:204px;height:8px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-dasharray:6 6"><path d="M 204 4 L 0 4"></path></svg>
+<svg role="img" aria-label="Dos packs para o motor de execução: prompt, preparação do contexto e validators" width="8" height="91" viewBox="0 0 8 91" preserveAspectRatio="none" style="position:absolute;left:664px;top:453px;width:8px;height:91px;overflow:visible;fill:none;stroke:#6B7489;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 6"><defs><marker id="ah-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#6B7489" stroke="none" style="stroke:none;fill:#6B7489;fill:context-stroke"></path></marker></defs><path d="M 4 91 L 4 4" marker-end="url(#ah-12)"></path></svg>
+<svg role="img" aria-label="Da API HTTP para a observabilidade, eventos" width="8" height="187" viewBox="0 0 8 187" preserveAspectRatio="none" style="position:absolute;left:360px;top:452px;width:8px;height:187px;overflow:visible;fill:none;stroke:#353D4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 6"><defs><marker id="ah-13" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#353D4F" stroke="none" style="stroke:none;fill:#353D4F;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 183" marker-end="url(#ah-13)"></path></svg>
+<svg role="img" aria-label="Do motor de execução para a observabilidade, eventos" width="8" height="187" viewBox="0 0 8 187" preserveAspectRatio="none" style="position:absolute;left:596px;top:452px;width:8px;height:187px;overflow:visible;fill:none;stroke:#353D4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 6"><defs><marker id="ah-14" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#353D4F" stroke="none" style="stroke:none;fill:#353D4F;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 183" marker-end="url(#ah-14)"></path></svg>
+<svg role="img" aria-label="Das tools para a observabilidade, eventos tool_call" width="8" height="51" viewBox="0 0 8 51" preserveAspectRatio="none" style="position:absolute;left:942px;top:588px;width:8px;height:51px;overflow:visible;fill:none;stroke:#353D4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 6"><defs><marker id="ah-15" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#353D4F" stroke="none" style="stroke:none;fill:#353D4F;fill:context-stroke"></path></marker></defs><path d="M 4 0 L 4 47" marker-end="url(#ah-15)"></path></svg>
+<div class="ar-c" style="left:264px;top:40px;width:200px;height:72px">Identidade<span>OIDC próprio · chaves de API</span></div>
+<div class="ar-c" style="left:0px;top:140px;width:200px;height:72px">Open WebUI<span>o chat das pessoas</span></div>
+<div class="ar-c" style="left:0px;top:260px;width:200px;height:72px">SDK da OpenAI<span>Python, JS, curl</span></div>
+<div class="ar-c" style="left:0px;top:380px;width:200px;height:72px">Console<span>administração</span></div>
+<div class="ar-c" style="left:264px;top:140px;width:200px;height:312px;justify-content:flex-start;padding-top:18px">API HTTP<span>/v1 · /private/v1 · /admin/v1<br>compatível com a da OpenAI<br>streaming SSE com status,<br>citações, imagens e gráficos<br>fila de execuções</span></div>
+<div class="ar-c core" style="left:528px;top:140px;width:280px;height:72px">Assistants e acesso<span>ACL · orçamento · política de modelos</span></div>
+<div class="ar-t" style="left:548px;top:276px">Motor de execução</div>
+<div class="ar-t sub" style="left:548px;top:300px">chat · agentic · rag_first</div>
+<div class="ar-c core" style="left:548px;top:348px;width:116px;height:72px">Controller<span>escolhe a ação</span></div>
+<div class="ar-c core" style="left:680px;top:348px;width:108px;height:72px">Geração<span>escreve e valida</span></div>
+<div class="ar-c core" style="left:872px;top:260px;width:312px;height:72px">Roteador de modelos<span>geração · controller · rerank → Ollama, OpenAI, OpenRouter</span></div>
+<div class="ar-c tool" style="left:872px;top:380px;width:312px;height:72px">Gateway de capacidades<span>catálogo · validação · cerca · auditoria de escrita</span></div>
+<div class="ar-c tool" style="left:872px;top:500px;width:148px;height:88px">Packs<span>prompt, tools, retrievers, validators</span></div>
+<div class="ar-c tool" style="left:1036px;top:500px;width:148px;height:88px">Servidores MCP<span>só as tools da allowlist</span></div>
+<div class="ar-l" style="left:470px;top:148px;width:52px">acesso</div>
+<div class="ar-l" style="left:466px;top:328px;width:60px">pergunta</div>
+<div class="ar-l" style="left:680px;top:227px;width:40px">grant</div>
+<div class="ar-l" style="left:810px;top:268px;width:60px">modelos</div>
+<div class="ar-l" style="left:818px;top:388px;width:44px">tools</div>
+<div class="ar-l" style="left:690px;top:556px;width:160px">prompt · validators</div>
+</figure>
+</div>
+<div class="ar-notes">
+<div><h3><i></i>Controller</h3><p>No flow <code style="font-family:'JetBrains Mono',monospace;font-size:13px">agentic</code>, um modelo com saída estruturada escolhe a próxima ação: chamar uma tool do catálogo ou responder. O laço para no limite do Assistant, e a geração escreve com o que foi encontrado.</p></div>
+<div><h3><i class="v"></i>Packs</h3><p>Um pack é um pacote Python que traz prompt, tools, retrievers, reranker e validators, descoberto por entry point. O core nunca importa um pack, e um pack só depende dos contratos.</p></div>
+<div><h3><i class="v"></i>Gateway</h3><p>Valida os argumentos pelo esquema, aplica prazo e tamanho, cerca o resultado antes de devolvê-lo ao modelo e audita toda ferramenta de escrita antes de executar.</p></div>
+</div>
+</section>
+
+<section class="wrap sec" id="configuracao" aria-labelledby="h-cv">
+<div class="sec-head">
+<h2 id="h-cv">Um Assistant cabe num bloco de YAML.</h2>
+<p>O operador descreve flow, ferramentas, modelos, limites e quem pode usar num arquivo versionado. Passe o mouse num bloco para ver o que ele liga na plataforma.</p>
+</div>
+<div class="cv">
+<div class="cv-ed">
+<div class="cv-tabs"><span class="cv-tab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg>assistants.yaml</span><span style="margin-left:auto">config/</span></div>
+<div class="cv-code" role="group" aria-label="Exemplo de assistants.yaml; escolha um bloco para ver o que ele produz">
+<span class="cv-l"><span class="cv-ln">1</span><span class="yk">assistants</span><span class="yp">:</span></span>
+<span class="cv-l"><span class="cv-ln">2</span>  <span class="yk">geral</span><span class="yp">:</span></span>
+<button class="cv-g {{ c.acesso }}" type="button" onClick="{{ h.acesso }}" onMouseEnter="{{ h.acesso }}" onFocus="{{ h.acesso }}"><span class="cv-l"><span class="cv-ln">3</span>    <span class="yk">visibility</span><span class="yp">:</span> <span class="yv">public</span></span><span class="cv-l"><span class="cv-ln">4</span>    <span class="yk">auth</span><span class="yp">:</span></span><span class="cv-l"><span class="cv-ln">5</span>      <span class="yk">schemes</span><span class="yp">: [</span><span class="yv">oidc, api_key</span><span class="yp">]</span></span><span class="cv-l"><span class="cv-ln">6</span>      <span class="yk">allow</span><span class="yp">: [</span><span class="ys">"*"</span><span class="yp">]</span></span></button>
+<button class="cv-g {{ c.flow }}" type="button" onClick="{{ h.flow }}" onMouseEnter="{{ h.flow }}" onFocus="{{ h.flow }}"><span class="cv-l"><span class="cv-ln">7</span>    <span class="yk">flow</span><span class="yp">:</span> <span class="yv">agentic</span></span></button>
+<button class="cv-g {{ c.tools }}" type="button" onClick="{{ h.tools }}" onMouseEnter="{{ h.tools }}" onFocus="{{ h.tools }}"><span class="cv-l"><span class="cv-ln">8</span>    <span class="yk">packs</span><span class="yp">: [</span><span class="yv">generic</span><span class="yp">]</span></span><span class="cv-l"><span class="cv-ln">9</span>    <span class="yk">mcp</span><span class="yp">: [</span><span class="yv">financeiro</span><span class="yp">]</span></span></button>
+<button class="cv-g {{ c.modelos }}" type="button" onClick="{{ h.modelos }}" onMouseEnter="{{ h.modelos }}" onFocus="{{ h.modelos }}"><span class="cv-l"><span class="cv-ln">10</span>    <span class="yk">models</span><span class="yp">:</span></span><span class="cv-l"><span class="cv-ln">11</span>      <span class="yk">generation</span><span class="yp">:</span> <span class="yv">openrouter/openai/gpt-4.1-mini</span></span><span class="cv-l"><span class="cv-ln">12</span>      <span class="yk">controller</span><span class="yp">:</span> <span class="yv">openrouter/openai/gpt-4.1-nano</span></span><span class="cv-l"><span class="cv-ln">13</span>      <span class="yk">allow</span><span class="yp">: [</span><span class="ys">"openrouter/*"</span><span class="yp">]</span></span></button>
+<button class="cv-g {{ c.limites }}" type="button" onClick="{{ h.limites }}" onMouseEnter="{{ h.limites }}" onFocus="{{ h.limites }}"><span class="cv-l"><span class="cv-ln">14</span>    <span class="yk">limits</span><span class="yp">:</span></span><span class="cv-l"><span class="cv-ln">15</span>      <span class="yk">rpm</span><span class="yp">:</span> <span class="yv">30</span></span><span class="cv-l"><span class="cv-ln">16</span>      <span class="yk">max_iterations</span><span class="yp">:</span> <span class="yv">8</span></span></button>
+<button class="cv-g {{ c.over }}" type="button" onClick="{{ h.over }}" onMouseEnter="{{ h.over }}" onFocus="{{ h.over }}"><span class="cv-l"><span class="cv-ln">17</span>    <span class="yk">overrides</span><span class="yp">: [</span><span class="yv">models, mcp, auth</span><span class="yp">]</span></span></button>
+</div>
+<div class="cv-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.04 12.6 13 22l1.7-4.3L19 16Z"></path><path d="M14 4.1 12 6"></path><path d="m5.1 8-2.9-.8"></path><path d="M7.2 2.2 8 5.1"></path></svg>Passe o mouse ou o foco num bloco</div>
+</div>
+<div class="cv-map" aria-label="O que a configuração produz">
+<div class="cv-z za {{ z.acesso }}"><h3>Acesso</h3><div class="cv-chips"><span class="cv-chip"><i></i>OIDC da própria plataforma</span><span class="cv-chip"><i></i>chave axn_… com escopo</span><span class="cv-chip">allow: todos</span></div></div>
+<div class="cv-z zf {{ z.flow }}"><h3>Flow agentic</h3><div class="cv-loop"><span class="cv-box">controller<small>escolhe a ação</small></span><svg class="cv-wire" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 4 H38 M38 10 H2"></path></svg><span class="cv-box">gateway<small>executa e cerca</small></span><svg class="cv-wire" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 7 H38"></path></svg><span class="cv-box">geração<small>responde</small></span></div></div>
+<div class="cv-z zt {{ z.tools }}"><h3>Ferramentas</h3><div class="cv-chips"><span class="cv-chip"><i class="v"></i>generic.calculate</span><span class="cv-chip"><i class="v"></i>generic.chart</span><span class="cv-chip"><i class="v"></i>financeiro.saldo</span></div></div>
+<div class="cv-z zm {{ z.modelos }}"><h3>Modelos por papel</h3><div class="cv-row"><span>geração</span><code>gpt-4.1-mini</code></div><div class="cv-row"><span>controller</span><code>gpt-4.1-nano</code></div></div>
+<div class="cv-z zl {{ z.limites }}"><h3>Limites</h3><div class="cv-row"><span>por minuto</span><code>30 req</code></div><div class="cv-row"><span>laço do controller</span><code>até 8 passos</code></div></div>
+<div class="cv-z zo {{ z.over }}"><h3>Na console</h3><div class="cv-chips"><span class="cv-chip"><i style="background:#4CC38A"></i>models · editável</span><span class="cv-chip"><i style="background:#4CC38A"></i>mcp · editável</span><span class="cv-chip"><i style="background:#4CC38A"></i>auth · editável</span><span class="cv-chip lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>flow · só por deploy</span><span class="cv-chip lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>limits · só por deploy</span></div></div>
+<p class="cv-ex" aria-live="polite"><b>{{ ex.title }}</b><span>{{ ex.text }}</span></p>
+</div>
+</div>
+</section>
+
+<section class="wrap sec" id="console" aria-labelledby="h-co">
+<div class="co-grid">
+<div>
+<div class="sec-head" style="grid-template-columns:1fr;margin-bottom:0"><h2 id="h-co">A console escolhe dentro do que o deploy permite.</h2></div>
+<p style="margin:20px 0 0;font-size:17px;line-height:1.6;color:#A3ABBB;text-wrap:pretty">Troque o modelo de um Assistant e a próxima conversa já usa o novo, sem tocar em arquivo. O que o deploy não liberou aparece travado, com o motivo.</p>
+<ul class="co-list">
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2M20 14h2M15 13v2M9 13v2"></path></svg><span><b>Assistants</b>modelos por papel, servidores MCP e permissões, com histórico</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span><b>Acesso</b>contas, grupos, login com Google e chaves de API com escopo</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16h2V11H7zM12 16h2V7h-2zM17 16h2v-3h-2z"></path></svg><span><b>Uso e custo</b>por dia, modelo ou Assistant, com o custo que o provedor informa</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg><span><b>Meio ambiente</b>energia, CO₂e e água estimados por resposta</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"></rect><path d="M12 18h.01"></path></svg><span><b>No celular</b>instalável como app, nos temas claro e escuro</span></li>
+</ul>
+<div class="co-switch" role="group" aria-label="Tema da console"><button type="button" class="{{ themeLight }}" onClick="{{ setLight }}">Claro</button><button type="button" class="{{ themeDark }}" onClick="{{ setDark }}">Escuro</button></div>
+</div>
+
+<div>
+<div class="co-stage">
+<div class="cw {{ cwTheme }}" role="img" aria-label="Tela Uso e custo da console do Axon, com dados ilustrativos">
+<aside class="cw-side">
+<div class="cw-brand"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path fill="url(#s1-g)" mask="url(#s1-m)" d="M17.01 4.3C17.52 4.3 17.94 4.4 18.42 4.51C18.96 4.64 19.49 4.99 19.88 5.39C21.61 7.15 20.8 9.07 21.17 11.21C21.46 12.86 22.43 14.69 23.54 15.95C24.22 16.73 24.98 17.42 25.94 17.83C27.64 18.55 28.28 17.97 29.64 19.86C30.65 21.26 30.45 23.26 29.44 24.6C28.09 26.4 25.34 26.48 23.72 25.01C22.78 24.15 22.99 23.52 21.76 22.66C20.45 21.75 18.61 21.22 17.01 21.26C15.01 21.31 13.19 22.02 11.45 22.95C11.24 23.07 10.22 23.52 10.13 23.59C10.11 23.61 9.87 24.95 9.73 25.24C8.91 26.91 7.27 27.81 5.41 27.68C2.49 27.47 0.7 23.86 2.25 21.39C3.64 19.17 5.33 19.57 7.35 18.45C9.23 17.41 11 15.3 12 13.43C12.49 12.51 12.87 11.48 13.06 10.47C13.27 9.32 13.13 8.18 13.36 7.23C13.76 5.58 15.31 4.3 17.01 4.3ZM16.94 12.5C14.35 12.52 12.38 15.27 11.38 17.36C11.2 17.74 10.43 19.34 10.61 19.68C10.65 19.75 11.56 19.94 11.71 19.98C12.9 20.34 14.21 20.64 15.46 20.64C16.03 20.64 16.6 20.59 17.17 20.58C18.68 20.55 20.8 20.66 21.86 19.32C22.6 18.39 22.27 17.08 21.76 16.11C20.75 14.2 19.31 12.49 16.94 12.5Z"></path></svg><span><b>Axon</b><small>Console</small></span></div>
+<nav class="cw-nav" aria-hidden="true">
+<span class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16h2V11H7zM12 16h2V7h-2zM17 16h2v-3h-2z"></path></svg>Uso e custo</span>
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>Meio ambiente</span>
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2M20 14h2M15 13v2M9 13v2"></path></svg>Assistentes</span>
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"></rect><rect width="20" height="8" x="2" y="14" rx="2"></rect><path d="M6 6h.01M6 18h.01"></path></svg>Servidores MCP</span>
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Observabilidade</span>
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Acesso</span>
+</nav>
+<div class="cw-user"><span class="cw-av">A</span><span>ana<br><small style="color:var(--t2);font-size:12px">administração</small></span></div>
+</aside>
+<div class="cw-main">
+<div class="cw-head"><div><h4>Uso e custo</h4><p>1 a 30 de novembro · produção</p></div><div class="cw-segs"><div class="cw-seg"><span>7 dias</span><span class="on">30 dias</span><span>90 dias</span></div><div class="cw-seg"><span class="on">Por modelo</span><span>Por Assistant</span></div></div></div>
+<div class="cw-strip">
+<div class="cw-cell"><small>Custo do período</small><b class="cw-big">{{ totalCost }}</b><em>8% abaixo dos 30 dias anteriores</em></div>
+<div class="cw-cell"><small>Requisições</small><b>1.204</b><em>40,1 por dia</em></div>
+<div class="cw-cell"><small>Chamadas de modelo</small><b>2.871</b><em>2,4 por requisição</em></div>
+<div class="cw-cell"><small>Tokens</small><b>3,9 mi</b><em>entrada e saída</em></div>
+<div class="cw-cell"><small>Emissões</small><b>201 g</b><em>CO₂e estimado</em></div>
+</div>
+<div class="cw-panel">
+<div class="cw-ph"><div><b>Custo por dia</b><p>Empilhado por modelo, em USD</p></div><div><div class="cw-seg"><span class="on">Custo</span><span>Requisições</span><span>Tokens</span></div><ul class="cw-legend"><li><i style="background:var(--s1)"></i>gpt-4.1-mini</li><li><i style="background:var(--s2)"></i>gpt-4.1-nano</li><li><i style="background:var(--s3)"></i>glm-5.3-flash</li></ul></div></div>
+<div class="cw-plot">
+<div class="cw-grid" style="top:0%"><span>US$ 0,60</span></div>
+<div class="cw-grid" style="top:33.33%"><span>US$ 0,40</span></div>
+<div class="cw-grid" style="top:66.67%"><span>US$ 0,20</span></div>
+<div class="cw-base"><span style="position:absolute;right:calc(100% + 8px);top:-8px;font-size:11.5px;color:var(--t3)">0</span></div>
+<div class="cw-bars">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
+<div class="cw-bar {{ b.cls }}" onMouseEnter="{{ b.enter }}" onMouseLeave="{{ unhover }}"><i style="height: {{ b.h3 }}; background: var(--s3)"></i><i style="height: {{ b.h2 }}; background: var(--s2)"></i><i style="height: {{ b.h1 }}; background: var(--s1)"></i></div>
+</sc-for>
+</div>
+<sc-if value="{{ tip.show }}" hint-placeholder-val="{{ false }}">
+<div class="cw-tip" style="left: {{ tip.left }}"><b>{{ tip.date }}</b><div><span><i style="background:var(--s1)"></i>gpt-4.1-mini</span>{{ tip.a }}</div><div><span><i style="background:var(--s2)"></i>gpt-4.1-nano</span>{{ tip.b }}</div><div><span><i style="background:var(--s3)"></i>glm-5.3-flash</span>{{ tip.c }}</div><div class="tot"><span>Total</span>{{ tip.total }}</div></div>
+</sc-if>
+</div>
+<div class="cw-x"><span>1 nov</span><span>8 nov</span><span>15 nov</span><span>22 nov</span><span>30 nov</span></div>
+</div>
+<table class="cw-table">
+<thead><tr><th>Modelo</th><th class="n">Chamadas</th><th class="n">Tokens</th><th class="n">Custo</th></tr></thead>
+<tbody>
+<tr><td><i style="background:var(--s1)"></i>openai/gpt-4.1-mini</td><td class="n">1.204</td><td class="n">2,1 mi</td><td class="n">{{ costA }}</td></tr>
+<tr><td><i style="background:var(--s2)"></i>openai/gpt-4.1-nano</td><td class="n">1.512</td><td class="n">1,6 mi</td><td class="n">{{ costB }}</td></tr>
+<tr><td><i style="background:var(--s3)"></i>z-ai/glm-5.3-flash</td><td class="n">155</td><td class="n">0,2 mi</td><td class="n">{{ costC }}</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p class="co-note">Recriação da tela Uso e custo com dados ilustrativos. Passe o mouse nas barras.</p>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"motion":{"editor":"boolean","default":true},"consoleDark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":5600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { active: 'flow', touched: false, theme: null, hover: -1 };
+    this.order = ['acesso', 'flow', 'tools', 'modelos', 'limites', 'over'];
+    this.days = [];
+    for (let i = 0; i < 30; i++) {
+      const weekend = (i % 7 === 5 || i % 7 === 6) ? 0.55 : 1;
+      const a = (0.17 + 0.07 * Math.sin(i / 3) + 0.04 * ((i * 7) % 5) / 5 + i * 0.002) * weekend;
+      const b = (0.07 + 0.03 * Math.cos(i / 4) + 0.02 * ((i * 3) % 4) / 4) * weekend;
+      const c = (0.025 + 0.015 * ((i * 5) % 3) / 3) * weekend;
+      this.days.push({ a, b, c });
+    }
+  }
+  componentDidMount() {
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+    this.timer = setInterval(() => {
+      if (this.state.touched) return;
+      const i = this.order.indexOf(this.state.active);
+      this.setState({ active: this.order[(i + 1) % this.order.length] });
+    }, 3400);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const motion = this.props.motion ?? true;
+    const usd = (v) => 'US$ ' + v.toFixed(2).replace('.', ',');
+    const texts = {
+      acesso: ['Acesso', 'Entra quem chega por OIDC ou por chave de API e está em allow. Quem não está recebe 404, como se o Assistant não existisse.'],
+      flow: ['Flow', 'agentic: o controller escolhe uma ferramenta por vez, o gateway executa e o resultado volta cercado, até a resposta.'],
+      tools: ['Ferramentas', 'O pack generic traz calculate e chart; o servidor MCP financeiro entra pelo mesmo gateway, só com as tools da allowlist dele.'],
+      modelos: ['Modelos', 'Um modelo para cada papel, geração e controller, sempre dentro da allowlist que o operador escreveu.'],
+      limites: ['Limites', 'Requisições por minuto e o teto de passos do laço. Acima disso a plataforma corta antes de gastar.'],
+      over: ['Console', 'O deploy é o teto: models, mcp e auth mudam pela console, sem novo deploy. O resto aparece travado, com o motivo.']
+    };
+    const c = {}; const z = {}; const h = {};
+    this.order.forEach((k) => {
+      const on = this.state.active === k;
+      c[k] = on ? 'on' : '';
+      z[k] = on ? 'on' : 'off';
+      h[k] = () => this.setState({ active: k, touched: true });
+    });
+    const t = texts[this.state.active];
+    const dark = this.state.theme === null ? (this.props.consoleDark ?? false) : this.state.theme === 'dark';
+    const max = 0.6;
+    const pct = (v) => (v / max * 100).toFixed(2) + '%';
+    let sa = 0, sb = 0, sc = 0;
+    const bars = this.days.map((d, i) => {
+      sa += d.a; sb += d.b; sc += d.c;
+      return { h1: pct(d.a), h2: pct(d.b), h3: pct(d.c), cls: this.state.hover === i ? 'on' : '', enter: () => this.setState({ hover: i }) };
+    });
+    const hv = this.state.hover;
+    const d = hv >= 0 ? this.days[hv] : null;
+    const tip = d ? {
+      show: true,
+      left: Math.min(Math.max((hv + 0.5) / 30 * 100, 12), 88).toFixed(2) + '%',
+      date: (hv + 1) + ' de novembro',
+      a: usd(d.a), b: usd(d.b), c: usd(d.c), total: usd(d.a + d.b + d.c)
+    } : { show: false };
+    return {
+      rootClass: motion ? 'on-motion' : 'off-motion',
+      c, z, h, ex: { title: t[0], text: t[1] },
+      cwTheme: dark ? 'dark' : '',
+      themeLight: dark ? '' : 'on',
+      themeDark: dark ? 'on' : '',
+      setLight: () => this.setState({ theme: 'light' }),
+      setDark: () => this.setState({ theme: 'dark' }),
+      bars, tip,
+      unhover: () => this.setState({ hover: -1 }),
+      totalCost: usd(sa + sb + sc), costA: usd(sa), costB: usd(sb), costC: usd(sc)
+    };
+  }
+}
+</script>
+</body>
+</html>

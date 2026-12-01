@@ -1,0 +1,54 @@
+---
+title: Connect Open WebUI
+description: Give people a chat with platform login, a step timeline, clickable sources and charts.
+order: 7
+minutes: 10
+pair: ligar-ao-open-webui
+icon: users
+---
+
+Open WebUI is the chat people use. In the installation template it already comes configured in the compose file's
+`webui` profile: each person signs in through the platform login, and Open WebUI forwards their token to Axon with
+every message. The list of models each person sees is the list of Assistants they may use.
+
+## Turn the profile on
+
+In `.env`:
+
+```bash
+COMPOSE_PROFILES=webui,console
+AXON_IDENTITY_ENABLED=true
+AXON_CHAT_URL=http://localhost:3000
+AXON_IDENTITY_SECRET_OPEN_WEBUI=...   # openssl rand -hex 24
+WEBUI_SECRET_KEY=...                  # openssl rand -hex 24
+```
+
+The `open-webui` client is in `config/identity.yaml`, and the platform and Open WebUI read the same secret.
+
+## What the connection sends
+
+The template's compose file sets up Open WebUI's connection with four headers:
+
+```json
+{
+  "x-axon-store": "false",
+  "x-axon-progress": "status",
+  "x-axon-citations": "sources",
+  "x-axon-charts": "embeds"
+}
+```
+
+| Header | Effect in the chat |
+|---|---|
+| `x-axon-store: false` | Open WebUI keeps the history; the platform does not store a copy |
+| `x-axon-progress: status` | each step becomes a timeline line, with its outcome and duration |
+| `x-axon-citations: sources` | each citation becomes a `[n]` chip that opens the source, linking to the original |
+| `x-axon-charts: embeds` | each chart shows up drawn in the conversation, with the data table in the text |
+
+The connection also turns off Open WebUI's built-in tools and helper tasks (title, tags, suggestions): capabilities come
+from the Assistant, and no call goes out without passing through it.
+
+## Sign in
+
+Create the people in the console or on the command line, put them in the right groups and send them the chat address.
+On first access, they change the temporary password on the platform page and return to Open WebUI.

@@ -1,0 +1,101 @@
+---
+title: Connect an MCP server
+description: Register an MCP server with a tool policy and a credential by reference, and attach it to an agentic Assistant.
+order: 4
+minutes: 12
+pair: conectar-um-servidor-mcp
+icon: plug
+---
+
+An MCP server brings tools from another system: an ERP, a calendar, a database. In Axon it comes in through the same
+gateway as the packs, with a required **policy**: only allowlisted tools enter the catalog.
+
+## Register the server
+
+In the console, under **MCP servers**, or through the administration API:
+
+```bash
+curl -X POST http://localhost:8000/admin/v1/mcp \
+  -H "Authorization: Bearer $AXON_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "alias": "finance",
+    "transport": "http",
+    "endpoint": "https://mcp.finance.example.org/mcp",
+    "description": "Balances and statements",
+    "auth": {"type": "bearer", "credential": "finance_token"},
+    "policy": {"allowed_tools": ["balance", "statement"], "timeout_ms": 10000}
+  }'
+```
+
+- `policy.allowed_tools` is required and cannot be empty. A tool outside it does not exist for the Assistant.
+- `policy.write_tools` marks the tools that write: every call is audited **before** it runs.
+- The credential is a **reference**. The value lives in the `axon` service environment, in
+  `AXON_MCP_SECRET_FINANCE_TOKEN`, and never shows up in an API response.
+
+Check the connection and the discovered tools:
+
+```bash
+curl http://localhost:8000/admin/v1/mcp/finance/health -H "Authorization: Bearer $AXON_ADMIN_KEY"
+```
+
+```json
+{"alias": "finance", "ok": true, "detail": null, "tools": ["balance", "statement", "transfer"], "missing": []}
+```
+
+## Attach it to an Assistant
+
+The server joins an Assistant by its alias, in an `agentic` flow with a controller:
+
+```yaml
+assistants:
+  finances:
+    visibility: private
+    auth:
+      schemes: [oidc]
+      allow: ["group:finance"]
+    flow: agentic
+    packs: [generic]
+    mcp: [finance]
+    models:
+      generation: openrouter/openai/gpt-4.1-mini
+      controller: openrouter/openai/gpt-4.1-nano
+      allow: ["openrouter/*"]
+    overrides: [mcp]
+```
+
+With `mcp` in `overrides`, the console swaps that Assistant's servers and tools without a new deployment.
+
+## Internal servers and stdio
+
+Some things only the operator decides, in the `mcp.yaml` file (path in `AXON_MCP_FILE`, for example
+`/etc/axon/mcp.yaml`):
+
+```yaml
+servers:
+  files:
+    transport: stdio
+    command: /usr/local/bin/mcp-files
+    args: ["--root", "/data"]
+    policy:
+      allowed_tools: [read, list]
+
+network:
+  internal_hosts:
+    - mcp-finance
+  allowed_hosts:
+    - "*.example.org"
+```
+
+- `stdio` only exists in the operator file.
+- A host on the internal network, like a service in the same compose file, is only reachable if it is in
+  `internal_hosts`.
+- `allowed_hosts`, when present, is the destination allowlist for every server.
+
+The network is checked on every connection, against the already validated IP. The file's entries show up in the console
+and the API as read-only.
+
+## Each person's servers
+
+People register their own servers under `/v1/mcp`, with an alias like `~calendar`, always `https` and without a
+credential. They only serve their owner's user Assistants.

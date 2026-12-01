@@ -1,0 +1,195 @@
+---
+// Abas de código (curl · Python · JavaScript…) com botão de copiar. A linguagem escolhida vale para o site inteiro e é
+// lembrada entre as páginas (conveniência do navegador; sem ela, a primeira aba).
+import { Code } from "astro:components";
+import Icon from "./Icon.astro";
+import { type Lang, ui } from "../../i18n/ui";
+
+interface Tab {
+  label: string;
+  lang: string;
+  code: string;
+}
+interface Props {
+  tabs: Tab[];
+  lang: Lang;
+  title?: string;
+}
+const { tabs, lang, title } = Astro.props;
+const t = ui[lang];
+const uid = `ct-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class="tabs-box" data-code-tabs>
+  <div class="bar">
+    {title && <span class="title">{title}</span>}
+    <div class="tablist" role="tablist" aria-label={title ?? "Exemplos"}>
+      {
+        tabs.map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${uid}-t${i}`}
+            aria-controls={`${uid}-p${i}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            data-label={tab.label}
+          >
+            {tab.label}
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="copy" data-copy data-copied={t.copied}>
+      <Icon name="copy" size={14} /><span>{t.copy}</span>
+    </button>
+  </div>
+  {
+    tabs.map((tab, i) => (
+      <div class="panel" role="tabpanel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} hidden={i !== 0}>
+        <Code code={tab.code} lang={tab.lang as "bash"} themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .tabs-box {
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--code-bg);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 0 14px;
+    min-height: 44px;
+    border-bottom: 1px solid var(--line);
+  }
+  .title {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tablist {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  .tablist button,
+  .copy {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font: 500 12.5px var(--font-sans);
+    padding: 0 10px;
+    min-height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .tablist button:hover,
+  .copy:hover {
+    color: var(--ink);
+    background: var(--hover);
+  }
+  .tablist button[aria-selected="true"] {
+    color: var(--ink);
+    background: var(--hover);
+  }
+  .copy {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel :global(pre.astro-code) {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    font-size: 13px;
+  }
+</style>
+
+<script>
+  const KEY = "axon-code-lang";
+
+  function remembered(): string | null {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  }
+  function remember(label: string): void {
+    try {
+      localStorage.setItem(KEY, label);
+    } catch {
+      /* sem armazenamento: a escolha vale só nesta página */
+    }
+  }
+
+  function select(box: HTMLElement, label: string, focus = false): boolean {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const target = tabs.find((t) => t.dataset.label === label);
+    if (!target) return false;
+    tabs.forEach((tab) => {
+      const on = tab === target;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) target.focus();
+    return true;
+  }
+
+  function mount(box: HTMLElement): void {
+    if (box.dataset.mounted) return;
+    box.dataset.mounted = "1";
+    const saved = remembered();
+    if (saved) select(box, saved);
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => {
+        const label = tab.dataset.label ?? "";
+        remember(label);
+        document.querySelectorAll<HTMLElement>("[data-code-tabs]").forEach((other) => select(other, label));
+      });
+      tab.addEventListener("keydown", (event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        select(box, next.dataset.label ?? "", true);
+      });
+    });
+    const copy = box.querySelector<HTMLButtonElement>("[data-copy]");
+    const label = copy?.querySelector("span");
+    copy?.addEventListener("click", async () => {
+      const panel = box.querySelector<HTMLElement>("[role=tabpanel]:not([hidden]) pre");
+      if (!panel || !label) return;
+      try {
+        await navigator.clipboard.writeText(panel.innerText);
+        const before = label.textContent;
+        label.textContent = copy.dataset.copied ?? "";
+        window.setTimeout(() => (label.textContent = before), 1600);
+      } catch {
+        /* sem área de transferência: nada a fazer */
+      }
+    });
+  }
+
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-code-tabs]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

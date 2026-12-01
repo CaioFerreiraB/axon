@@ -1,0 +1,25 @@
+{
+  "name": "axon-site",
+  "private": true,
+  "type": "module",
+  "description": "Site público do Axon (GitHub Pages): home, tutoriais, referência da API e agents. ADR-066.",
+  "scripts": {
+    "openapi": "cd ../axon-ai && uv run axon openapi --out ../site/src/data/openapi.json",
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check-links": "node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.1.6",
+    "@fontsource-variable/mona-sans": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "astro": "7.4.12"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "pagefind": "1.6.0"
+  }
+}

@@ -1,0 +1,84 @@
+---
+title: O primeiro Assistant
+description: Descreva um Assistant no assistants.yaml, com flow, packs, modelos por papel, limites e quem pode usar.
+order: 2
+minutes: 10
+pair: first-assistant
+icon: file
+---
+
+Um **Assistant** é o que aparece como modelo para quem conversa. Ele amarra um flow, os packs, os servidores MCP, os
+modelos de cada papel e os limites, e diz quem pode usá-lo. Os Assistants de sistema ficam em `config/assistants.yaml`.
+
+## O menor Assistant
+
+```yaml
+assistants:
+  geral:
+    visibility: public
+    auth:
+      schemes: [oidc, api_key]
+      allow: ["*"]
+    flow: chat
+    packs: [generic]
+    models:
+      generation: openrouter/openai/gpt-4.1-nano
+      allow: ["openrouter/*"]
+api_keys:
+  admin_group: admin
+```
+
+| Campo | O que faz |
+|---|---|
+| `visibility` | `public` ou `private`; `*` em `allow` só vale num público |
+| `auth.schemes` | `oidc` (pessoas, pelo login da plataforma) e `api_key` (sistemas) |
+| `auth.allow` | `*`, `user:ana`, `svc:relatorios` ou `group:equipe` |
+| `flow` | `chat`, `agentic` ou `rag_first` |
+| `packs` | os packs que trazem prompt, ferramentas e validação |
+| `models` | `provider/modelo` por papel; `allow` é a allowlist de modelos |
+| `api_keys.admin_group` | o grupo que administra pela API e pela console |
+
+Quem não está em `allow` recebe 404 ao chamar o Assistant, igual a um Assistant que não existe.
+
+## Um agente que usa ferramentas
+
+No flow `agentic`, um modelo **controller** escolhe a próxima ação: chamar uma ferramenta do catálogo ou responder. A
+geração escreve a resposta com o que foi encontrado.
+
+```yaml
+assistants:
+  analista:
+    visibility: private
+    auth:
+      schemes: [oidc]
+      allow: ["group:equipe"]
+    flow: agentic
+    packs: [generic]
+    mcp: [financeiro]
+    models:
+      generation: openrouter/openai/gpt-4.1-mini
+      controller: openrouter/openai/gpt-4.1-nano
+      allow: ["openrouter/*"]
+    limits:
+      rpm: 30
+      max_iterations: 8
+    overrides: [models, mcp, auth]
+```
+
+- `limits.rpm` é o orçamento por pessoa e por minuto; `max_iterations`, o teto de passos do controller.
+- `allowed_tools` e `write_tools` (opcionais) restringem as ferramentas, sempre com namespace:
+  `generic.calculate`, `financeiro.saldo`. Um Assistant público não pode ter ferramenta de escrita.
+- `overrides` diz o que a console pode mudar sem novo deploy: `models`, `mcp` e `auth`. O resto aparece travado na
+  console, com o motivo.
+
+## Validar antes de subir
+
+```bash
+docker compose exec axon axon assistants validate
+```
+
+O comando confere cada referência: packs habilitados, flows existentes, papéis exigidos pelo flow (`agentic` sem
+`controller` fica indisponível), servidores MCP e ferramentas com namespace. Um Assistant com problema fica
+indisponível com o motivo; os outros continuam atendendo.
+
+Como a configuração vai na imagem, mudar o arquivo é um commit e um `docker compose up --build`.

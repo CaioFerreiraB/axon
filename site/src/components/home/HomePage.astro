@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import Architecture from "./Architecture.astro";
+import ConsoleShowcase from "./ConsoleShowcase.astro";
+import Hero from "./Hero.astro";
+import Layers from "./Layers.astro";
+import LiveConfig from "./LiveConfig.astro";
+import QuickStart from "./QuickStart.astro";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const META = {
+  pt: {
+    title: "Axon — Da ideia à execução",
+    description:
+      "Plataforma open source para projetar, conectar e executar sistemas agênticos: Assistants, flows, ferramentas MCP e modelos por papel atrás de uma API compatível com a da OpenAI.",
+  },
+  en: {
+    title: "Axon — From idea to execution",
+    description:
+      "Open source platform to design, connect and run agentic systems: Assistants, flows, MCP tools and models per role behind an OpenAI-compatible API.",
+  },
+}[lang];
+---
+
+<Base lang={lang} section="home" title={META.title} description={META.description} alternate={href(lang === "pt" ? "en" : "pt", "home")}>
+  <Hero lang={lang} />
+  <Layers lang={lang} />
+  <Architecture lang={lang} />
+  <LiveConfig lang={lang} />
+  <ConsoleShowcase lang={lang} />
+  <QuickStart lang={lang} />
+</Base>

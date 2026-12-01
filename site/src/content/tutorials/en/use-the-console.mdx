@@ -1,0 +1,59 @@
+---
+title: Administer through the console
+description: Switch models, MCP servers and permissions within what the deployment allows, follow usage, cost and impact, and manage access.
+order: 6
+minutes: 8
+pair: usar-a-console
+icon: layout
+---
+
+The console is the administration interface. It signs in through the platform's own login and only talks to the
+administration API, `/admin/v1`. Only the administrators group sees it; for everyone else, it does not exist.
+
+## The deployment is the ceiling
+
+The console only changes the sections that `assistants.yaml` opens in `overrides`:
+
+| Section | What the console changes |
+|---|---|
+| `models` | the model for each role, inside the allowlist |
+| `mcp` | the MCP servers and the allowed tools |
+| `auth` | who may use it: people, groups and systems |
+
+A change applies to the next conversation, without a restart. Each section keeps the history of who changed what. If
+the YAML section changes in a deployment, the override goes inactive, with the reason, until someone reviews it. Before
+saving a model, use **Test model** to see whether it answers.
+
+## Usage and cost
+
+The home page shows, per day and per model or Assistant:
+
+- requests, model calls and tokens;
+- the cost, which is what the provider reports (OpenRouter does) plus, from the price table, the cost of tokens without
+  a reported cost.
+
+The **Partial** badge shows when a model has no price; the **Prices** page says which.
+
+## Environment
+
+Each answer carries the energy, CO₂e emissions, abiotic resources and water estimated by EcoLogits, with minimum and
+maximum, per day, week, month, quarter or half-year. The page compares with the previous period and shows how much of
+the estimate is approximate.
+
+## Access
+
+- **Users**: create an account (the temporary password shows once), disable, generate a new password, unlink Google and
+  delete. Deleting an account removes its data from every module.
+- **Groups**: create, delete and set members. The administrators group is protected: it cannot be left without an
+  active admin.
+- **Login**: turn on Google login, only for accounts already registered.
+- **API keys**: issue with the `inference` or `users` scope, rotate and revoke. The key shows once.
+
+## Observability
+
+Turn on Langfuse and, if you want, prompt and response capture, which requires explicit confirmation and only goes to
+destinations that accept it. The Langfuse secret is sealed by the master key and never comes back to the screen.
+
+## On the phone
+
+Below 640px the console swaps the sidebar for a bottom bar, and it can be installed as an app.

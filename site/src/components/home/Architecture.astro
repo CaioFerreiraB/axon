@@ -1,0 +1,321 @@
+---
+// Diagrama de arquitetura em blocos: clientes → API → Assistants e motor (controller e geração) → roteador de modelos e
+// gateway de capacidades → packs e MCP; tudo emite para a observabilidade. Posições absolutas numa prancha de 1184×740
+// que rola de lado em telas estreitas.
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const T = {
+  pt: {
+    title: "Como as peças se encaixam.",
+    text: "O núcleo não sabe nada de domínio. O conhecimento chega pelos packs, pelo contrato <code>axon-ai-contracts</code>; as ferramentas externas, por servidores MCP. Tudo passa pelo mesmo gateway, e um módulo só fala com outro por uma fronteira declarada.",
+    label: "Arquitetura do Axon",
+    obs: ["Observabilidade", "trace por requisição · avaliação com conjunto dourado · uso e custo · impacto ambiental · Langfuse"],
+    identity: ["Identidade", "OIDC próprio · chaves de API"],
+    webui: ["Open WebUI", "o chat das pessoas"],
+    sdk: ["SDK da OpenAI", "Python, JS, curl"],
+    console: ["Console", "administração"],
+    api: ["API HTTP", "/v1 · /private/v1 · /admin/v1<br>compatível com a da OpenAI<br>streaming SSE com status,<br>citações, imagens e gráficos<br>fila de execuções"],
+    access: ["Assistants e acesso", "ACL · orçamento · política de modelos"],
+    engine: "Motor de execução",
+    controller: ["Controller", "escolhe a ação"],
+    generation: ["Geração", "escreve e valida"],
+    router: ["Roteador de modelos", "geração · controller · rerank → Ollama, OpenAI, OpenRouter"],
+    gateway: ["Gateway de capacidades", "catálogo · validação · cerca · auditoria de escrita"],
+    packs: ["Packs", "prompt, tools, retrievers, validators"],
+    mcp: ["Servidores MCP", "só as tools da allowlist"],
+    labels: { access: "acesso", question: "pergunta", grant: "grant", models: "modelos", tools: "tools", prompt: "prompt · validators" },
+    notes: [
+      ["Controller", "No flow <code>agentic</code>, um modelo com saída estruturada escolhe a próxima ação: chamar uma tool do catálogo ou responder. O laço para no limite do Assistant, e a geração escreve com o que foi encontrado.", ""],
+      ["Packs", "Um pack é um pacote Python que traz prompt, tools, retrievers, reranker e validators, descoberto por entry point. O core nunca importa um pack, e um pack só depende dos contratos.", "v"],
+      ["Gateway", "Valida os argumentos pelo esquema, aplica prazo e tamanho, cerca o resultado antes de devolvê-lo ao modelo e audita toda ferramenta de escrita antes de executar.", "v"],
+    ],
+  },
+  en: {
+    title: "How the pieces fit.",
+    text: "The core knows nothing about any domain. Knowledge arrives through packs, via the <code>axon-ai-contracts</code> contract; external tools, through MCP servers. Everything goes through the same gateway, and a module only talks to another across a declared boundary.",
+    label: "Axon architecture",
+    obs: ["Observability", "trace per request · golden-set evaluation · usage and cost · environmental impact · Langfuse"],
+    identity: ["Identity", "built-in OIDC · API keys"],
+    webui: ["Open WebUI", "the chat people use"],
+    sdk: ["OpenAI SDK", "Python, JS, curl"],
+    console: ["Console", "administration"],
+    api: ["HTTP API", "/v1 · /private/v1 · /admin/v1<br>OpenAI-compatible<br>SSE streaming with status,<br>citations, images and charts<br>execution queue"],
+    access: ["Assistants and access", "ACL · budget · model policy"],
+    engine: "Execution engine",
+    controller: ["Controller", "picks the action"],
+    generation: ["Generation", "writes and validates"],
+    router: ["Model router", "generation · controller · rerank → Ollama, OpenAI, OpenRouter"],
+    gateway: ["Capability gateway", "catalog · validation · fence · write audit"],
+    packs: ["Packs", "prompt, tools, retrievers, validators"],
+    mcp: ["MCP servers", "only allowlisted tools"],
+    labels: { access: "access", question: "question", grant: "grant", models: "models", tools: "tools", prompt: "prompt · validators" },
+    notes: [
+      ["Controller", "In the <code>agentic</code> flow, a model with structured output picks the next action: call a tool from the catalog or answer. The loop stops at the Assistant's limit, and generation writes with what was found.", ""],
+      ["Packs", "A pack is a Python package that brings a prompt, tools, retrievers, a reranker and validators, discovered through an entry point. The core never imports a pack, and a pack depends only on the contracts.", "v"],
+      ["Gateway", "Validates arguments against the schema, enforces deadline and size, fences the result before handing it back to the model and audits every write tool before it runs.", "v"],
+    ],
+  },
+}[lang];
+
+// Setas: [x1, y1, x2, y2, tipo]. `tool` é violeta; `dash`, o contrato do pack; `obs`, os eventos para a observabilidade.
+type Kind = "base" | "tool" | "dash" | "obs";
+const ARROWS: [number, number, number, number, Kind][] = [
+  [200, 176, 259, 176, "base"],
+  [200, 296, 259, 296, "base"],
+  [200, 416, 259, 416, "base"],
+  [364, 112, 364, 135, "base"],
+  [464, 176, 523, 176, "base"],
+  [464, 356, 523, 356, "base"],
+  [668, 212, 668, 255, "base"],
+  [808, 296, 867, 296, "base"],
+  [808, 416, 867, 416, "tool"],
+  [946, 476, 946, 495, "tool"],
+  [1110, 476, 1110, 495, "tool"],
+  [668, 544, 668, 457, "dash"],
+  [364, 452, 364, 635, "obs"],
+  [600, 452, 600, 635, "obs"],
+  [946, 588, 946, 635, "obs"],
+];
+const LINES: [number, number, number, number, Kind][] = [
+  [1028, 452, 1028, 476, "tool"],
+  [946, 476, 1110, 476, "tool"],
+  [872, 544, 668, 544, "dash"],
+];
+const COLORS: Record<Kind, string> = { base: "var(--arrow)", tool: "var(--tool)", dash: "var(--arrow)", obs: "var(--arrow-faint)" };
+---
+
+<section class="wrap sec" id="arquitetura" aria-labelledby="ar-title">
+  <div class="sec-head">
+    <h2 class="h2" id="ar-title">{T.title}</h2>
+    <p set:html={T.text} />
+  </div>
+  <div class="ar-scroll" tabindex="0" role="region" aria-label={T.label} data-pagefind-ignore>
+    <figure class="ar">
+      <svg class="ar-lines" viewBox="0 0 1184 740" aria-hidden="true">
+        <defs>
+          {
+            (["base", "tool", "obs"] as const).map((kind) => (
+              <marker id={`ah-${kind}`} orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
+                <path d="M0 0 L4 2 L0 4 Z" style={`fill:${COLORS[kind]}`} />
+              </marker>
+            ))
+          }
+        </defs>
+        {
+          LINES.map(([x1, y1, x2, y2, kind]) => (
+            <line class:list={["ln", kind]} x1={x1} y1={y1} x2={x2} y2={y2} style={`stroke:${COLORS[kind]}`} />
+          ))
+        }
+        {
+          ARROWS.map(([x1, y1, x2, y2, kind]) => (
+            <line
+              class:list={["ln", kind]}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              style={`stroke:${COLORS[kind]}`}
+              marker-end={`url(#ah-${kind === "dash" ? "base" : kind})`}
+            />
+          ))
+        }
+      </svg>
+      <div class="band obs" style="left:0;top:640px;width:1184px;height:80px">{T.obs[0]}<span>{T.obs[1]}</span></div>
+      <div class="band" style="left:528px;top:260px;width:280px;height:192px"></div>
+      <div class="c" style="left:264px;top:40px;width:200px;height:72px">{T.identity[0]}<span>{T.identity[1]}</span></div>
+      <div class="c" style="left:0;top:140px;width:200px;height:72px">{T.webui[0]}<span>{T.webui[1]}</span></div>
+      <div class="c" style="left:0;top:260px;width:200px;height:72px">{T.sdk[0]}<span>{T.sdk[1]}</span></div>
+      <div class="c" style="left:0;top:380px;width:200px;height:72px">{T.console[0]}<span>{T.console[1]}</span></div>
+      <div class="c" style="left:264px;top:140px;width:200px;height:312px;justify-content:flex-start;padding-top:18px">{T.api[0]}<span set:html={T.api[1]} /></div>
+      <div class="c core" style="left:528px;top:140px;width:280px;height:72px">{T.access[0]}<span>{T.access[1]}</span></div>
+      <div class="t" style="left:548px;top:276px">{T.engine}</div>
+      <div class="t sub" style="left:548px;top:300px">chat · agentic · rag_first</div>
+      <div class="c core" style="left:548px;top:348px;width:116px;height:72px">{T.controller[0]}<span>{T.controller[1]}</span></div>
+      <div class="c core" style="left:680px;top:348px;width:108px;height:72px">{T.generation[0]}<span>{T.generation[1]}</span></div>
+      <div class="c core" style="left:872px;top:260px;width:312px;height:72px">{T.router[0]}<span>{T.router[1]}</span></div>
+      <div class="c tool" style="left:872px;top:380px;width:312px;height:72px">{T.gateway[0]}<span>{T.gateway[1]}</span></div>
+      <div class="c tool" style="left:872px;top:500px;width:148px;height:88px">{T.packs[0]}<span>{T.packs[1]}</span></div>
+      <div class="c tool" style="left:1036px;top:500px;width:148px;height:88px">{T.mcp[0]}<span>{T.mcp[1]}</span></div>
+      <div class="l" style="left:466px;top:148px;width:60px">{T.labels.access}</div>
+      <div class="l" style="left:462px;top:328px;width:68px">{T.labels.question}</div>
+      <div class="l" style="left:680px;top:227px;width:40px">{T.labels.grant}</div>
+      <div class="l" style="left:808px;top:268px;width:64px">{T.labels.models}</div>
+      <div class="l" style="left:818px;top:388px;width:44px">{T.labels.tools}</div>
+      <div class="l" style="left:690px;top:556px;width:160px">{T.labels.prompt}</div>
+    </figure>
+  </div>
+  <div class="notes">
+    {
+      T.notes.map(([title, text, kind]) => (
+        <div>
+          <h3>
+            <i class:list={{ v: kind === "v" }} />
+            {title}
+          </h3>
+          <p set:html={text} />
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .sec-head p :global(code) {
+    font-size: 14px;
+  }
+  .ar-scroll {
+    overflow-x: auto;
+    padding-bottom: 8px;
+    border-radius: 8px;
+  }
+  .ar {
+    position: relative;
+    width: 1184px;
+    height: 740px;
+    margin: 0 auto;
+  }
+  .ar-lines {
+    position: absolute;
+    inset: 0;
+    width: 1184px;
+    height: 740px;
+    overflow: visible;
+  }
+  .ln {
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .ln.dash {
+    stroke-dasharray: 6 6;
+  }
+  .ln.obs {
+    stroke-dasharray: 2 6;
+  }
+  .c {
+    position: absolute;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    background: var(--raised);
+    border: 1px solid var(--line-3);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .c span {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-2);
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+  .c.tool {
+    border-color: var(--tool-line);
+    background: var(--tool-wash);
+  }
+  .c.core {
+    border-color: var(--core-line);
+    background: var(--core-wash);
+  }
+  .band {
+    position: absolute;
+    border: 1px dashed var(--core-line);
+    border-radius: 14px;
+    background: rgba(56, 130, 246, 0.05);
+  }
+  .band.obs {
+    border: 1px solid var(--line-3);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 24px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .band.obs span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .t {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--signal-ink);
+  }
+  .t.sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .l {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 16px;
+    color: var(--ink-2);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 40px;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+  .notes h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .notes i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--signal);
+    display: block;
+  }
+  .notes i.v {
+    background: var(--tool);
+  }
+  .notes p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .notes p :global(code) {
+    font-size: 13px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ln.tool {
+      stroke-dasharray: 5 5;
+      animation: flow 0.9s linear infinite;
+    }
+    .ln.dash {
+      animation: flow 1.6s linear infinite reverse;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -10;
+    }
+  }
+</style>

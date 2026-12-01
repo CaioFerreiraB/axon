@@ -1,0 +1,107 @@
+---
+// Botão de tema: alterna entre claro e escuro e grava a escolha (conveniência do navegador). Sem escolha, vale o sistema.
+import Icon from "./Icon.astro";
+import { type Lang, ui } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const t = ui[Astro.props.lang];
+---
+
+<button type="button" class="theme" data-theme-toggle data-label-light={t.themeLight} data-label-dark={t.themeDark} aria-label={t.theme}>
+  <Icon name="moon" size={17} class="to-dark" />
+  <Icon name="sun" size={17} class="to-light" />
+</button>
+
+<style>
+  .theme {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--line-3);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      transform 0.16s var(--ease-out);
+  }
+  .theme:hover {
+    background: var(--hover);
+  }
+  .theme:active {
+    transform: scale(0.94);
+  }
+  .theme :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.2s ease,
+      transform 0.3s var(--ease-out);
+  }
+  .theme :global(.to-light) {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.6);
+  }
+  :global(:root[data-theme="dark"]) .theme :global(.to-dark) {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.6);
+  }
+  :global(:root[data-theme="dark"]) .theme :global(.to-light) {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .theme :global(.to-dark) {
+      opacity: 0;
+      transform: rotate(45deg) scale(0.6);
+    }
+    :global(:root:not([data-theme="light"])) .theme :global(.to-light) {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .theme {
+      width: 44px;
+      height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme :global(svg) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const KEY = "axon-theme";
+  const current = (): "light" | "dark" => {
+    const chosen = document.documentElement.dataset.theme;
+    if (chosen === "light" || chosen === "dark") return chosen;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  };
+  const label = (button: HTMLElement): void => {
+    button.setAttribute("aria-label", (current() === "dark" ? button.dataset.labelLight : button.dataset.labelDark) ?? "");
+  };
+  const run = (): void =>
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
+      label(button);
+      if (button.dataset.mounted) return;
+      button.dataset.mounted = "1";
+      button.addEventListener("click", () => {
+        const next = current() === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem(KEY, next);
+        } catch {
+          /* sem armazenamento: vale só nesta página */
+        }
+        label(button);
+      });
+    });
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

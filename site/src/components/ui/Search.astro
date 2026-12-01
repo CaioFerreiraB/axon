@@ -1,0 +1,246 @@
+---
+// Busca do site (Pagefind): o índice é gerado na build, um por idioma (pelo `lang` da página). Abre num diálogo com o
+// botão, com "/" ou com Ctrl/⌘+K; fora da build (npm run dev), o diálogo explica que o índice não existe.
+import Icon from "./Icon.astro";
+import { asset, type Lang, ui } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const t = ui[Astro.props.lang];
+---
+
+<button type="button" class="open" data-search-open aria-haspopup="dialog">
+  <Icon name="search" size={15} />
+  <span class="label">{t.search}</span>
+  <kbd>/</kbd>
+</button>
+
+<dialog class="search" data-search aria-label={t.searchLabel} data-base={asset("")} data-placeholder={t.searchPlaceholder} data-unavailable={t.searchUnavailable}>
+  <div class="box">
+    <div class="top">
+      <span class="title">{t.searchLabel}</span>
+      <button type="button" class="close" data-search-close aria-label={t.searchClose}><Icon name="x" size={18} /></button>
+    </div>
+    <div class="results" data-search-root></div>
+  </div>
+</dialog>
+
+<style>
+  .open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 8px 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-3);
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 13px var(--font-sans);
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .open:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line-3);
+    color: var(--ink-3);
+  }
+  .search {
+    width: min(720px, calc(100vw - 32px));
+    max-height: min(78vh, 760px);
+    margin: 10vh auto auto;
+    padding: 0;
+    border: 1px solid var(--line-3);
+    border-radius: 16px;
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow: 0 40px 80px -24px var(--shadow);
+    overflow: hidden;
+  }
+  .search::backdrop {
+    background: rgba(8, 11, 20, 0.55);
+    backdrop-filter: blur(3px);
+  }
+  .search[open] {
+    animation: pop 0.22s var(--ease-out);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    max-height: min(78vh, 760px);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 12px 0 20px;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .results {
+    padding: 8px 20px 20px;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+    --pagefind-ui-scale: 0.82;
+    --pagefind-ui-primary: var(--signal-ink);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: var(--raised);
+    --pagefind-ui-border: var(--line-3);
+    --pagefind-ui-tag: var(--hover);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  .results :global(.pagefind-ui__result-excerpt),
+  .results :global(.pagefind-ui__message) {
+    color: var(--ink-2);
+  }
+  .results :global(mark) {
+    background: var(--signal-wash);
+    color: var(--ink);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .results :global(.unavailable) {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  @media (max-width: 900px) {
+    .label,
+    kbd {
+      display: none;
+    }
+    .open {
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      padding: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type PagefindUIConstructor = new (options: Record<string, unknown>) => unknown;
+  let loading: Promise<boolean> | null = null;
+
+  function load(base: string): Promise<boolean> {
+    loading ??= new Promise((resolve) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = `${base}pagefind/pagefind-ui.css`;
+      document.head.appendChild(css);
+      const script = document.createElement("script");
+      script.src = `${base}pagefind/pagefind-ui.js`;
+      script.onload = () => resolve(true);
+      script.onerror = () => {
+        loading = null;
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    });
+    return loading;
+  }
+
+  async function open(dialog: HTMLDialogElement): Promise<void> {
+    dialog.showModal();
+    const root = dialog.querySelector<HTMLElement>("[data-search-root]");
+    if (!root || root.dataset.ready) {
+      root?.querySelector<HTMLInputElement>("input")?.focus();
+      return;
+    }
+    const base = dialog.dataset.base ?? "/";
+    const ok = await load(base);
+    const PagefindUI = (window as unknown as { PagefindUI?: PagefindUIConstructor }).PagefindUI;
+    if (!ok || !PagefindUI) {
+      root.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "unavailable";
+      p.textContent = dialog.dataset.unavailable ?? "";
+      root.appendChild(p);
+      return;
+    }
+    root.dataset.ready = "1";
+    new PagefindUI({
+      element: root,
+      baseUrl: base,
+      showSubResults: true,
+      showImages: false,
+      autofocus: true,
+      resetStyles: false,
+      translations: { placeholder: dialog.dataset.placeholder },
+    });
+  }
+
+  const dialog = (): HTMLDialogElement | null => document.querySelector<HTMLDialogElement>("[data-search]");
+
+  function mount(): void {
+    const d = dialog();
+    if (!d || d.dataset.mounted) return;
+    d.dataset.mounted = "1";
+    document.querySelectorAll<HTMLButtonElement>("[data-search-open]").forEach((b) => b.addEventListener("click", () => open(d)));
+    d.querySelector("[data-search-close]")?.addEventListener("click", () => d.close());
+    d.addEventListener("click", (event) => {
+      if (event.target === d) d.close();
+    });
+    d.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest("a")) d.close();
+    });
+  }
+
+  if (!(window as unknown as { __axonSearchKeys?: boolean }).__axonSearchKeys) {
+    (window as unknown as { __axonSearchKeys?: boolean }).__axonSearchKeys = true;
+    document.addEventListener("keydown", (event) => {
+      const target = event.target as HTMLElement;
+      const typing = target.closest("input, textarea, select, [contenteditable]");
+      const d = dialog();
+      if (!d || d.open) return;
+      if ((event.key === "/" && !typing) || (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey))) {
+        event.preventDefault();
+        open(d);
+      }
+    });
+  }
+  mount();
+  document.addEventListener("astro:page-load", mount);
+</script>

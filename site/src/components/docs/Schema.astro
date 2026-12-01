@@ -1,0 +1,178 @@
+---
+// Os campos de um esquema, em lista: nome, tipo, obrigatório, descrição e valores aceitos. Objetos aninhados abrem num
+// `<details>` (recursivo até 4 níveis).
+import { markdown, refName, resolve, text } from "../../lib/openapi";
+import type { Lang } from "../../i18n/ui";
+
+type Json = Record<string, any>;
+interface Props {
+  schema: Json | undefined;
+  lang: Lang;
+  depth?: number;
+}
+const { schema, lang, depth = 0 } = Astro.props;
+const L = {
+  pt: { required: "obrigatório", values: "valores", fields: "campos de", item: "cada item", nullable: "ou nulo", any: "qualquer" },
+  en: { required: "required", values: "values", fields: "fields of", item: "each item", nullable: "or null", any: "any" },
+}[lang];
+
+function flatten(node: Json | undefined): Json {
+  const s = resolve(node) ?? {};
+  if (!s.allOf) return s;
+  const merged: Json = { type: "object", properties: {}, required: [] };
+  for (const part of s.allOf) {
+    const p = flatten(part);
+    Object.assign(merged.properties, p.properties ?? {});
+    merged.required.push(...(p.required ?? []));
+  }
+  return merged;
+}
+
+function typeLabel(node: Json | undefined): string {
+  const name = refName(node);
+  const s = resolve(node) ?? {};
+  if (s.oneOf) return s.oneOf.map((o: Json) => typeLabel(o)).join(" | ");
+  const types: string[] = Array.isArray(s.type) ? s.type : s.type ? [s.type] : [];
+  const base = types.filter((t) => t !== "null");
+  let label = name ?? (base.length ? base.join(" | ") : s.const !== undefined ? JSON.stringify(s.const) : s.properties ? "object" : L.any);
+  if (base[0] === "array" || (!name && s.items)) label = `${typeLabel(s.items)}[]`;
+  if (s.format && !name) label += ` (${s.format})`;
+  if (types.includes("null")) label += ` · ${L.nullable}`;
+  return label;
+}
+
+function children(node: Json | undefined): Json | undefined {
+  const s = flatten(node);
+  if (s.properties && Object.keys(s.properties).length) return s;
+  const items = s.items ? flatten(s.items) : undefined;
+  if (items?.properties && Object.keys(items.properties).length) return items;
+  if (s.additionalProperties && typeof s.additionalProperties === "object") {
+    const extra = flatten(s.additionalProperties);
+    if (extra.properties && Object.keys(extra.properties).length) return extra;
+  }
+  return undefined;
+}
+
+const root = flatten(schema);
+const required = new Set<string>(root.required ?? []);
+const fields = Object.entries((root.properties ?? {}) as Json);
+---
+
+{
+  fields.length > 0 && (
+    <ul class:list={["fields", { nested: depth > 0 }]}>
+      {fields.map(([name, value]) => {
+        const s = resolve(value) ?? {};
+        const description = text(s, "description", lang) || text(value, "description", lang);
+        const values: unknown[] | undefined = s.enum;
+        const nested = depth < 4 ? children(value) : undefined;
+        return (
+          <li>
+            <div class="head">
+              <code class="name">{name}</code>{" "}
+              <span class="type">{typeLabel(value)}</span>{" "}
+              {required.has(name) && <span class="req">{L.required}</span>}
+            </div>
+            {description && <div class="desc" set:html={markdown(description)} />}
+            {values && (
+              <div class="enum">
+                <span>{L.values}</span>{" "}
+                {values.map((v) => (
+                  <>
+                    <code>{v === null ? "null" : String(v)}</code>{" "}
+                  </>
+                ))}
+              </div>
+            )}
+            {nested && (
+              <details>
+                <summary>
+                  {L.fields} <code>{name}</code>
+                </summary>
+                <Astro.self schema={nested} lang={lang} depth={depth + 1} />
+              </details>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  )
+}
+
+<style>
+  .fields {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .fields li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .fields.nested {
+    margin-top: 8px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line-2);
+    border-top: 0;
+  }
+  .fields.nested li:last-child {
+    border-bottom: 0;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .name {
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: var(--ink) !important;
+    font-size: 13.5px !important;
+    font-weight: 500;
+  }
+  .type {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .req {
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--warn);
+  }
+  .desc {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .desc :global(p) {
+    margin: 0;
+  }
+  .enum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .enum code {
+    font-size: 11.5px;
+  }
+  details {
+    margin-top: 8px;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--signal-ink);
+    width: fit-content;
+  }
+  summary code {
+    font-size: 12px;
+  }
+</style>

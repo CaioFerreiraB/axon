@@ -1,0 +1,354 @@
+---
+// As cinco camadas de uma requisição, num trilho que se acende com a rolagem (animation-timeline, onde existe).
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Row = [tag: string, ...parts: string[]];
+interface Stop {
+  title: string;
+  text: string;
+  ids?: string[];
+  rows: Row[];
+}
+
+const T: { title: string; text: string; stops: Stop[] } = {
+  pt: {
+    title: "Uma requisição, cinco camadas. Todas sob o seu controle.",
+    text: "Do pedido HTTP à resposta em streaming, cada etapa é um módulo com fronteira clara, e cada uma você liga, troca ou limita no arquivo da instalação.",
+    stops: [
+      {
+        title: "Assistants",
+        text: "Cada Assistant amarra flow, packs, servidores MCP, modelos e limites, e diz quem pode usá-lo. Quem não tem acesso nem fica sabendo que ele existe.",
+        ids: ["visibility", "auth.allow", "limits.rpm", "overrides"],
+        rows: [
+          ["OIDC", "→", "grupo <b>equipe</b>", "→", "<b>interno</b>"],
+          ["chave", "→", "escopo <b>inference</b>", "→", "<b>geral</b>"],
+          ["sem acesso", "→", "404, nunca 403"],
+        ],
+      },
+      {
+        title: "Flows",
+        text: "<code>chat</code> responde direto. <code>agentic</code> deixa um modelo controller escolher ferramentas em laço. <code>rag_first</code> busca, reordena e só gera com fonte.",
+        rows: [
+          ["chat", "pergunta", "→", "<b>geração</b>"],
+          ["agentic", "controller", "⇄", "<v>tools</v>", "→", "<b>geração</b>"],
+          ["rag_first", "busca", "→", "rerank", "→", "portão", "→", "<b>geração</b>"],
+        ],
+      },
+      {
+        title: "Ferramentas",
+        text: "Packs e servidores MCP passam por um só gateway: catálogo com namespace, argumentos validados, resultado cercado e ferramenta de escrita auditada antes de executar.",
+        ids: ["allowed_tools", "write_tools", "mcp.yaml"],
+        rows: [
+          ["catálogo", "<v>generic.calculate</v>", "<v>financeiro.listar_contas</v>"],
+          ["escrita", "auditoria", "→", "só então executa"],
+          ["credencial", "por referência, nunca no corpo"],
+        ],
+      },
+      {
+        title: "Modelos",
+        text: "Ollama local, OpenAI e OpenRouter, escolhidos por papel: geração, controller, rerank. Sempre dentro da allowlist que o operador definiu.",
+        rows: [
+          ["generation", "<b>openrouter/openai/gpt-4.1-mini</b>"],
+          ["controller", "<b>openrouter/openai/gpt-4.1-nano</b>"],
+          ["allow", '"openrouter/*"'],
+        ],
+      },
+      {
+        title: "Observação",
+        text: "Trace por requisição, avaliação com conjunto dourado, uso e custo por dia e por modelo, e a estimativa de energia e emissões de cada resposta.",
+        rows: [
+          ["trace", "retrieval · tool_call · controller_decision"],
+          ["eval", "<b>axon eval run</b> --golden conjunto.yaml"],
+          ["impacto", "energia · CO₂e · água, por resposta"],
+        ],
+      },
+    ],
+  },
+  en: {
+    title: "One request, five layers. All under your control.",
+    text: "From the HTTP request to the streamed answer, each step is a module with a clear boundary, and you turn each one on, swap it or limit it in the installation file.",
+    stops: [
+      {
+        title: "Assistants",
+        text: "Each Assistant ties together a flow, packs, MCP servers, models and limits, and says who may use it. Whoever has no access never learns it exists.",
+        ids: ["visibility", "auth.allow", "limits.rpm", "overrides"],
+        rows: [
+          ["OIDC", "→", "group <b>equipe</b>", "→", "<b>interno</b>"],
+          ["key", "→", "scope <b>inference</b>", "→", "<b>geral</b>"],
+          ["no access", "→", "404, never 403"],
+        ],
+      },
+      {
+        title: "Flows",
+        text: "<code>chat</code> answers directly. <code>agentic</code> lets a controller model pick tools in a loop. <code>rag_first</code> retrieves, reranks and only generates with a source.",
+        rows: [
+          ["chat", "question", "→", "<b>generation</b>"],
+          ["agentic", "controller", "⇄", "<v>tools</v>", "→", "<b>generation</b>"],
+          ["rag_first", "retrieve", "→", "rerank", "→", "gate", "→", "<b>generation</b>"],
+        ],
+      },
+      {
+        title: "Tools",
+        text: "Packs and MCP servers go through a single gateway: a namespaced catalog, validated arguments, fenced results and write tools audited before they run.",
+        ids: ["allowed_tools", "write_tools", "mcp.yaml"],
+        rows: [
+          ["catalog", "<v>generic.calculate</v>", "<v>financeiro.listar_contas</v>"],
+          ["writes", "audit", "→", "only then run"],
+          ["credential", "by reference, never in the body"],
+        ],
+      },
+      {
+        title: "Models",
+        text: "Local Ollama, OpenAI and OpenRouter, chosen per role: generation, controller, rerank. Always inside the allowlist the operator wrote.",
+        rows: [
+          ["generation", "<b>openrouter/openai/gpt-4.1-mini</b>"],
+          ["controller", "<b>openrouter/openai/gpt-4.1-nano</b>"],
+          ["allow", '"openrouter/*"'],
+        ],
+      },
+      {
+        title: "Observation",
+        text: "A trace per request, evaluation against a golden set, usage and cost per day and per model, and the estimated energy and emissions of each answer.",
+        rows: [
+          ["trace", "retrieval · tool_call · controller_decision"],
+          ["eval", "<b>axon eval run</b> --golden set.yaml"],
+          ["impact", "energy · CO₂e · water, per answer"],
+        ],
+      },
+    ],
+  },
+}[lang];
+
+const part = (text: string) =>
+  text === "→" || text === "⇄"
+    ? `<span class="arr">${text}</span>`
+    : `<span>${text.replace(/<b>/g, '<span class="hl">').replace(/<\/b>/g, "</span>").replace(/<v>/g, '<span class="hv">').replace(/<\/v>/g, "</span>")}</span>`;
+---
+
+<section class="wrap layers" id="plataforma" aria-labelledby="layers-title">
+  <div class="layers-head">
+    <h2 class="h2" id="layers-title">{T.title}</h2>
+    <p>{T.text}</p>
+  </div>
+  <div class="rail">
+    <span class="rail-line" aria-hidden="true"></span>
+    <span class="rail-fill" aria-hidden="true"></span>
+    <ol>
+      {
+        T.stops.map((stop) => (
+          <li class="stop">
+            <span class="dot" aria-hidden="true" />
+            <div>
+              <h3>{stop.title}</h3>
+              <p set:html={stop.text} />
+              {stop.ids && (
+                <ul class="ids">
+                  {stop.ids.map((id) => (
+                    <li>
+                      <code>{id}</code>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div class="fig">
+              {stop.rows.map(([tag, ...parts]) => (
+                <div class="row">
+                  <span class="tag">{tag}</span>
+                  <Fragment set:html={parts.map(part).join("")} />
+                </div>
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .layers {
+    padding-block: 24px 120px;
+  }
+  .layers-head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: end;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--line);
+  }
+  .layers-head p {
+    margin: 0;
+    font-size: 17px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .rail {
+    position: relative;
+  }
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rail-line,
+  .rail-fill {
+    position: absolute;
+    left: 23px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+  .rail-line {
+    background: var(--line-2);
+  }
+  .rail-fill {
+    background: var(--signal);
+    transform-origin: top;
+  }
+  .stop {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 5fr) minmax(0, 6fr);
+    gap: 32px;
+    padding-block: 48px;
+    border-bottom: 1px solid var(--rule-faint);
+    align-items: start;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin: 10px 0 0 18px;
+    background: var(--night);
+    border: 1.5px solid var(--signal);
+    position: relative;
+    z-index: 1;
+  }
+  .stop h3 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .stop p {
+    margin: 10px 0 0;
+    color: var(--ink-2);
+    max-width: 46ch;
+    text-wrap: pretty;
+  }
+  .ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ids code {
+    display: inline-block;
+    padding: 3px 9px;
+    font-size: 13px;
+  }
+  .fig {
+    border: 1px solid var(--fig-line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 18px 20px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--ink-2);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    color: var(--ink);
+    min-width: 84px;
+  }
+  .fig :global(.arr) {
+    color: var(--arrow);
+  }
+  .fig :global(.hl) {
+    color: var(--signal-ink);
+  }
+  .fig :global(.hv) {
+    color: var(--tool-ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rail-fill {
+        animation: grow linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 85%;
+      }
+      .stop {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+      .dot {
+        animation: dot linear both;
+        animation-timeline: view();
+        animation-range: entry 60% cover 45%;
+      }
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.25;
+      filter: blur(6px);
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      translate: 0 0;
+    }
+  }
+  @keyframes dot {
+    from {
+      background: var(--night);
+    }
+    to {
+      background: var(--signal);
+    }
+  }
+  @media (max-width: 900px) {
+    .layers-head {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .stop {
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .stop .fig {
+      grid-column: 2;
+    }
+    .rail-line,
+    .rail-fill {
+      left: 15px;
+    }
+    .dot {
+      margin-left: 10px;
+    }
+  }
+</style>

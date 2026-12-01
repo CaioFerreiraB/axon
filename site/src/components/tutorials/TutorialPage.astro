@@ -1,0 +1,222 @@
+---
+// Um tutorial: o texto à esquerda (medida de leitura), o sumário à direita e o anterior/próximo no fim.
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../ui/Icon.astro";
+import { href, type Lang, ui } from "../../i18n/ui";
+import { slug, tutorials } from "../../lib/tutorials";
+
+interface Props {
+  lang: Lang;
+  entry: any;
+}
+const { lang, entry } = Astro.props;
+const T = {
+  pt: { all: "Tutoriais", prev: "Anterior", next: "Próximo", min: "min de leitura" },
+  en: { all: "Tutorials", prev: "Previous", next: "Next", min: "min read" },
+}[lang];
+const { Content, headings } = await render(entry);
+const list = await tutorials(lang);
+const index = list.findIndex((e: any) => e.id === entry.id);
+const prev = list[index - 1];
+const next = list[index + 1];
+const other = lang === "pt" ? "en" : "pt";
+const toc = headings.filter((h: { depth: number }) => h.depth === 2);
+---
+
+<Base lang={lang} section="tutorials" title={entry.data.title} description={entry.data.description} alternate={href(other, "tutorials", `${entry.data.pair}/`)}>
+  <div class="wrap page">
+    <article>
+      <a class="back" href={href(lang, "tutorials")}><Icon name="arrow" size={14} class="flip" />{T.all}</a>
+      <h1>{entry.data.title}</h1>
+      <p class="desc">{entry.data.description}</p>
+      <p class="meta">{index + 1} / {list.length} · {entry.data.minutes} {T.min}</p>
+      <div class="prose"><Content /></div>
+      <nav class="pager" aria-label={T.all}>
+        {prev ? (
+          <a class="prev" href={href(lang, "tutorials", `${slug(prev.id)}/`)}><span>{T.prev}</span>{prev.data.title}</a>
+        ) : <span />}
+        {next && (
+          <a class="next" href={href(lang, "tutorials", `${slug(next.id)}/`)}><span>{T.next}</span>{next.data.title}</a>
+        )}
+      </nav>
+    </article>
+    {
+      toc.length > 0 && (
+        <aside class="toc" aria-label={ui[lang].onThisPage}>
+          <p>{ui[lang].onThisPage}</p>
+          {toc.map((h: { slug: string; text: string }) => <a href={`#${h.slug}`}>{h.text}</a>)}
+        </aside>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) 220px;
+    justify-content: space-between;
+    gap: 64px;
+    padding-block: 56px 120px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--ink);
+  }
+  .back :global(.flip) {
+    transform: rotate(180deg);
+  }
+  h1 {
+    margin: 24px 0 0;
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    font-stretch: 92%;
+    text-wrap: balance;
+  }
+  .desc {
+    margin: 16px 0 0;
+    font-size: 19px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .meta {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .prose {
+    margin-top: 40px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+  .prose :global(h2) {
+    margin: 48px 0 12px;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--ink);
+    scroll-margin-top: 90px;
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 16px;
+    max-width: 70ch;
+  }
+  .prose :global(li) {
+    margin-bottom: 6px;
+  }
+  .prose :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .prose :global(pre.astro-code) {
+    margin: 0 0 20px;
+    font-size: 13px;
+  }
+  .prose :global([data-code-tabs]) {
+    margin: 0 0 20px;
+  }
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    margin: 0 0 20px;
+  }
+  .prose :global(th) {
+    text-align: left;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+    padding: 8px 16px 8px 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .prose :global(td) {
+    padding: 10px 16px 10px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 550;
+    max-width: 48%;
+    transition: border-color 0.16s ease;
+  }
+  .pager a:hover {
+    border-color: var(--signal);
+  }
+  .pager span {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  .pager .next {
+    margin-left: auto;
+    text-align: right;
+  }
+  .toc {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 100px;
+  }
+  .toc p {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .toc a {
+    font-size: 14px;
+    padding: 5px 0 5px 12px;
+    border-left: 1px solid var(--line-2);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--ink);
+    border-left-color: var(--signal);
+  }
+  @media (max-width: 1000px) {
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc {
+      display: none;
+    }
+  }
+</style>

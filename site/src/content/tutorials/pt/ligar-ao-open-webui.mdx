@@ -1,0 +1,54 @@
+---
+title: Ligar ao Open WebUI
+description: Dê às pessoas um chat com login pela plataforma, timeline de etapas, fontes clicáveis e gráficos.
+order: 7
+minutes: 10
+pair: connect-open-webui
+icon: users
+---
+
+O Open WebUI é o chat das pessoas. No modelo de instalação ele já vem configurado no perfil `webui` do compose: cada
+pessoa entra pelo login da plataforma, e o Open WebUI repassa o token dela ao Axon a cada mensagem. A lista de modelos
+que cada um vê é a dos Assistants que ele pode usar.
+
+## Ligar o perfil
+
+No `.env`:
+
+```bash
+COMPOSE_PROFILES=webui,console
+AXON_IDENTITY_ENABLED=true
+AXON_CHAT_URL=http://localhost:3000
+AXON_IDENTITY_SECRET_OPEN_WEBUI=...   # openssl rand -hex 24
+WEBUI_SECRET_KEY=...                  # openssl rand -hex 24
+```
+
+O cliente `open-webui` está em `config/identity.yaml`, e a plataforma e o Open WebUI leem o mesmo segredo.
+
+## O que a conexão manda
+
+O compose do modelo configura a conexão do Open WebUI com quatro cabeçalhos:
+
+```json
+{
+  "x-axon-store": "false",
+  "x-axon-progress": "status",
+  "x-axon-citations": "sources",
+  "x-axon-charts": "embeds"
+}
+```
+
+| Cabeçalho | Efeito no chat |
+|---|---|
+| `x-axon-store: false` | o Open WebUI guarda o histórico; a plataforma não grava uma cópia |
+| `x-axon-progress: status` | cada etapa vira uma linha da timeline, com o desfecho e o tempo |
+| `x-axon-citations: sources` | cada citação vira um chip `[n]` que abre a fonte, com link para o original |
+| `x-axon-charts: embeds` | cada gráfico aparece desenhado na conversa, com a tabela dos dados no texto |
+
+A conexão também desliga as ferramentas embutidas do Open WebUI e as tarefas auxiliares (título, tags, sugestões): as
+capacidades vêm do Assistant, e nenhuma chamada sai sem passar por ele.
+
+## Entrar
+
+Crie as pessoas pela console ou pela linha de comando, ponha-as nos grupos certos e mande o endereço do chat. No
+primeiro acesso, elas trocam a senha temporária na página da plataforma e voltam ao Open WebUI.

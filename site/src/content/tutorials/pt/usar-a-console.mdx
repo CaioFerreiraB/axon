@@ -1,0 +1,58 @@
+---
+title: Administrar pela console
+description: Troque modelos, servidores MCP e permissões dentro do que o deploy permite, acompanhe uso, custo e impacto, e gerencie o acesso.
+order: 6
+minutes: 8
+pair: use-the-console
+icon: layout
+---
+
+A console é a interface de administração. Ela entra pelo login da própria plataforma e fala só com a API de
+administração, `/admin/v1`. Só o grupo de administração a enxerga; para os demais, ela não existe.
+
+## O deploy é o teto
+
+A console muda só as seções que o `assistants.yaml` libera em `overrides`:
+
+| Seção | O que muda pela console |
+|---|---|
+| `models` | o modelo de cada papel, dentro da allowlist |
+| `mcp` | os servidores MCP e as ferramentas permitidas |
+| `auth` | quem pode usar: pessoas, grupos e sistemas |
+
+Uma mudança vale na próxima conversa, sem reiniciar. Cada seção guarda o histórico de quem mudou o quê. Se a seção do
+YAML mudar num deploy, a sobreposição fica inativa, com o motivo, até alguém revisá-la. Antes de gravar um modelo, use
+**Testar modelo** para ver se ele responde.
+
+## Uso e custo
+
+A página inicial mostra, por dia e por modelo ou Assistant:
+
+- requisições, chamadas de modelo e tokens;
+- o custo, que é o informado pelo provedor (o OpenRouter informa) mais, pela tabela de preços, o dos tokens sem custo
+  informado.
+
+O selo **Parcial** aparece quando falta preço para algum modelo; a página **Preços** diz quais.
+
+## Meio ambiente
+
+Cada resposta tem a energia, as emissões de CO₂e, os recursos abióticos e a água estimados pelo EcoLogits, com mínimo e
+máximo, por dia, semana, mês, trimestre ou semestre. A página compara com o período anterior e mostra quanto da
+estimativa é aproximada.
+
+## Acesso
+
+- **Usuários**: criar conta (a senha temporária aparece uma vez), desativar, gerar nova senha, desvincular o Google e
+  apagar. Apagar uma conta leva os dados dela de todos os módulos.
+- **Grupos**: criar, apagar e definir membros. O grupo de administração é protegido: não pode ficar sem um admin ativo.
+- **Login**: ligar o login com Google, só para contas já cadastradas.
+- **Chaves de API**: emitir com escopo `inference` ou `users`, rotacionar e revogar. A chave aparece uma vez.
+
+## Observabilidade
+
+Ligue o Langfuse e, se quiser, a captura de prompt e resposta, que exige confirmação explícita e só vai a destinos que
+a aceitam. O segredo do Langfuse é selado pela chave mestra e nunca volta à tela.
+
+## No celular
+
+Abaixo de 640px a console troca a barra lateral por uma barra inferior, e pode ser instalada como app.

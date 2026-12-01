@@ -16,6 +16,7 @@ e `axon-scouting` (pack de domínio escoteiro). Spec-kit 1.0.6, integração Cla
 | Arquitetura original (histórico, "arch-v1") | `docs/archive/architecture-v1.md` |
 | Overrides de template do projeto | `.specify/templates/overrides/` |
 | Marca (símbolo, lockups, tokens, voz) e regras visuais | `brand-kit/`, `DESIGN.md`, `PRODUCT.md`; ADR-037 a ADR-039 |
+| Site público (GitHub Pages: home, tutoriais, referência da API, agents) | `site/` (Astro); referência gerada do OpenAPI da 008 (`axon openapi`, ADR-066); `.github/workflows/site.yml`; direção em `.impeccable/surfaces/axon-site.md` |
 
 ## Regras para trabalhar neste repositório
 

@@ -1,0 +1,11 @@
+---
+import TutorialPage from "../../components/tutorials/TutorialPage.astro";
+import { slug, tutorials } from "../../lib/tutorials";
+
+export async function getStaticPaths() {
+  return (await tutorials("pt")).map((entry: any) => ({ params: { slug: slug(entry.id) }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<TutorialPage lang="pt" entry={entry} />

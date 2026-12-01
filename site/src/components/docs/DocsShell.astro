@@ -1,0 +1,211 @@
+---
+// A casca da referência: barra lateral com os guias e os grupos de rotas (o grupo aberto mostra as operações) e o
+// conteúdo ao lado. No celular, a barra vira um seletor no topo.
+import Base from "../../layouts/Base.astro";
+import { doc, groupLabel, slugOf, tagTitle, tags, text } from "../../lib/openapi";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  current?: string;
+  alternate: string;
+}
+const { lang, title, description, current, alternate } = Astro.props;
+const L = {
+  pt: { guides: "Guia", overview: "Visão geral", nav: "Referência da API", version: "versão", jump: "Ir para" },
+  en: { guides: "Guide", overview: "Overview", nav: "API reference", version: "version", jump: "Go to" },
+}[lang];
+const all = tags();
+const groups = [...new Set(all.map((t) => t.group))];
+---
+
+<Base lang={lang} section="docs" title={title} description={description} alternate={alternate}>
+  <div class="wrap docs">
+    <aside class="side" aria-label={L.nav} data-pagefind-ignore>
+      <nav>
+        <p class="version">{doc.info.title} · {L.version} <code>{doc.info.version}</code></p>
+        <h2>{L.guides}</h2>
+        <a href={href(lang, "docs")} aria-current={current === undefined ? "page" : undefined}>{L.overview}</a>
+        {
+          groups.map((group) => (
+            <>
+              <h2>{groupLabel(group, lang)}</h2>
+              {all
+                .filter((t) => t.group === group)
+                .map((t) => (
+                  <>
+                    <a href={href(lang, "docs", `${t.slug}/`)} aria-current={current === t.slug ? "page" : undefined}>
+                      {tagTitle(t.tag, lang)}
+                    </a>
+                    {current === t.slug && (
+                      <div class="ops">
+                        {t.entries.map((e) => (
+                          <a href={`#${slugOf(e)}`}>
+                            <span class:list={["m", e.method.toLowerCase()]}>{e.method}</span>
+                            {text(e.op, "summary", lang)}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ))}
+            </>
+          ))
+        }
+      </nav>
+    </aside>
+    <div class="content">
+      <label class="jump" data-pagefind-ignore>
+        <span>{L.jump}</span>
+        <select data-docs-jump>
+          <option value={href(lang, "docs")} selected={current === undefined}>{L.overview}</option>
+          {
+            all.map((t) => (
+              <option value={href(lang, "docs", `${t.slug}/`)} selected={current === t.slug}>
+                {groupLabel(t.group, lang)} · {tagTitle(t.tag, lang)}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+      <slot />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: 69px;
+    max-height: calc(100vh - 69px);
+    overflow-y: auto;
+    padding-block: 40px;
+    scrollbar-width: thin;
+  }
+  .side nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .version {
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .version code {
+    font-size: 11.5px;
+  }
+  .side h2 {
+    margin: 22px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+  }
+  .side a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .side a:hover {
+    color: var(--ink);
+    background: var(--raised);
+  }
+  .side a[aria-current="page"] {
+    color: var(--ink);
+    background: var(--hover);
+  }
+  .ops {
+    display: flex;
+    flex-direction: column;
+    margin: 4px 0 8px 10px;
+    padding-left: 8px;
+    border-left: 1px solid var(--line-2);
+  }
+  .ops a {
+    font-size: 13px;
+    padding: 5px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .m {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    flex: none;
+    width: 38px;
+    color: var(--ink-3);
+  }
+  .m.get {
+    color: var(--ok);
+  }
+  .m.post {
+    color: var(--signal-ink);
+  }
+  .m.put,
+  .m.patch {
+    color: var(--warn);
+  }
+  .m.delete {
+    color: var(--danger);
+  }
+  .content {
+    min-width: 0;
+    padding-block: 40px 96px;
+  }
+  .jump {
+    display: none;
+  }
+  @media (max-width: 1000px) {
+    .docs {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .side {
+      display: none;
+    }
+    .jump {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 24px;
+    }
+    .jump select {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line-3);
+      background: var(--raised);
+      color: var(--ink);
+      font: 16px var(--font-sans);
+    }
+  }
+</style>
+
+<script>
+  const run = (): void =>
+    document.querySelectorAll<HTMLSelectElement>("[data-docs-jump]").forEach((select) => {
+      if (select.dataset.mounted) return;
+      select.dataset.mounted = "1";
+      select.addEventListener("change", () => (window.location.href = select.value));
+    });
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

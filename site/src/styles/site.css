@@ -1,0 +1,401 @@
+/* O mundo do site: "O caminho do sinal" (.impeccable/surfaces/axon-site.md). O azul da marca é o sinal, o violeta só
+   ferramentas e agents. Dois temas: o claro (névoa e tinta, brand-kit) e o escuro (a noite da direção); o padrão segue o
+   sistema, e o botão de tema grava a escolha. Os neutros são os da console (DESIGN.md), nos dois temas. */
+@import "@fontsource-variable/mona-sans/standard.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+
+:root {
+  /* Claro: a mesma tinta azul sobre névoa (brand-kit: --axon-mist, --axon-ink). */
+  color-scheme: light;
+  --night: #ffffff;
+  --surface: #f8fafc;
+  --raised: #ffffff;
+  --hover: #f1f5f9;
+  --code-bg: #f6f8fb;
+  --line: #e5e7eb;
+  --line-2: #e2e6ed;
+  --line-3: #cfd5de;
+  --ink: #111827;
+  --ink-2: #4b5563;
+  --ink-3: #5b6474;
+  --ink-mute: #6b7280;
+  --ink-soft: #374151;
+  --signal: #3882f6;
+  --signal-fill: #2563eb;
+  --signal-fill-hover: #1d4ed8;
+  --signal-ink: #1d4ed8;
+  --signal-pale: #1e3a8a;
+  --signal-wash: #eaf1ff;
+  --tool: #8b5cf6;
+  --tool-ink: #6d28d9;
+  --tool-line: #c9b8f9;
+  --tool-wash: #f6f2ff;
+  --core-line: #a9c2f5;
+  --core-wash: #f0f5ff;
+  --wire: #cdd4df;
+  --arrow: #8a93a3;
+  --arrow-faint: #c3c9d3;
+  --rule-faint: #eef1f5;
+  --fig-line: #e2e6ed;
+  --editor-hover: #eef2f8;
+  --line-num: #6b7280;
+  --chip-ink: #1f2937;
+  --pulse-core: #1d4ed8;
+  --pulse-tool: #6d28d9;
+  --shadow: rgba(15, 23, 42, 0.12);
+  --header-bg: rgba(255, 255, 255, 0.86);
+  --m-get: #a7d8bf;
+  --m-post: #a9c2f5;
+  --m-put: #ecd39a;
+  --m-delete: #f2b8b8;
+  --sym-1: #396ef9;
+  --sym-2: #4573fc;
+  --sym-3: #4e77fb;
+  --sym-4: #6781fc;
+  --sym-5: #7a91fc;
+  --ok: #15803d;
+  --warn: #a16207;
+  --danger: #b91c1c;
+  --font-sans: "Mona Sans Variable", "Mona Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: 48px;
+  --max: 1280px;
+}
+
+/* Escuro: a noite da direção "O caminho do sinal". Vale pelo sistema ou pela escolha no botão de tema. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --night: #0b0f19;
+    --surface: #0e1320;
+    --raised: #111724;
+    --hover: #1a2130;
+    --code-bg: #080b14;
+    --line: #1a2130;
+    --line-2: #242b3a;
+    --line-3: #353d4f;
+    --ink: #f1f3f7;
+    --ink-2: #a3abbb;
+    --ink-3: #8c94a6;
+    --ink-mute: #6b7489;
+    --ink-soft: #c7cedb;
+    --signal-ink: #93b4fb;
+    --signal-pale: #c9d3fb;
+    --signal-wash: #14223f;
+    --tool-ink: #c4b5fd;
+    --tool-line: #5b47a8;
+    --tool-wash: #151228;
+    --core-line: #2f4f8f;
+    --core-wash: #0f1a30;
+    --wire: #2a3346;
+    --arrow: #6b7489;
+    --arrow-faint: #353d4f;
+    --rule-faint: #141a27;
+    --fig-line: #1f2636;
+    --editor-hover: #101829;
+    --line-num: #7c869a;
+    --chip-ink: #e5e9f0;
+    --pulse-core: #c9d3fb;
+    --pulse-tool: #ddd3fd;
+    --shadow: rgba(0, 0, 0, 0.6);
+    --header-bg: rgba(11, 15, 25, 0.86);
+    --m-get: #23553f;
+    --m-post: #2f4f8f;
+    --m-put: #6b5222;
+    --m-delete: #6e3030;
+    --sym-1: #5070fa;
+    --sym-2: #5a7afa;
+    --sym-3: #92a6f9;
+    --sym-4: #acbbf9;
+    --sym-5: #c9d3fb;
+    --ok: #4cc38a;
+    --warn: #e0a43a;
+    --danger: #f07171;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --night: #0b0f19;
+  --surface: #0e1320;
+  --raised: #111724;
+  --hover: #1a2130;
+  --code-bg: #080b14;
+  --line: #1a2130;
+  --line-2: #242b3a;
+  --line-3: #353d4f;
+  --ink: #f1f3f7;
+  --ink-2: #a3abbb;
+  --ink-3: #8c94a6;
+  --ink-mute: #6b7489;
+  --ink-soft: #c7cedb;
+  --signal-ink: #93b4fb;
+  --signal-pale: #c9d3fb;
+  --signal-wash: #14223f;
+  --tool-ink: #c4b5fd;
+  --tool-line: #5b47a8;
+  --tool-wash: #151228;
+  --core-line: #2f4f8f;
+  --core-wash: #0f1a30;
+  --wire: #2a3346;
+  --arrow: #6b7489;
+  --arrow-faint: #353d4f;
+  --rule-faint: #141a27;
+  --fig-line: #1f2636;
+  --editor-hover: #101829;
+  --line-num: #7c869a;
+  --chip-ink: #e5e9f0;
+  --pulse-core: #c9d3fb;
+  --pulse-tool: #ddd3fd;
+  --shadow: rgba(0, 0, 0, 0.6);
+  --header-bg: rgba(11, 15, 25, 0.86);
+  --m-get: #23553f;
+  --m-post: #2f4f8f;
+  --m-put: #6b5222;
+  --m-delete: #6e3030;
+  --sym-1: #5070fa;
+  --sym-2: #5a7afa;
+  --sym-3: #92a6f9;
+  --sym-4: #acbbf9;
+  --sym-5: #c9d3fb;
+  --ok: #4cc38a;
+  --warn: #e0a43a;
+  --danger: #f07171;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--night);
+  scrollbar-color: var(--line-3) var(--night);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--signal-fill);
+  color: #fff;
+}
+
+a {
+  color: var(--signal-ink);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--signal-pale);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
+:not(pre) > code {
+  font-size: 0.86em;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  padding: 0.08em 0.38em;
+  overflow-wrap: anywhere;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--signal-fill);
+  color: #fff;
+  font-weight: 550;
+  text-decoration: none;
+  transition: top 0.2s var(--ease-out);
+}
+.skip:focus {
+  top: 12px;
+  color: #fff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-weight: 550;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-primary {
+  background: var(--signal-fill);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--signal-fill-hover);
+  color: #fff;
+}
+.btn-secondary {
+  border-color: var(--line-3);
+  color: var(--ink);
+}
+.btn-secondary:hover {
+  border-color: #5a6478;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+/* Títulos de seção, comuns às páginas */
+.display {
+  font-size: clamp(3.25rem, 6.6vw, 5.9rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 620;
+  font-stretch: 88%;
+  margin: 0;
+  text-wrap: balance;
+}
+.h2 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-stretch: 92%;
+  margin: 0;
+  text-wrap: balance;
+}
+.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.sec {
+  padding-block: 120px;
+  border-top: 1px solid var(--line);
+}
+.sec-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px;
+  align-items: end;
+  margin-bottom: 56px;
+}
+.sec-head p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Bloco de código (Shiki e os nossos). O Shiki gera os dois temas; o escuro troca as cores pelas variáveis dele. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+  }
+}
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}
+
+/* Bloco de código (Shiki e os nossos) */
+pre.astro-code,
+.code pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.7;
+  background: var(--code-bg) !important;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  tab-size: 2;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gutter: 20px;
+  }
+  .sec {
+    padding-block: 80px;
+  }
+  .sec-head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .lede {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

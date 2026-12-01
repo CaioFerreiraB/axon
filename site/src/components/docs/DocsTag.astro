@@ -1,0 +1,39 @@
+---
+// Uma página de grupo de rotas: o título do grupo e as operações dele.
+import DocsShell from "./DocsShell.astro";
+import Operation from "./Operation.astro";
+import { groupLabel, markdown, type TagInfo, tagTitle, text } from "../../lib/openapi";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  tag: TagInfo;
+}
+const { lang, tag } = Astro.props;
+const title = tagTitle(tag.tag, lang);
+---
+
+<DocsShell lang={lang} title={title} description={text(tag.tag, "description", lang)} current={tag.slug} alternate={href(lang === "pt" ? "en" : "pt", "docs", `${tag.slug}/`)}>
+  <header class="head">
+    <p class="group">{groupLabel(tag.group, lang)}</p>
+    <h1 class="h2">{title}</h1>
+    <div class="lead" set:html={markdown(text(tag.tag, "description", lang))} />
+  </header>
+  {tag.entries.map((entry) => <Operation entry={entry} lang={lang} />)}
+</DocsShell>
+
+<style>
+  .head {
+    padding-bottom: 24px;
+  }
+  .group {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--signal-ink);
+    font-weight: 550;
+  }
+  .lead {
+    color: var(--ink-2);
+    max-width: 70ch;
+  }
+</style>

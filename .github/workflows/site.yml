@@ -1,0 +1,70 @@
+# Site público (site/, Astro) no GitHub Pages. A referência da API sai do documento OpenAPI da 008 (ADR-066), gerado do
+# mesmo checkout por `axon openapi`: uma mudança de rota e a documentação dela chegam juntas. Em PR, só constrói e
+# confere os links; na main, publica.
+name: site
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - "axon-ai/packages/core/src/axon_ai/http/**"
+      - "brand-kit/**"
+      - ".github/workflows/site.yml"
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "axon-ai/packages/core/src/axon_ai/http/**"
+      - "brand-kit/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Documento OpenAPI da API (008)
+        working-directory: axon-ai
+        run: |
+          uv sync --locked
+          uv run axon openapi --out ../site/src/data/openapi.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Build
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+          npm run check-links
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,394 @@
+---
+// Uma operação da referência: à esquerda o que ela faz, os parâmetros, o corpo e as respostas; à direita os exemplos de
+// chamada e de resposta, presos à rolagem.
+import { Code } from "astro:components";
+import CodeTabs from "../ui/CodeTabs.astro";
+import Schema from "./Schema.astro";
+import { exampleOf, type Entry, markdown, requestBody, resolve, slugOf, text } from "../../lib/openapi";
+import { operationSamples } from "../../lib/samples";
+import type { Lang } from "../../i18n/ui";
+
+type Json = Record<string, any>;
+interface Props {
+  entry: Entry;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const L = {
+  pt: {
+    surfaces: { public: "pública · token OIDC", private: "privada · chave de API", admin: "administração · console ou chave admin" },
+    scopes: "Escopos da chave",
+    noScope: "sem escopo de chave (só token OIDC)",
+    params: "Parâmetros",
+    in: { header: "cabeçalho", path: "caminho", query: "consulta" },
+    body: "Corpo",
+    responses: "Respostas",
+    request: "Requisição",
+    response: "Resposta",
+    required: "obrigatório",
+    schemaOf: "Esquema",
+    question: "Quanto é 18% de 2.450?",
+  },
+  en: {
+    surfaces: { public: "public · OIDC token", private: "private · API key", admin: "administration · console or admin key" },
+    scopes: "Key scopes",
+    noScope: "no key scope (OIDC token only)",
+    params: "Parameters",
+    in: { header: "header", path: "path", query: "query" },
+    body: "Body",
+    responses: "Responses",
+    request: "Request",
+    response: "Response",
+    required: "required",
+    schemaOf: "Schema",
+    question: "What is 18% of 2,450?",
+  },
+}[lang];
+
+const op = entry.op;
+const first = entry.routes[0];
+const description = text(op, "description", lang);
+const scopes: string[] = op["x-axon-scopes"] ?? [];
+const params: Json[] = (op.parameters ?? []).map((p: Json) => resolve(p) ?? p);
+const body = requestBody(op);
+const responses = Object.entries((op.responses ?? {}) as Json).map(([status, value]) => {
+  const r = resolve(value) ?? {};
+  const json = r.content?.["application/json"];
+  const sse = r.content?.["text/event-stream"];
+  return { status, r, json, sse };
+});
+const ok = responses.find((r) => r.status.startsWith("2"));
+const okExample = ok?.json ? (ok.json.example ?? resolve(ok.json.schema)?.example ?? exampleOf(ok.json.schema)) : undefined;
+const okSse: string | undefined = ok?.sse?.example;
+const samples = operationSamples({
+  method: entry.method,
+  path: first.path,
+  body: body?.example,
+  surface: first.surface,
+  sdk: op["x-axon-sdk"],
+  question: L.question,
+});
+const anchor = slugOf(entry);
+const tone = (status: string) => (status.startsWith("2") ? "ok" : status.startsWith("4") ? "warn" : "err");
+---
+
+<article class="op" id={anchor} aria-labelledby={`${anchor}-title`}>
+  <div class="left">
+    <h2 id={`${anchor}-title`}><a href={`#${anchor}`}>{text(op, "summary", lang)}</a></h2>
+    <div class="routes">
+      {
+        entry.routes.map((route) => (
+          <div class="route">
+            <span class:list={["method", route.method.toLowerCase()]}>{route.method}</span>{" "}
+            <code class="path">{route.path}</code>{" "}
+            <span class="surface">{L.surfaces[route.surface]}</span>
+          </div>
+        ))
+      }
+    </div>
+    {description && <div class="desc" set:html={markdown(description)} />}
+    <p class="scopes">
+      <span>{L.scopes}</span>{" "}
+      {scopes.length ? scopes.map((s) => <><code>{s}</code>{" "}</>) : <em>{L.noScope}</em>}
+    </p>
+
+    {
+      params.length > 0 && (
+        <section>
+          <h3>{L.params}</h3>
+          <ul class="params">
+            {params.map((p) => (
+              <li>
+                <div class="phead">
+                  <code class="pname">{p.name}</code>{" "}
+                  <span class="pin">{L.in[p.in as "header"] ?? p.in}</span>{" "}
+                  {p.schema?.enum && <span class="ptype">{p.schema.enum.join(" | ")}</span>}
+                  {!p.schema?.enum && p.schema?.type && <span class="ptype">{p.schema.type}</span>}
+                  {p.required && <span class="preq">{L.required}</span>}
+                </div>
+                {text(p, "description", lang) && <div class="pdesc" set:html={markdown(text(p, "description", lang))} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      body?.schema && (
+        <section>
+          <h3>{L.body}</h3>
+          <Schema schema={body.schema} lang={lang} />
+        </section>
+      )
+    }
+
+    <section>
+      <h3>{L.responses}</h3>
+      <ul class="responses">
+        {
+          responses.map(({ status, r, json }) => (
+            <li>
+              <details open={status === ok?.status && !!json?.schema}>
+                <summary>
+                  <span class:list={["status", tone(status)]}>{status}</span>{" "}
+                  <span class="rdesc" set:html={markdown(text(r, "description", lang)).replace(/<\/?p>/g, "")} />
+                </summary>
+                {json?.schema && (
+                  <div class="rschema">
+                    <Schema schema={json.schema} lang={lang} />
+                  </div>
+                )}
+              </details>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="right">
+    <div class="sticky">
+      <CodeTabs lang={lang} tabs={samples} title={L.request} />
+      {
+        (okSse || okExample !== undefined) && (
+          <div class="example">
+            <div class="ex-bar">
+              <span>{L.response}</span>
+              <span class="status ok">{ok?.status}</span>
+            </div>
+            {okSse ? (
+              <Code code={okSse.trim()} lang="text" themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} />
+            ) : (
+              <Code code={JSON.stringify(okExample, null, 2)} lang="json" themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} />
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .op {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 56px;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 84px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  h2 a:hover {
+    color: var(--signal-ink);
+  }
+  .routes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .method {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid;
+    letter-spacing: 0.02em;
+  }
+  .method.get {
+    color: var(--ok);
+    border-color: var(--m-get);
+  }
+  .method.post {
+    color: var(--signal-ink);
+    border-color: var(--m-post);
+  }
+  .method.put,
+  .method.patch {
+    color: var(--warn);
+    border-color: var(--m-put);
+  }
+  .method.delete {
+    color: var(--danger);
+    border-color: var(--m-delete);
+  }
+  .path {
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    color: var(--ink) !important;
+    overflow-wrap: anywhere;
+  }
+  .surface {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .desc {
+    margin-top: 16px;
+    color: var(--ink-2);
+    font-size: 15.5px;
+    max-width: 68ch;
+  }
+  .desc :global(p) {
+    margin: 0 0 10px;
+  }
+  .desc :global(ul) {
+    margin: 0 0 10px;
+    padding-left: 20px;
+  }
+  .scopes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .scopes span {
+    margin-right: 4px;
+  }
+  .scopes em {
+    font-style: normal;
+  }
+  section {
+    margin-top: 32px;
+  }
+  h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .params,
+  .responses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .params li,
+  .responses li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .phead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .pname {
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: var(--ink) !important;
+    font-size: 13.5px !important;
+  }
+  .pin,
+  .ptype {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .preq {
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--warn);
+  }
+  .pdesc {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .pdesc :global(p) {
+    margin: 0;
+  }
+  .responses summary {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .responses summary::-webkit-details-marker {
+    display: none;
+  }
+  .status {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    flex: none;
+  }
+  .status.ok {
+    color: var(--ok);
+  }
+  .status.warn {
+    color: var(--warn);
+  }
+  .status.err {
+    color: var(--danger);
+  }
+  .rschema {
+    margin-top: 10px;
+  }
+  .sticky {
+    position: sticky;
+    top: 92px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .example {
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--code-bg);
+    overflow: hidden;
+  }
+  .ex-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 14px;
+    min-height: 40px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .example :global(pre.astro-code) {
+    border: 0;
+    border-radius: 0;
+    max-height: 420px;
+    font-size: 12.5px;
+  }
+  @media (max-width: 1100px) {
+    .op {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .sticky {
+      position: static;
+    }
+  }
+</style>

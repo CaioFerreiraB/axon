@@ -1,0 +1,145 @@
+---
+// Do zero à primeira resposta: subir a instalação, descrever um Assistant e conversar pelo SDK da OpenAI.
+import { Code } from "astro:components";
+import CodeTabs from "../ui/CodeTabs.astro";
+import Icon from "../ui/Icon.astro";
+import { href, type Lang } from "../../i18n/ui";
+import { chatSamples } from "../../lib/samples";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const T = {
+  pt: {
+    title: "Do zero à primeira resposta.",
+    text: "Uma instalação é um repositório seu, criado do modelo: a versão da plataforma, os packs e a configuração. Imagens publicadas, Postgres e a console já vêm no compose.",
+    steps: [
+      ["Suba a instalação", "Copie o modelo, preencha o .env e suba. A console abre em localhost:8080."],
+      ["Descreva um Assistant", "Um bloco no assistants.yaml: flow, packs, modelos e quem pode usar."],
+      ["Converse", "Com o SDK da OpenAI que você já usa, apontado para a superfície privada e a chave do passo 1."],
+    ],
+    up: "# no repositório criado do modelo axon-deploy/template\ncp .env.example .env   # segredos só aqui\ndocker compose up --build\ndocker compose exec axon axon users create admin --email admin@exemplo.org --group admin\ndocker compose exec axon axon keys create --subject svc:meu-app   # a chave aparece uma vez",
+    tutorials: "Ver os tutoriais",
+    docs: "Abrir a referência da API",
+    question: "Quanto é 18% de 2.450?",
+  },
+  en: {
+    title: "From zero to the first answer.",
+    text: "An installation is a repository of your own, created from the template: the platform version, the packs and the configuration. Published images, Postgres and the console already come in the compose file.",
+    steps: [
+      ["Bring the installation up", "Copy the template, fill in .env and start it. The console opens at localhost:8080."],
+      ["Describe an Assistant", "One block in assistants.yaml: flow, packs, models and who may use it."],
+      ["Talk to it", "With the OpenAI SDK you already use, pointed at the private surface and the key from step 1."],
+    ],
+    up: "# in the repository created from the axon-deploy/template\ncp .env.example .env   # secrets only here\ndocker compose up --build\ndocker compose exec axon axon users create admin --email admin@example.org --group admin\ndocker compose exec axon axon keys create --subject svc:my-app   # the key shows once",
+    tutorials: "See the tutorials",
+    docs: "Open the API reference",
+    question: "What is 18% of 2,450?",
+  },
+}[lang];
+
+const yaml = `assistants:
+  geral:
+    visibility: public
+    auth:
+      schemes: [oidc, api_key]
+      allow: ["*"]
+    flow: agentic
+    packs: [generic]
+    models:
+      generation: openrouter/openai/gpt-4.1-mini
+      controller: openrouter/openai/gpt-4.1-nano
+      allow: ["openrouter/*"]`;
+---
+
+<section class="wrap sec" id="comecar" aria-labelledby="qs-title">
+  <div class="sec-head">
+    <h2 class="h2" id="qs-title">{T.title}</h2>
+    <p>{T.text}</p>
+  </div>
+  <ol class="steps">
+    <li>
+      <span class="n" aria-hidden="true">1</span>
+      <h3>{T.steps[0][0]}</h3>
+      <p>{T.steps[0][1]}</p>
+      <div class="code"><Code code={T.up} lang="bash" themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} /></div>
+    </li>
+    <li>
+      <span class="n" aria-hidden="true">2</span>
+      <h3>{T.steps[1][0]}</h3>
+      <p>{T.steps[1][1]}</p>
+      <div class="code"><Code code={yaml} lang="yaml" themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} /></div>
+    </li>
+    <li>
+      <span class="n" aria-hidden="true">3</span>
+      <h3>{T.steps[2][0]}</h3>
+      <p>{T.steps[2][1]}</p>
+      <CodeTabs lang={lang} tabs={chatSamples({ question: T.question, stream: true, prefix: "/private/v1" })} />
+    </li>
+  </ol>
+  <div class="ctas">
+    <a class="btn btn-primary" href={href(lang, "tutorials")}>{T.tutorials}<Icon name="arrow" size={16} stroke={2} /></a>
+    <a class="btn btn-secondary" href={href(lang, "docs")}>{T.docs}</a>
+  </div>
+</section>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    counter-reset: none;
+  }
+  .steps li {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--signal);
+    color: var(--signal-ink);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps h3 {
+    margin: 16px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .steps p {
+    margin: 6px 0 18px;
+    color: var(--ink-2);
+    font-size: 15px;
+    text-wrap: pretty;
+    min-height: 3.2em;
+  }
+  .code :global(pre.astro-code) {
+    font-size: 12.5px;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 1100px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .steps p {
+      min-height: 0;
+    }
+  }
+</style>

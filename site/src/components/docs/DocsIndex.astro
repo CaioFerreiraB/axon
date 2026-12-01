@@ -1,0 +1,299 @@
+---
+// Visão geral da referência: superfícies, autenticação, erros e streaming, antes das rotas.
+import { Code } from "astro:components";
+import DocsShell from "./DocsShell.astro";
+import { doc, groupLabel, markdown, tagTitle, tags, text } from "../../lib/openapi";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const all = tags();
+const T = {
+  pt: {
+    title: "Referência da API",
+    meta: "Referência da API HTTP do Axon: chat completions compatível com a OpenAI, conversas, Assistants, MCP e administração.",
+    lead: "Gerada do documento OpenAPI da plataforma a cada mudança na API.",
+    download: "Baixar o openapi.json",
+    auth: "Autenticação",
+    authText: [
+      "Todo pedido leva `Authorization: Bearer <credencial>`. A superfície decide qual credencial vale: o **token OIDC** do provedor de identidade da instalação (pessoas, pelo Open WebUI ou pela console) ou uma **chave de API** `axn_<id>_<segredo>` (sistemas).",
+      "Uma chave tem escopos: `inference` conversa, `users` gerencia contas e grupos, `admin` administra (junto com o grupo de administração). Sem o escopo, a rota responde 404, como se não existisse.",
+    ],
+    surfaces: ["Superfície", "Prefixo", "Credencial", "Para quem"],
+    rows: [
+      ["Pública", "/v1", "token OIDC (audiência axon)", "pessoas: chat, conversas, Assistants e MCP próprios"],
+      ["Privada", "/private/v1", "chave de API", "sistemas: chat, packs, chaves, MCP globais, saúde"],
+      ["Administração", "/admin/v1", "token da console (axon-admin) ou chave admin", "a console: Assistants, uso, acesso, observabilidade"],
+    ],
+    discovery: "O provedor de identidade publica a descoberta em `/.well-known/openid-configuration` (código com PKCE, renovação, `userinfo`, JWKS).",
+    errors: "Erros",
+    errorsText: "Todo erro sai no envelope da OpenAI, com `param` nomeando o campo quando há um. Inexistente e não autorizado respondem o **mesmo** 404: a API não revela o que existe para quem não pode ver.",
+    statusRows: [
+      ["400", "pedido inválido; campo que ampliaria a execução (`tools`, `packs`…); data de referência"],
+      ["401", "credencial ausente, inválida ou de outra superfície"],
+      ["404", "inexistente ou não autorizado"],
+      ["409", "nome repetido, versão desatualizada, entrada do arquivo do operador"],
+      ["424", "Assistant autorizado mas indisponível; motivos em `x_axon.reasons`"],
+      ["429", "orçamento do par pessoa × Assistant esgotado, com `Retry-After`"],
+      ["502", "a execução falhou; nunca repetida pelo SDK (`x-should-retry: false`)"],
+      ["503", "fila cheia ou espera esgotada, com `Retry-After`"],
+    ],
+    streaming: "Streaming e cabeçalhos",
+    streamingText: "Com `stream: true`, a resposta é SSE: o papel no primeiro chunk, um chunk por pedaço de texto, `finish_reason` no último e sempre `data: [DONE]`, inclusive na falha. O que a OpenAI não tem onde dizer vai em `x_axon`: o id da requisição, citações, marcações dos validators, imagens e gráficos.",
+    headers: ["Cabeçalho", "Valores", "Efeito"],
+    headerRows: [
+      ["x-axon-store", "true · false", "`false` torna o pedido efêmero: nada é gravado"],
+      ["x-axon-progress", "reasoning · status", "o progresso como raciocínio ou como timeline do Open WebUI"],
+      ["x-axon-citations", "none · sources", "cada citação como fonte clicável do Open WebUI"],
+      ["x-axon-charts", "none · embeds", "cada gráfico como página embutida do Open WebUI"],
+    ],
+    groups: "Rotas",
+    ops: (n: number) => `${n} ${n === 1 ? "operação" : "operações"}`,
+  },
+  en: {
+    title: "API reference",
+    meta: "Reference for the Axon HTTP API: OpenAI-compatible chat completions, conversations, Assistants, MCP and administration.",
+    lead: "Generated from the platform's OpenAPI document on every API change.",
+    download: "Download openapi.json",
+    auth: "Authentication",
+    authText: [
+      "Every request carries `Authorization: Bearer <credential>`. The surface decides which credential works: the **OIDC token** from the installation's identity provider (people, through Open WebUI or the console) or an **API key** `axn_<id>_<secret>` (systems).",
+      "A key has scopes: `inference` chats, `users` manages accounts and groups, `admin` administers (together with the administrators group). Without the scope, the route answers 404, as if it did not exist.",
+    ],
+    surfaces: ["Surface", "Prefix", "Credential", "For whom"],
+    rows: [
+      ["Public", "/v1", "OIDC token (audience axon)", "people: chat, conversations, their own Assistants and MCP"],
+      ["Private", "/private/v1", "API key", "systems: chat, packs, keys, global MCP, health"],
+      ["Administration", "/admin/v1", "console token (axon-admin) or admin key", "the console: Assistants, usage, access, observability"],
+    ],
+    discovery: "The identity provider publishes discovery at `/.well-known/openid-configuration` (code flow with PKCE, refresh, `userinfo`, JWKS).",
+    errors: "Errors",
+    errorsText: "Every error comes in OpenAI's envelope, with `param` naming the field when there is one. Missing and not authorized answer the **same** 404: the API does not reveal what exists to those who cannot see it.",
+    statusRows: [
+      ["400", "invalid request; a field that would widen the execution (`tools`, `packs`…); a reference date"],
+      ["401", "missing or invalid credential, or one for another surface"],
+      ["404", "missing or not authorized"],
+      ["409", "repeated name, stale version, operator file entry"],
+      ["424", "authorized but unavailable Assistant; reasons in `x_axon.reasons`"],
+      ["429", "budget for the person × Assistant pair used up, with `Retry-After`"],
+      ["502", "the execution failed; never retried by the SDK (`x-should-retry: false`)"],
+      ["503", "queue full or wait ran out, with `Retry-After`"],
+    ],
+    streaming: "Streaming and headers",
+    streamingText: "With `stream: true`, the response is SSE: the role in the first chunk, one chunk per piece of text, `finish_reason` in the last and always `data: [DONE]`, failures included. What OpenAI has no place for goes in `x_axon`: the request id, citations, validator flags, images and charts.",
+    headers: ["Header", "Values", "Effect"],
+    headerRows: [
+      ["x-axon-store", "true · false", "`false` makes the request ephemeral: nothing is stored"],
+      ["x-axon-progress", "reasoning · status", "progress as reasoning or as an Open WebUI timeline"],
+      ["x-axon-citations", "none · sources", "each citation as a clickable Open WebUI source"],
+      ["x-axon-charts", "none · embeds", "each chart as an embedded Open WebUI page"],
+    ],
+    groups: "Routes",
+    ops: (n: number) => `${n} ${n === 1 ? "operation" : "operations"}`,
+  },
+}[lang];
+const envelope = `{
+  "error": {
+    "message": "campo 'tools' não é aceito",
+    "type": "invalid_request_error",
+    "param": "tools",
+    "code": "widening_field"
+  }
+}`;
+const groups = [...new Set(all.map((t) => t.group))];
+---
+
+<DocsShell lang={lang} title={T.title} description={T.meta} alternate={href(lang === "pt" ? "en" : "pt", "docs")}>
+  <header class="intro">
+    <h1 class="h2">{T.title}</h1>
+    <div class="lead" set:html={markdown(text(doc.info, "description", lang))} />
+    <p class="small">{T.lead} <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}openapi.json`} download>{T.download}</a></p>
+  </header>
+
+  <section aria-labelledby="g-auth">
+    <h2 id="g-auth">{T.auth}</h2>
+    {T.authText.map((p) => <Fragment set:html={markdown(p)} />)}
+    <div class="table-wrap">
+      <table>
+        <thead><tr>{T.surfaces.map((h) => <th>{h}</th>)}</tr></thead>
+        <tbody>{T.rows.map(([a, b, c, d]) => <tr><td>{a}</td><td><code>{b}</code></td><td>{c}</td><td>{d}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <Fragment set:html={markdown(T.discovery)} />
+  </section>
+
+  <section aria-labelledby="g-errors">
+    <h2 id="g-errors">{T.errors}</h2>
+    <Fragment set:html={markdown(T.errorsText)} />
+    <div class="split">
+      <div class="table-wrap">
+        <table>
+          <tbody>{T.statusRows.map(([s, d]) => <tr><td><code>{s}</code></td><td set:html={markdown(d).replace(/<\/?p>/g, "")} /></tr>)}</tbody>
+        </table>
+      </div>
+      <Code code={envelope} lang="json" themes={{ light: "github-light-high-contrast", dark: "github-dark-dimmed" }} />
+    </div>
+  </section>
+
+  <section aria-labelledby="g-stream">
+    <h2 id="g-stream">{T.streaming}</h2>
+    <Fragment set:html={markdown(T.streamingText)} />
+    <div class="table-wrap">
+      <table>
+        <thead><tr>{T.headers.map((h) => <th>{h}</th>)}</tr></thead>
+        <tbody>{T.headerRows.map(([a, b, c]) => <tr><td><code>{a}</code></td><td>{b}</td><td set:html={markdown(c).replace(/<\/?p>/g, "")} /></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="g-groups">
+    <h2 id="g-groups">{T.groups}</h2>
+    {
+      groups.map((group) => (
+        <div class="group">
+          <h3>{groupLabel(group, lang)}</h3>
+          <ul>
+            {all
+              .filter((t) => t.group === group)
+              .map((t) => (
+                <li>
+                  <a href={href(lang, "docs", `${t.slug}/`)}>{tagTitle(t.tag, lang)}</a>
+                  <span class="gdesc" set:html={markdown(text(t.tag, "description", lang)).replace(/<\/?p>/g, "")} />
+                  <span>{T.ops(t.entries.length)}</span>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+</DocsShell>
+
+<style>
+  .intro {
+    padding-bottom: 32px;
+  }
+  .lead {
+    margin-top: 20px;
+    color: var(--ink-2);
+    font-size: 17px;
+    max-width: 70ch;
+  }
+  .lead :global(ul) {
+    padding-left: 20px;
+  }
+  .small {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  section {
+    padding-top: 40px;
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    max-width: 920px;
+  }
+  section :global(p) {
+    max-width: 72ch;
+  }
+  section :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 20px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+  td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  td:first-child {
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .split :global(pre.astro-code) {
+    margin-top: 20px;
+    font-size: 12.5px;
+  }
+  .group h3 {
+    margin: 20px 0 8px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 8px;
+  }
+  .group li {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    transition: border-color 0.16s ease;
+  }
+  .group li:hover {
+    border-color: var(--line-3);
+  }
+  .group a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 550;
+  }
+  .group a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .group li {
+    position: relative;
+  }
+  .group span {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .group .gdesc {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin: 4px 0 6px;
+  }
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,114 @@
+---
+title: Criar um pack
+description: Leve o conhecimento de um domínio para o Axon num pacote Python que só depende dos contratos.
+order: 5
+minutes: 20
+pair: build-a-pack
+icon: package
+---
+
+O núcleo do Axon não sabe nada de domínio. Um **pack** traz o que falta: prompt, ferramentas, busca, reordenação e
+validação. É um pacote Python comum, descoberto pelo entry point `axon.packs`, que depende só de
+`axon-ai-contracts`. O core nunca importa um pack.
+
+O pack `generic`, em `axon-ai/packages/generic`, é o exemplo a copiar.
+
+## O projeto
+
+```toml
+[project]
+name = "axon-meu-pack"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["axon-ai-contracts>=0.2.5,<0.3"]
+
+[project.entry-points."axon.packs"]
+meu = "axon_meu_pack.pack:MeuPack"
+
+[tool.uv.sources]
+axon-ai-contracts = { git = "https://github.com/CaioFerreiraB/axon.git", tag = "contracts-v0.2.5", subdirectory = "axon-ai/packages/contracts" }
+```
+
+A faixa dos contratos deriva da `contract_version` que o pack declara: `0.2.5` pede `>=0.2.5,<0.3`.
+
+## O pack
+
+```python
+from collections.abc import Mapping, Sequence
+
+from axon_ai_contracts import (
+    JSONValue, PackBase, PackContext, PackManifest, ToolInvocation, ToolSpec,
+)
+
+
+async def contar_palavras(invocation: ToolInvocation) -> Mapping[str, JSONValue]:
+    texto = invocation.arguments.get("texto")
+    if not isinstance(texto, str):
+        return {"error": "texto precisa ser uma string"}
+    return {"palavras": len(texto.split())}
+
+
+class MeuPack(PackBase):
+    name = "meu"
+    contract_version = "0.2.5"
+
+    def manifest(self) -> PackManifest:
+        return PackManifest(name=self.name, version="0.1.0")
+
+    def system_prompt(self, ctx: PackContext) -> str | None:
+        return "Você ajuda a revisar textos. Use os resultados das ferramentas quando a conversa os trouxer."
+
+    def tools(self, ctx: PackContext) -> Sequence[ToolSpec]:
+        return (
+            ToolSpec(
+                name="contar_palavras",
+                description="Conta as palavras de um texto.",
+                parameters={
+                    "type": "object",
+                    "properties": {"texto": {"type": "string"}},
+                    "required": ["texto"],
+                    "additionalProperties": False,
+                },
+                kind="native",
+                handler=contar_palavras,
+            ),
+        )
+```
+
+- O nome da ferramenta é local; o core aplica o namespace, e ela vira `meu.contar_palavras`.
+- Os argumentos chegam já validados pelo esquema. O resultado volta ao modelo cercado, como conteúdo não confiável.
+- Uma ferramenta que escreve declara `mutates=True` e só roda depois da auditoria.
+- Além de ferramentas, um pack pode oferecer `retrievers`, um `reranker`, `validators` da resposta, a preparação do
+  contexto e um flow preferido no manifest.
+
+## Conferir a conformidade
+
+Os contratos trazem a suíte que o core aplica na carga:
+
+```python
+from axon_ai_contracts.testing import assert_pack_conforms, turn_view
+from axon_meu_pack.pack import MeuPack
+
+
+def test_pack_conforms() -> None:
+    assert_pack_conforms(MeuPack(), views=[turn_view(question="quantas palavras?", answer="Três.")])
+```
+
+Ela confere o manifest, as ferramentas, os validators, que o pack não importa o core e que a faixa dos contratos cabe na
+`contract_version`.
+
+## Instalar na instalação
+
+No `Dockerfile` da instalação, acrescente o pack ao `ARG PACKS`, do PyPI, de um repositório git ou de `packages/`. Em
+`config/packs.yaml`, habilite-o:
+
+```yaml
+packs:
+  generic:
+    enabled: true
+  meu:
+    enabled: true
+```
+
+O build roda `axon packs prepare` e `axon packs check`, e reprova a imagem com um pack incompatível. Depois é só citar
+o pack num Assistant: `packs: [meu]`.

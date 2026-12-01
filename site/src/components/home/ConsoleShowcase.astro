@@ -1,0 +1,760 @@
+---
+// A console de administração recriada (tela Uso e custo), inclinada como um objeto, com o gráfico de barras empilhadas
+// do DailyChart (cores de série do DESIGN.md, legenda e tabela; dataviz). Dados ilustrativos, gerados aqui.
+import Icon from "../ui/Icon.astro";
+import Symbol from "../ui/Symbol.astro";
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const T = {
+  pt: {
+    title: "A console escolhe dentro do que o deploy permite.",
+    text: "Troque o modelo de um Assistant e a próxima conversa já usa o novo, sem tocar em arquivo. O que o deploy não liberou aparece travado, com o motivo.",
+    items: [
+      ["bot", "Assistants", "modelos por papel, servidores MCP e permissões, com histórico"],
+      ["users", "Acesso", "contas, grupos, login com Google e chaves de API com escopo"],
+      ["chart", "Uso e custo", "por dia, modelo ou Assistant, com o custo que o provedor informa"],
+      ["leaf", "Meio ambiente", "energia, CO₂e e água estimados por resposta"],
+      ["phone", "No celular", "instalável como app, nos temas claro e escuro"],
+    ],
+    theme: "Tema da console",
+    light: "Claro",
+    dark: "Escuro",
+    screen: "Tela Uso e custo da console do Axon, com dados ilustrativos",
+    note: "Recriação da tela Uso e custo com dados ilustrativos. Passe o mouse nas barras.",
+    nav: ["Uso e custo", "Meio ambiente", "Assistentes", "Servidores MCP", "Observabilidade", "Acesso"],
+    admin: "administração",
+    page: "Uso e custo",
+    period: "1 a 30 de novembro · produção",
+    ranges: ["7 dias", "30 dias", "90 dias"],
+    by: ["Por modelo", "Por Assistant"],
+    cells: [
+      ["Custo do período", "", "8% abaixo dos 30 dias anteriores"],
+      ["Requisições", "1.204", "40,1 por dia"],
+      ["Chamadas de modelo", "2.871", "2,4 por requisição"],
+      ["Tokens", "3,9 mi", "entrada e saída"],
+      ["Emissões", "201 g", "CO₂e estimado"],
+    ],
+    chart: "Custo por dia",
+    chartSub: "Empilhado por modelo, em USD",
+    metrics: ["Custo", "Requisições", "Tokens"],
+    table: ["Modelo", "Chamadas", "Tokens", "Custo"],
+    day: (d: number) => `${d} de novembro`,
+    ticks: ["1 nov", "8 nov", "15 nov", "22 nov", "30 nov"],
+    total: "Total",
+    decimal: ",",
+  },
+  en: {
+    title: "The console chooses within what the deployment allows.",
+    text: "Switch an Assistant's model and the next conversation already uses the new one, without touching a file. What the deployment did not open shows as locked, with the reason.",
+    items: [
+      ["bot", "Assistants", "models per role, MCP servers and permissions, with history"],
+      ["users", "Access", "accounts, groups, Google login and scoped API keys"],
+      ["chart", "Usage and cost", "per day, model or Assistant, with the cost the provider reports"],
+      ["leaf", "Environment", "energy, CO₂e and water estimated per answer"],
+      ["phone", "On the phone", "installable as an app, in light and dark themes"],
+    ],
+    theme: "Console theme",
+    light: "Light",
+    dark: "Dark",
+    screen: "Usage and cost screen of the Axon console, with illustrative data",
+    note: "A recreation of the Usage and cost screen with illustrative data. Hover over the bars.",
+    nav: ["Usage and cost", "Environment", "Assistants", "MCP servers", "Observability", "Access"],
+    admin: "administration",
+    page: "Usage and cost",
+    period: "November 1–30 · production",
+    ranges: ["7 days", "30 days", "90 days"],
+    by: ["By model", "By Assistant"],
+    cells: [
+      ["Cost for the period", "", "8% below the previous 30 days"],
+      ["Requests", "1,204", "40.1 per day"],
+      ["Model calls", "2,871", "2.4 per request"],
+      ["Tokens", "3.9 M", "input and output"],
+      ["Emissions", "201 g", "estimated CO₂e"],
+    ],
+    chart: "Cost per day",
+    chartSub: "Stacked by model, in USD",
+    metrics: ["Cost", "Requests", "Tokens"],
+    table: ["Model", "Calls", "Tokens", "Cost"],
+    day: (d: number) => `November ${d}`,
+    ticks: ["Nov 1", "Nov 8", "Nov 15", "Nov 22", "Nov 30"],
+    total: "Total",
+    decimal: ".",
+  },
+}[lang];
+
+// 30 dias determinísticos, com fins de semana mais baixos. Três modelos, na ordem fixa das séries.
+const days = Array.from({ length: 30 }, (_, i) => {
+  const weekend = i % 7 === 5 || i % 7 === 6 ? 0.55 : 1;
+  return {
+    a: (0.17 + 0.07 * Math.sin(i / 3) + (0.04 * ((i * 7) % 5)) / 5 + i * 0.002) * weekend,
+    b: (0.07 + 0.03 * Math.cos(i / 4) + (0.02 * ((i * 3) % 4)) / 4) * weekend,
+    c: (0.025 + (0.015 * ((i * 5) % 3)) / 3) * weekend,
+  };
+});
+const usd = (v: number) => `US$ ${v.toFixed(2).replace(".", T.decimal)}`;
+const MAX = 0.6;
+const pct = (v: number) => `${((v / MAX) * 100).toFixed(2)}%`;
+const sum = (k: "a" | "b" | "c") => days.reduce((s, d) => s + d[k], 0);
+const [costA, costB, costC] = [sum("a"), sum("b"), sum("c")];
+const SERIES = [
+  { name: "gpt-4.1-mini", full: "openai/gpt-4.1-mini", calls: lang === "pt" ? "1.204" : "1,204", tokens: lang === "pt" ? "2,1 mi" : "2.1 M", cost: costA, color: "var(--s1)" },
+  { name: "gpt-4.1-nano", full: "openai/gpt-4.1-nano", calls: lang === "pt" ? "1.512" : "1,512", tokens: lang === "pt" ? "1,6 mi" : "1.6 M", cost: costB, color: "var(--s2)" },
+  { name: "glm-5.3-flash", full: "z-ai/glm-5.3-flash", calls: "155", tokens: lang === "pt" ? "0,2 mi" : "0.2 M", cost: costC, color: "var(--s3)" },
+];
+const tips = days.map((d, i) => ({
+  date: T.day(i + 1),
+  values: [usd(d.a), usd(d.b), usd(d.c)],
+  total: usd(d.a + d.b + d.c),
+}));
+const NAV_ICONS = ["chart", "leaf", "bot", "server", "activity", "users"] as const;
+---
+
+<section class="wrap sec" id="console" aria-labelledby="co-title">
+  <div class="grid">
+    <div>
+      <h2 class="h2" id="co-title">{T.title}</h2>
+      <p class="intro">{T.text}</p>
+      <ul class="list">
+        {
+          T.items.map(([icon, title, text]) => (
+            <li>
+              <Icon name={icon as "bot"} size={18} />
+              <span>
+                <b>{title}</b>
+                {text}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="switch" role="group" aria-label={T.theme} data-console-theme>
+        <button type="button" class="on" data-theme="light" aria-pressed="true">{T.light}</button>
+        <button type="button" data-theme="dark" aria-pressed="false">{T.dark}</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage" data-pagefind-ignore>
+        <div class="cw" role="img" aria-label={T.screen} data-console data-tips={JSON.stringify(tips)}>
+          <aside class="side">
+            <div class="cw-brand"><Symbol id="console-symbol" size={24} /><span><b>Axon</b><small>Console</small></span></div>
+            <div class="cw-nav">
+              {
+                T.nav.map((label, i) => (
+                  <span class:list={{ on: i === 0 }}>
+                    <Icon name={NAV_ICONS[i]} size={16} />
+                    {label}
+                  </span>
+                ))
+              }
+            </div>
+            <div class="user"><span class="av">A</span><span>ana<small>{T.admin}</small></span></div>
+          </aside>
+          <div class="main">
+            <div class="head">
+              <div><h3>{T.page}</h3><p>{T.period}</p></div>
+              <div class="segs">
+                <div class="seg">{T.ranges.map((r, i) => <span class:list={{ on: i === 1 }}>{r}</span>)}</div>
+                <div class="seg">{T.by.map((r, i) => <span class:list={{ on: i === 0 }}>{r}</span>)}</div>
+              </div>
+            </div>
+            <div class="strip">
+              {
+                T.cells.map(([label, value, sub], i) => (
+                  <div class="cell">
+                    <small>{label}</small>
+                    <b class:list={{ big: i === 0 }}>{i === 0 ? usd(costA + costB + costC) : value}</b>
+                    <em>{sub}</em>
+                  </div>
+                ))
+              }
+            </div>
+            <div class="panel">
+              <div class="ph">
+                <div><b>{T.chart}</b><p>{T.chartSub}</p></div>
+                <div>
+                  <div class="seg">{T.metrics.map((m, i) => <span class:list={{ on: i === 0 }}>{m}</span>)}</div>
+                  <ul class="legend">{SERIES.map((s) => <li><i style={`background:${s.color}`} />{s.name}</li>)}</ul>
+                </div>
+              </div>
+              <div class="plot">
+                <div class="gridline" style="top:0%"><span>{usd(0.6)}</span></div>
+                <div class="gridline" style="top:33.33%"><span>{usd(0.4)}</span></div>
+                <div class="gridline" style="top:66.67%"><span>{usd(0.2)}</span></div>
+                <div class="base"><span>0</span></div>
+                <div class="bars">
+                  {
+                    days.map((d, i) => (
+                      <div class="bar" data-i={i}>
+                        <i style={`height:${pct(d.c)};background:var(--s3)`} />
+                        <i style={`height:${pct(d.b)};background:var(--s2)`} />
+                        <i style={`height:${pct(d.a)};background:var(--s1)`} />
+                      </div>
+                    ))
+                  }
+                </div>
+                <div class="tip" hidden>
+                  <b></b>
+                  {SERIES.map((s) => <div><span><i style={`background:${s.color}`} />{s.name}</span><span class="v" /></div>)}
+                  <div class="tot"><span>{T.total}</span><span class="v" /></div>
+                </div>
+              </div>
+              <div class="x">{T.ticks.map((t) => <span>{t}</span>)}</div>
+            </div>
+            <table class="table">
+              <thead><tr>{T.table.map((h, i) => <th class:list={{ n: i > 0 }}>{h}</th>)}</tr></thead>
+              <tbody>
+                {
+                  SERIES.map((s) => (
+                    <tr>
+                      <td><i style={`background:${s.color}`} />{s.full}</td>
+                      <td class="n">{s.calls}</td>
+                      <td class="n">{s.tokens}</td>
+                      <td class="n">{usd(s.cost)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="note">{T.note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .intro {
+    margin: 20px 0 0;
+    font-size: 17px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .list {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+  }
+  .list li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .list li b {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .list :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--signal-ink);
+  }
+  .switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    margin-top: 28px;
+  }
+  .switch button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 13px var(--font-sans);
+    padding: 8px 16px;
+    min-height: 36px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .switch button:hover {
+    color: var(--ink);
+  }
+  .switch button.on {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .stage {
+    perspective: 1800px;
+    perspective-origin: 30% 50%;
+    padding-block: 12px 4px;
+  }
+  .stage:hover .cw {
+    transform: rotateY(-3deg) rotateX(1deg);
+  }
+  .cw {
+    --bg: #ffffff;
+    --su: #f8fafc;
+    --re: #f1f5f9;
+    --bo: #e5e7eb;
+    --bf: #d1d5db;
+    --tx: #111827;
+    --t2: #556070;
+    --t3: #666d7c;
+    --as: #eff4ff;
+    --at: #1d4ed8;
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --gr: #eef1f5;
+    width: 960px;
+    zoom: 0.74;
+    transform: rotateY(-11deg) rotateX(3deg);
+    transform-origin: left center;
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    background: var(--bg);
+    color: var(--tx);
+    border: 1px solid var(--line-3);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+    font-size: 14px;
+    line-height: 1.4;
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease,
+      transform 0.7s var(--ease-out);
+  }
+  .cw.dark {
+    --bg: #0b0f19;
+    --su: #111724;
+    --re: #1a2130;
+    --bo: #242b3a;
+    --bf: #353d4f;
+    --tx: #f1f3f7;
+    --t2: #a3abbb;
+    --t3: #8c94a6;
+    --as: #14223f;
+    --at: #93b4fb;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --gr: #1a2130;
+  }
+  .side {
+    background: var(--su);
+    border-right: 1px solid var(--bo);
+    padding: 18px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .cw-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+  }
+  .cw-brand b {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .cw-brand small,
+  .user small {
+    display: block;
+    font-size: 12px;
+    color: var(--t2);
+  }
+  .cw-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cw-nav span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-weight: 500;
+    color: var(--t2);
+  }
+  .cw-nav span.on {
+    background: var(--re);
+    color: var(--tx);
+  }
+  .user {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-top: 1px solid var(--bo);
+    font-size: 13px;
+  }
+  .av {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--as);
+    color: var(--at);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .main {
+    padding: 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .head h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.017em;
+  }
+  .head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--t2);
+  }
+  .segs {
+    display: flex;
+    gap: 8px;
+  }
+  .seg {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--bo);
+    border-radius: 6px;
+    background: var(--su);
+  }
+  .seg span {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--t2);
+  }
+  .seg span.on {
+    background: var(--bg);
+    color: var(--tx);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--bo);
+    border-radius: 8px;
+  }
+  .cell {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .cell + .cell {
+    border-left: 1px solid var(--bo);
+  }
+  .cell small {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--t2);
+  }
+  .cell b {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell b.big {
+    font-size: 36px;
+    letter-spacing: -0.025em;
+  }
+  .cell em {
+    font-style: normal;
+    font-size: 12.5px;
+    color: var(--t2);
+  }
+  .panel {
+    border: 1px solid var(--bo);
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+  .ph {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .ph b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .ph p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--t2);
+  }
+  .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 12.5px;
+    color: var(--t2);
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    justify-content: flex-end;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: block;
+  }
+  .plot {
+    position: relative;
+    height: 150px;
+    margin-left: 56px;
+  }
+  .gridline,
+  .base {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--gr);
+  }
+  .base {
+    bottom: 0;
+    border-top-color: var(--bf);
+  }
+  .gridline span,
+  .base span {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: -8px;
+    font-size: 11.5px;
+    color: var(--t3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .bars {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    padding-top: 2px;
+    border-radius: 4px 4px 0 0;
+  }
+  .bar:hover {
+    background: var(--re);
+  }
+  .bar i {
+    display: block;
+    flex: none;
+  }
+  .bar i:first-child {
+    border-radius: 4px 4px 0 0;
+  }
+  .x {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0 0 56px;
+    font-size: 11.5px;
+    color: var(--t3);
+  }
+  .tip {
+    position: absolute;
+    bottom: calc(100% - 30px);
+    transform: translateX(-50%);
+    min-width: 180px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--bo);
+    background: var(--bg);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.25);
+    font-size: 12.5px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .tip b {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .tip div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--t2);
+    font-variant-numeric: tabular-nums;
+  }
+  .tip div span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tip i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: block;
+  }
+  .tip .tot {
+    color: var(--tx);
+    border-top: 1px solid var(--bo);
+    margin-top: 6px;
+    padding-top: 6px;
+    font-weight: 600;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .table th {
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--t2);
+    padding: 4px 10px 6px;
+    border-bottom: 1px solid var(--bo);
+  }
+  .table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--bo);
+    font-variant-numeric: tabular-nums;
+  }
+  .table td:first-child {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .table .n {
+    text-align: right;
+  }
+  .table i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 8px;
+  }
+  .note {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  @media (max-width: 1240px) {
+    .cw {
+      zoom: 0.62;
+    }
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .cw {
+      zoom: 0.6;
+      transform: rotateY(-6deg);
+    }
+  }
+  @media (max-width: 640px) {
+    .cw,
+    .stage:hover .cw {
+      zoom: 0.36;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cw {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  interface Tip {
+    date: string;
+    values: string[];
+    total: string;
+  }
+
+  function mount(screen: HTMLElement): void {
+    if (screen.dataset.mounted) return;
+    screen.dataset.mounted = "1";
+    const tips = JSON.parse(screen.dataset.tips ?? "[]") as Tip[];
+    const tip = screen.querySelector<HTMLElement>(".tip");
+    const bars = [...screen.querySelectorAll<HTMLElement>(".bar")];
+    if (!tip) return;
+    const date = tip.querySelector("b");
+    const values = [...tip.querySelectorAll<HTMLElement>(".v")];
+    bars.forEach((bar) => {
+      bar.addEventListener("mouseenter", () => {
+        const i = Number(bar.dataset.i);
+        const data = tips[i];
+        if (!data || !date) return;
+        date.textContent = data.date;
+        [...data.values, data.total].forEach((v, k) => (values[k].textContent = v));
+        tip.style.left = `${Math.min(Math.max(((i + 0.5) / bars.length) * 100, 12), 88)}%`;
+        tip.hidden = false;
+      });
+      bar.addEventListener("mouseleave", () => (tip.hidden = true));
+    });
+
+    const section = screen.closest("section");
+    section?.querySelectorAll<HTMLButtonElement>("[data-console-theme] button").forEach((button, _i, all) => {
+      button.addEventListener("click", () => {
+        const dark = button.dataset.theme === "dark";
+        screen.classList.toggle("dark", dark);
+        all.forEach((b) => {
+          b.classList.toggle("on", b === button);
+          b.setAttribute("aria-pressed", String(b === button));
+        });
+      });
+    });
+  }
+
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-console]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

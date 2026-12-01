@@ -1,0 +1,376 @@
+---
+import "../styles/site.css";
+import { ClientRouter } from "astro:transitions";
+import Icon from "../components/ui/Icon.astro";
+import Search from "../components/ui/Search.astro";
+import ThemeToggle from "../components/ui/ThemeToggle.astro";
+import Symbol from "../components/ui/Symbol.astro";
+import Wordmark from "../components/ui/Wordmark.astro";
+import { asset, DEPLOY_REPO, href, type Lang, REPO, type Section, ui } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  section: Section;
+  /** O caminho da mesma página no outro idioma. */
+  alternate: string;
+  /** Marca o conteúdo para o índice de busca (Pagefind). */
+  searchable?: boolean;
+}
+
+const { lang, title, description, section, alternate, searchable = true } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === "pt" ? "en" : "pt";
+const fullTitle = section === "home" ? title : `${title} · Axon`;
+const links: { key: Section; label: string }[] = [
+  { key: "home", label: t.nav.home },
+  { key: "tutorials", label: t.nav.tutorials },
+  { key: "docs", label: t.nav.docs },
+  { key: "agents", label: t.nav.agents },
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B0F19" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // O tema escolhido antes da primeira pintura (sem escolha, vale o sistema); a troca de página do ClientRouter o
+      // leva para o documento novo.
+      (() => {
+        try {
+          const chosen = localStorage.getItem("axon-theme");
+          if (chosen === "light" || chosen === "dark") document.documentElement.dataset.theme = chosen;
+        } catch {}
+        if (window.__axonTheme) return;
+        window.__axonTheme = true;
+        document.addEventListener("astro:before-swap", (event) => {
+          const theme = document.documentElement.dataset.theme;
+          if (theme) event.newDocument.documentElement.dataset.theme = theme;
+        });
+      })();
+    </script>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={ui[other].htmlLang} href={new URL(alternate, Astro.site)} />
+    <link rel="alternate" hreflang={t.htmlLang} href={canonical} />
+    <link rel="icon" href={asset("favicon.svg")} type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">{t.skip}</a>
+    <header class="site-header">
+      <nav class="wrap nav" aria-label={t.navLabel}>
+        <a class="brand" href={href(lang, "home")} aria-label={t.homeLabel}>
+          <Symbol id="nav-symbol" size={30} />
+          <Wordmark height={17} />
+        </a>
+        <div class="navlinks">
+          {
+            links.map((link) => (
+              <a href={href(lang, link.key)} aria-current={link.key === section ? "page" : undefined}>
+                {link.label}
+              </a>
+            ))
+          }
+        </div>
+        <div class="navright">
+          <div class="lang" role="group" aria-label={t.langLabel}>
+            <a href={lang === "pt" ? Astro.url.pathname : alternate} class:list={{ on: lang === "pt" }} hreflang="pt-BR" lang="pt-BR" aria-current={lang === "pt" ? "true" : undefined}>PT</a>
+            <a href={lang === "en" ? Astro.url.pathname : alternate} class:list={{ on: lang === "en" }} hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+          </div>
+          <Search lang={lang} />
+          <ThemeToggle lang={lang} />
+          <a class="gh" href={REPO}><Icon name="github" size={16} />{t.github}</a>
+          <details class="menu">
+            <summary aria-label={t.navLabel}><Icon name="menu" size={20} /></summary>
+            <div class="menu-panel">
+              {
+                links.map((link) => (
+                  <a href={href(lang, link.key)} aria-current={link.key === section ? "page" : undefined}>
+                    {link.label}
+                  </a>
+                ))
+              }
+              <a href={REPO}>{t.github}</a>
+              <div class="menu-lang" role="group" aria-label={t.langLabel}>
+                <a href={lang === "pt" ? Astro.url.pathname : alternate} aria-current={lang === "pt" ? "true" : undefined} lang="pt-BR">Português</a>
+                <a href={lang === "en" ? Astro.url.pathname : alternate} aria-current={lang === "en" ? "true" : undefined} lang="en">English</a>
+              </div>
+            </div>
+          </details>
+        </div>
+      </nav>
+    </header>
+
+    <main id="conteudo" data-pagefind-body={searchable ? "" : undefined}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div class="foot-brand">
+          <a class="brand" href={href(lang, "home")} aria-label={t.homeLabel}>
+            <Symbol id="foot-symbol" size={26} />
+            <Wordmark height={15} />
+          </a>
+          <p>{t.footer.tagline}</p>
+          <p class="foot-license">{t.footer.license}</p>
+        </div>
+        <nav aria-label={t.footer.product}>
+          <h2>{t.footer.product}</h2>
+          {links.map((link) => <a href={href(lang, link.key)}>{link.label}</a>)}
+        </nav>
+        <nav aria-label={t.footer.resources}>
+          <h2>{t.footer.resources}</h2>
+          <a href={REPO}>{t.footer.repo}</a>
+          <a href={DEPLOY_REPO}>{t.footer.deploy}</a>
+          <a href={`${REPO}/tree/main/docs/adr`}>{t.footer.changelog}</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand:hover {
+    color: var(--ink);
+  }
+  .navlinks {
+    display: flex;
+    gap: 28px;
+    font-size: 14px;
+  }
+  .navlinks a {
+    position: relative;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding-block: 6px;
+    transition: color 0.16s ease;
+  }
+  .navlinks a:hover,
+  .navlinks a[aria-current="page"] {
+    color: var(--ink);
+  }
+  .navlinks a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--signal);
+  }
+  .navright {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+  }
+  .lang {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+  }
+  .lang a {
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--ink-3);
+    font-weight: 500;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .lang a:hover {
+    color: var(--ink);
+  }
+  .lang a.on {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line-3);
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.16s ease;
+  }
+  .gh:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .menu {
+    display: none;
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--line-3);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    border: 1px solid var(--line-3);
+    border-radius: 12px;
+    background: var(--raised);
+    box-shadow: 0 24px 48px -16px var(--shadow);
+    transform-origin: top right;
+    animation: menu-in 0.18s var(--ease-out);
+  }
+  .menu-panel a {
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .menu-panel a:hover,
+  .menu-panel a[aria-current="page"],
+  .menu-panel a[aria-current="true"] {
+    background: var(--hover);
+  }
+  .menu-lang {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line-2);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(-4px);
+    }
+  }
+  .site-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 0;
+    padding-block: 56px calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .foot p {
+    margin: 14px 0 0;
+    color: var(--ink-2);
+    font-size: 15px;
+    max-width: 36ch;
+  }
+  .foot .foot-license {
+    color: var(--ink-3);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .foot nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .foot h2 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .foot nav a {
+    color: var(--ink-2);
+    text-decoration: none;
+    width: fit-content;
+  }
+  .foot nav a:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .navlinks,
+    .gh,
+    .lang {
+      display: none;
+    }
+    .navright {
+      gap: 8px;
+    }
+    .menu {
+      display: block;
+    }
+    .foot {
+      grid-template-columns: 1fr 1fr;
+    }
+    .foot-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // O menu do celular fecha ao navegar (o ClientRouter mantém o cabeçalho entre páginas).
+  document.addEventListener("astro:after-swap", () => {
+    document.querySelectorAll<HTMLDetailsElement>("details.menu").forEach((menu) => (menu.open = false));
+  });
+</script>

@@ -1,0 +1,72 @@
+---
+title: Call the API with the OpenAI SDK
+description: Issue an API key and talk to an Assistant in Python, JavaScript or curl, streaming or not.
+order: 3
+minutes: 10
+pair: chamar-a-api
+icon: message
+---
+
+import CodeTabs from "../../../components/ui/CodeTabs.astro";
+import { chatSamples } from "../../../lib/samples";
+
+The Axon API follows OpenAI's format: the official SDK talks to it unchanged. The `model` is the Assistant's name.
+
+## Issue a key
+
+Systems use an API key on the private surface, `/private/v1`. People use their login token on the public one, `/v1`.
+
+```bash
+docker compose exec axon axon keys create --subject svc:my-app --label "my app"
+```
+
+The `axn_<id>_<secret>` key shows once; the platform only stores its hash. By default it has the `inference` scope,
+which chats. The console also issues and rotates keys, under **Access → API keys**.
+
+## Chat
+
+<CodeTabs lang="en" tabs={chatSamples({ question: "What is 18% of 2,450?", stream: true, prefix: "/private/v1" })} />
+
+The stream always ends in `data: [DONE]`, even when the execution fails: then the last chunk carries
+`finish_reason: "error"` and the reasons in `x_axon.errors`. Without streaming, a failure is a **502** with the partial
+text and the `x-should-retry: false` header, which stops the SDK from running the execution again.
+
+## Pick the model
+
+`model: "geral"` uses the Assistant's generation model. To switch it for this call only, append the model, which must be
+in the Assistant's allowlist:
+
+```python
+client.chat.completions.create(
+    model="geral/openrouter/openai/gpt-4.1-mini",
+    messages=[{"role": "user", "content": "Summarize in three lines."}],
+)
+```
+
+The request narrows, never widens: `tools`, `functions`, `packs`, `mcp` and the like are rejected with a 400 naming the
+field. Tools come from the Assistant.
+
+## Continue a conversation
+
+Each response returns the conversation id in the `X-Conversation-Id` header and in `x_axon.conversation_id`. Send it
+back to continue; the server joins the history and only uses your last message.
+
+```python
+first = client.chat.completions.create(model="geral", messages=[{"role": "user", "content": "Hi!"}])
+conversation = first.model_extra["x_axon"]["conversation_id"]
+
+client.chat.completions.create(
+    model="geral",
+    messages=[{"role": "user", "content": "And tomorrow?"}],
+    extra_body={"conversation_id": conversation},
+)
+```
+
+To store nothing, send `x-axon-store: false` (in the SDK, `extra_headers={"x-axon-store": "false"}`) and no
+`conversation_id`.
+
+## Errors
+
+Every error comes in OpenAI's envelope, with `param` naming the field. Missing and not authorized answer the same 404;
+an authorized but unavailable Assistant answers 424 with the reasons; a used-up budget, 429 with `Retry-After`. The full
+list is in the [API reference](../../docs/).

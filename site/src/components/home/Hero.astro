@@ -1,0 +1,301 @@
+---
+// Primeira dobra: o título da marca e o grafo do sinal — um pedido percorre API, Assistant, flow, ferramentas e modelos,
+// geração e trace. O pulso é o único movimento contínuo da página (o "momento" da direção).
+import Icon from "../ui/Icon.astro";
+import { href, type Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const T = {
+  pt: {
+    title: ["Da ideia", "à execução."],
+    lede: "Projete, conecte e execute sistemas agênticos num núcleo <b>modular e open source</b>: Assistants, flows, ferramentas MCP e modelos por papel atrás de uma API compatível com a da OpenAI.",
+    start: "Começar a construir",
+    docs: "Explorar a documentação",
+    reqLabel: "Exemplo de requisição",
+    reqTop: "A mesma chamada do SDK da OpenAI",
+    question: "Quanto gastei no mês?",
+    graph:
+      "O caminho de uma requisição: da API ao Assistant, ao flow agentic, às ferramentas e ao modelo controller, à geração em streaming e ao trace",
+    nodes: {
+      assistant: "acesso · orçamento · flow",
+      flow: "laço do controller",
+      model: "dentro da allowlist",
+      gen: "citações · gráficos",
+      genLbl: "stream SSE",
+      trace: "uso · custo · impacto",
+      kindGen: "Geração",
+      kindModel: "Modelo",
+    },
+  },
+  en: {
+    title: ["From idea", "to execution."],
+    lede: "Design, connect and run agentic systems on a <b>modular, open source</b> core: Assistants, flows, MCP tools and models per role behind an OpenAI-compatible API.",
+    start: "Start building",
+    docs: "Explore the docs",
+    reqLabel: "Request example",
+    reqTop: "The same call as OpenAI's SDK",
+    question: "How much did I spend this month?",
+    graph:
+      "The path of a request: from the API to the Assistant, the agentic flow, the tools and the controller model, to streaming generation and the trace",
+    nodes: {
+      assistant: "access · budget · flow",
+      flow: "controller loop",
+      model: "inside the allowlist",
+      gen: "citations · charts",
+      genLbl: "SSE stream",
+      trace: "usage · cost · impact",
+      kindGen: "Generation",
+      kindModel: "Model",
+    },
+  },
+}[lang];
+
+const PATH_LEFT = "M320 40 V270 C320 320 110 320 110 380 C110 440 320 440 320 490 V600";
+const PATH_MID = "M320 40 V600";
+const PATH_RIGHT = "M320 40 V270 C320 320 530 320 530 380 C530 440 320 440 320 490 V600";
+---
+
+<section class="wrap hero" aria-labelledby="hero-title">
+  <div class="copy">
+    <h1 class="display" id="hero-title">{T.title[0]}<br />{T.title[1]}</h1>
+    <p class="lede" set:html={T.lede} />
+    <div class="ctas">
+      <a class="btn btn-primary" href={href(lang, "tutorials")}>{T.start}<Icon name="arrow" size={16} stroke={2} /></a>
+      <a class="btn btn-secondary" href={href(lang, "docs")}>{T.docs}</a>
+    </div>
+    <div class="req" role="figure" aria-label={T.reqLabel}>
+      <div class="req-top"><span>{T.reqTop}</span><span>curl</span></div>
+      <pre><span class="t-m">POST</span> /v1/chat/completions
+Authorization: Bearer eyJhbGciOi…
+<span class="t-k">&#123;</span> <span class="t-s">"model"</span>: <span class="t-s">"geral"</span>, <span class="t-s">"stream"</span>: true,
+  <span class="t-s">"messages"</span>: [&#123; <span class="t-s">"role"</span>: <span class="t-s">"user"</span>,
+    <span class="t-s">"content"</span>: <span class="t-s">"{T.question}"</span> &#125;] <span class="t-k">&#125;</span></pre>
+    </div>
+  </div>
+
+  <figure class="graph" aria-label={T.graph} data-pagefind-ignore>
+    <svg viewBox="0 0 640 640" aria-hidden="true">
+      <path class="wire" d="M320 40 V600"></path>
+      <path class="wire" d="M320 270 C320 320 110 320 110 380 C110 440 320 440 320 490"></path>
+      <path class="wire" d="M320 270 C320 320 530 320 530 380 C530 440 320 440 320 490"></path>
+      <path class="lit draw" pathLength="1" d="M320 40 V270"></path>
+      <path class="lit tool draw d2" pathLength="1" d="M320 270 C320 320 110 320 110 380 C110 440 320 440 320 490"></path>
+      <path class="lit tool draw d2" pathLength="1" d="M320 270 V490"></path>
+      <path class="lit draw d2" pathLength="1" d="M320 270 C320 320 530 320 530 380 C530 440 320 440 320 490"></path>
+      <path class="lit draw d3" pathLength="1" d="M320 490 V600"></path>
+      <g class="pulse">
+        <circle r="9" style="fill:var(--signal)" opacity=".18"><animateMotion dur="3.6s" begin="1.6s" repeatCount="indefinite" path={PATH_LEFT}></animateMotion></circle>
+        <circle r="3.5" style="fill:var(--pulse-core)"><animateMotion dur="3.6s" begin="1.6s" repeatCount="indefinite" path={PATH_LEFT}></animateMotion></circle>
+        <circle r="9" style="fill:var(--tool)" opacity=".2"><animateMotion dur="3.6s" begin="2.8s" repeatCount="indefinite" path={PATH_MID}></animateMotion></circle>
+        <circle r="3.5" style="fill:var(--pulse-tool)"><animateMotion dur="3.6s" begin="2.8s" repeatCount="indefinite" path={PATH_MID}></animateMotion></circle>
+        <circle r="9" style="fill:var(--signal)" opacity=".18"><animateMotion dur="3.6s" begin="4s" repeatCount="indefinite" path={PATH_RIGHT}></animateMotion></circle>
+        <circle r="3.5" style="fill:var(--pulse-core)"><animateMotion dur="3.6s" begin="4s" repeatCount="indefinite" path={PATH_RIGHT}></animateMotion></circle>
+      </g>
+    </svg>
+    <div class="node" style="left:50%;top:6.25%;--d:.1s"><span class="kind"><i></i>API</span><span class="lbl">POST /v1/chat/completions</span></div>
+    <div class="node" style="left:50%;top:23.4%;--d:.35s"><span class="kind"><i></i>Assistant</span><span class="lbl">geral</span><span class="cap">{T.nodes.assistant}</span></div>
+    <div class="node" style="left:50%;top:40.6%;--d:.6s"><span class="kind"><i></i>Flow</span><span class="lbl">agentic</span><span class="cap">{T.nodes.flow}</span></div>
+    <div class="node" style="left:17.2%;top:59.4%;--d:.95s"><span class="kind"><i class="v"></i>Pack</span><span class="lbl">generic<span class="lg">.calculate</span></span></div>
+    <div class="node" style="left:50%;top:59.4%;--d:1.05s"><span class="kind"><i class="v"></i>MCP</span><span class="lbl">financeiro<span class="lg">.listar_contas</span></span></div>
+    <div class="node" style="left:82.8%;top:59.4%;--d:1.15s"><span class="kind"><i></i>{T.nodes.kindModel}</span><span class="lbl">controller</span><span class="cap">{T.nodes.model}</span></div>
+    <div class="node" style="left:50%;top:78.1%;--d:1.5s"><span class="kind"><i></i>{T.nodes.kindGen}</span><span class="lbl">{T.nodes.genLbl}</span><span class="cap">{T.nodes.gen}</span></div>
+    <div class="node" style="left:50%;top:93.75%;--d:1.75s"><span class="kind"><i></i>Trace</span><span class="lbl">req_7c1e…</span><span class="cap">{T.nodes.trace}</span></div>
+  </figure>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: center;
+    padding-block: 80px 104px;
+  }
+  .lede {
+    margin: 28px 0 0;
+    max-width: 34ch;
+  }
+  .lede :global(b) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+  }
+  .req {
+    margin-top: 48px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+    max-width: 460px;
+  }
+  .req-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .req pre {
+    margin: 0;
+    padding: 14px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .t-m {
+    color: var(--signal-ink);
+  }
+  .t-s {
+    color: var(--tool-ink);
+  }
+  .t-k {
+    color: var(--ink-3);
+  }
+  .graph {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+  }
+  .graph svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--wire);
+    stroke-width: 1.25;
+  }
+  .lit {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .lit.tool {
+    stroke: var(--tool);
+  }
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 14px;
+    background: var(--raised);
+    border: 1px solid var(--line-3);
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: 0 10px 30px -12px var(--shadow);
+  }
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+  }
+  .kind i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--signal);
+    display: block;
+  }
+  .kind i.v {
+    background: var(--tool);
+  }
+  .lbl {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .cap {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw 1.5s var(--ease-out) 0.25s forwards;
+    }
+    .draw.d2 {
+      animation-delay: 0.9s;
+    }
+    .draw.d3 {
+      animation-delay: 1.5s;
+    }
+    .node {
+      animation: rise 0.7s var(--ease-out) both;
+      animation-delay: var(--d);
+    }
+    .node .lbl {
+      animation: lit 1.2s linear both;
+      animation-delay: var(--d);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      display: none;
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + 10px));
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+  @keyframes lit {
+    0% {
+      color: var(--signal-ink);
+    }
+    18%,
+    100% {
+      color: var(--ink);
+    }
+  }
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-block: 48px 72px;
+    }
+    .node {
+      padding: 7px 9px;
+    }
+    .lbl {
+      font-size: 10.5px;
+    }
+    .cap,
+    .lg {
+      display: none;
+    }
+  }
+</style>

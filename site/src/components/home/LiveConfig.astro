@@ -1,0 +1,484 @@
+---
+// Configuração viva: o `assistants.yaml` à esquerda e o que cada bloco liga na plataforma à direita. Passa sozinho de
+// bloco em bloco até a pessoa tocar num (e nunca com movimento reduzido); fora da tela, para.
+import Icon from "../ui/Icon.astro";
+import type { Lang } from "../../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const T = {
+  pt: {
+    title: "Um Assistant cabe num bloco de YAML.",
+    text: "O operador descreve flow, ferramentas, modelos, limites e quem pode usar num arquivo versionado. Passe o mouse num bloco para ver o que ele liga na plataforma.",
+    codeLabel: "Exemplo de assistants.yaml; escolha um bloco para ver o que ele produz",
+    hint: "Passe o mouse ou o foco num bloco",
+    mapLabel: "O que a configuração produz",
+    zones: {
+      acesso: "Acesso",
+      flow: "Flow agentic",
+      tools: "Ferramentas",
+      modelos: "Modelos por papel",
+      limites: "Limites",
+      over: "Na console",
+    },
+    chips: {
+      oidc: "OIDC da própria plataforma",
+      key: "chave axn_… com escopo",
+      allow: "allow: todos",
+      controller: ["controller", "escolhe a ação"],
+      gateway: ["gateway", "executa e cerca"],
+      generation: ["geração", "responde"],
+      gen: "geração",
+      perMinute: "por minuto",
+      loop: "laço do controller",
+      upTo: "até 8 passos",
+      editable: "editável",
+      deployOnly: "só por deploy",
+    },
+    explain: {
+      acesso: ["Acesso", "Entra quem chega por OIDC ou por chave de API e está em allow. Quem não está recebe 404, como se o Assistant não existisse."],
+      flow: ["Flow", "agentic: o controller escolhe uma ferramenta por vez, o gateway executa e o resultado volta cercado, até a resposta."],
+      tools: ["Ferramentas", "O pack generic traz calculate e chart; o servidor MCP financeiro entra pelo mesmo gateway, só com as tools da allowlist dele."],
+      modelos: ["Modelos", "Um modelo para cada papel, geração e controller, sempre dentro da allowlist que o operador escreveu."],
+      limites: ["Limites", "Requisições por minuto e o teto de passos do laço. Acima disso a plataforma corta antes de gastar."],
+      over: ["Console", "O deploy é o teto: models, mcp e auth mudam pela console, sem novo deploy. O resto aparece travado, com o motivo."],
+    },
+  },
+  en: {
+    title: "An Assistant fits in one YAML block.",
+    text: "The operator describes the flow, tools, models, limits and who may use it in a versioned file. Hover over a block to see what it turns on in the platform.",
+    codeLabel: "Example assistants.yaml; pick a block to see what it produces",
+    hint: "Hover or focus a block",
+    mapLabel: "What the configuration produces",
+    zones: {
+      acesso: "Access",
+      flow: "Agentic flow",
+      tools: "Tools",
+      modelos: "Models per role",
+      limites: "Limits",
+      over: "In the console",
+    },
+    chips: {
+      oidc: "the platform's own OIDC",
+      key: "axn_… key with scope",
+      allow: "allow: everyone",
+      controller: ["controller", "picks the action"],
+      gateway: ["gateway", "runs and fences"],
+      generation: ["generation", "answers"],
+      gen: "generation",
+      perMinute: "per minute",
+      loop: "controller loop",
+      upTo: "up to 8 steps",
+      editable: "editable",
+      deployOnly: "deploy only",
+    },
+    explain: {
+      acesso: ["Access", "Whoever arrives through OIDC or an API key and is in allow gets in. Anyone else gets a 404, as if the Assistant did not exist."],
+      flow: ["Flow", "agentic: the controller picks one tool at a time, the gateway runs it and the result comes back fenced, until the answer."],
+      tools: ["Tools", "The generic pack brings calculate and chart; the financeiro MCP server comes in through the same gateway, with only its allowlisted tools."],
+      modelos: ["Models", "One model per role, generation and controller, always inside the allowlist the operator wrote."],
+      limites: ["Limits", "Requests per minute and the cap on loop steps. Past that the platform stops before spending."],
+      over: ["Console", "The deployment is the ceiling: models, mcp and auth change in the console, without a new deployment. The rest shows as locked, with the reason."],
+    },
+  },
+}[lang];
+
+type Key = keyof typeof T.explain;
+const ORDER: Key[] = ["acesso", "flow", "tools", "modelos", "limites", "over"];
+const first: Key = "flow";
+---
+
+<section class="wrap sec" id="configuracao" aria-labelledby="cv-title">
+  <div class="sec-head">
+    <h2 class="h2" id="cv-title">{T.title}</h2>
+    <p>{T.text}</p>
+  </div>
+  <div class="cv" data-live-config data-order={ORDER.join(",")} data-explain={JSON.stringify(T.explain)}>
+    <div class="ed">
+      <div class="tabs"><span class="tab"><Icon name="file" size={13} />assistants.yaml</span><span class="dir">config/</span></div>
+      <div class="code" role="group" aria-label={T.codeLabel}>
+        <span class="l"><span class="ln">1</span><span class="yk">assistants</span><span class="yp">:</span></span>
+        <span class="l"><span class="ln">2</span>  <span class="yk">geral</span><span class="yp">:</span></span>
+        <button class:list={["g", { on: first === "acesso" }]} type="button" data-key="acesso" aria-pressed="false"><span class="l"><span class="ln">3</span>    <span class="yk">visibility</span><span class="yp">:</span> <span class="yv">public</span></span><span class="l"><span class="ln">4</span>    <span class="yk">auth</span><span class="yp">:</span></span><span class="l"><span class="ln">5</span>      <span class="yk">schemes</span><span class="yp">: [</span><span class="yv">oidc, api_key</span><span class="yp">]</span></span><span class="l"><span class="ln">6</span>      <span class="yk">allow</span><span class="yp">: [</span><span class="ys">"*"</span><span class="yp">]</span></span></button>
+        <button class:list={["g", { on: first === "flow" }]} type="button" data-key="flow" aria-pressed="true"><span class="l"><span class="ln">7</span>    <span class="yk">flow</span><span class="yp">:</span> <span class="yv">agentic</span></span></button>
+        <button class="g" type="button" data-key="tools" aria-pressed="false"><span class="l"><span class="ln">8</span>    <span class="yk">packs</span><span class="yp">: [</span><span class="yv">generic</span><span class="yp">]</span></span><span class="l"><span class="ln">9</span>    <span class="yk">mcp</span><span class="yp">: [</span><span class="yv">financeiro</span><span class="yp">]</span></span></button>
+        <button class="g" type="button" data-key="modelos" aria-pressed="false"><span class="l"><span class="ln">10</span>    <span class="yk">models</span><span class="yp">:</span></span><span class="l"><span class="ln">11</span>      <span class="yk">generation</span><span class="yp">:</span> <span class="yv">openrouter/openai/gpt-4.1-mini</span></span><span class="l"><span class="ln">12</span>      <span class="yk">controller</span><span class="yp">:</span> <span class="yv">openrouter/openai/gpt-4.1-nano</span></span><span class="l"><span class="ln">13</span>      <span class="yk">allow</span><span class="yp">: [</span><span class="ys">"openrouter/*"</span><span class="yp">]</span></span></button>
+        <button class="g" type="button" data-key="limites" aria-pressed="false"><span class="l"><span class="ln">14</span>    <span class="yk">limits</span><span class="yp">:</span></span><span class="l"><span class="ln">15</span>      <span class="yk">rpm</span><span class="yp">:</span> <span class="yv">30</span></span><span class="l"><span class="ln">16</span>      <span class="yk">max_iterations</span><span class="yp">:</span> <span class="yv">8</span></span></button>
+        <button class="g" type="button" data-key="over" aria-pressed="false"><span class="l"><span class="ln">17</span>    <span class="yk">overrides</span><span class="yp">: [</span><span class="yv">models, mcp, auth</span><span class="yp">]</span></span></button>
+      </div>
+      <div class="hint"><Icon name="pointer" size={14} />{T.hint}</div>
+    </div>
+    <div class="map" role="group" aria-label={T.mapLabel}>
+      <div class="z za" data-zone="acesso"><h3>{T.zones.acesso}</h3><div class="chips"><span class="chip"><i></i>{T.chips.oidc}</span><span class="chip"><i></i>{T.chips.key}</span><span class="chip">{T.chips.allow}</span></div></div>
+      <div class="z zf on" data-zone="flow"><h3>{T.zones.flow}</h3><div class="loop"><span class="box">{T.chips.controller[0]}<small>{T.chips.controller[1]}</small></span><svg class="wire" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 4 H38 M38 10 H2"></path></svg><span class="box">{T.chips.gateway[0]}<small>{T.chips.gateway[1]}</small></span><svg class="wire" viewBox="0 0 40 14" aria-hidden="true"><path d="M2 7 H38"></path></svg><span class="box">{T.chips.generation[0]}<small>{T.chips.generation[1]}</small></span></div></div>
+      <div class="z zt" data-zone="tools"><h3>{T.zones.tools}</h3><div class="chips"><span class="chip"><i class="v"></i>generic.calculate</span><span class="chip"><i class="v"></i>generic.chart</span><span class="chip"><i class="v"></i>financeiro.saldo</span></div></div>
+      <div class="z zm" data-zone="modelos"><h3>{T.zones.modelos}</h3><div class="row"><span>{T.chips.gen}</span><code>gpt-4.1-mini</code></div><div class="row"><span>controller</span><code>gpt-4.1-nano</code></div></div>
+      <div class="z zl" data-zone="limites"><h3>{T.zones.limites}</h3><div class="row"><span>{T.chips.perMinute}</span><code>30 req</code></div><div class="row"><span>{T.chips.loop}</span><code>{T.chips.upTo}</code></div></div>
+      <div class="z zo" data-zone="over"><h3>{T.zones.over}</h3><div class="chips"><span class="chip"><i class="ok"></i>models · {T.chips.editable}</span><span class="chip"><i class="ok"></i>mcp · {T.chips.editable}</span><span class="chip"><i class="ok"></i>auth · {T.chips.editable}</span><span class="chip lock"><Icon name="lock" size={12} stroke={2} />flow · {T.chips.deployOnly}</span><span class="chip lock"><Icon name="lock" size={12} stroke={2} />limits · {T.chips.deployOnly}</span></div></div>
+      <p class="ex" aria-live="polite"><b>{T.explain[first][0]}</b><span>{T.explain[first][1]}</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cv {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .ed {
+    background: var(--code-bg);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-right: 1px solid var(--line);
+  }
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    height: 44px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 6px;
+    color: var(--ink);
+    border-bottom: 1.5px solid var(--signal);
+    font-family: var(--font-mono);
+  }
+  .dir {
+    margin-left: auto;
+  }
+  .code {
+    padding: 14px 0 18px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.85;
+    overflow-x: auto;
+  }
+  .ln {
+    display: inline-block;
+    width: 40px;
+    padding-right: 16px;
+    text-align: right;
+    color: var(--line-num);
+    user-select: none;
+    transition: color 0.2s ease;
+  }
+  .l {
+    display: block;
+    white-space: pre;
+  }
+  .g {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+  }
+  .g:hover {
+    background: var(--editor-hover);
+  }
+  .g.on {
+    background: var(--signal-wash);
+  }
+  .g.on .ln {
+    color: var(--signal-ink);
+  }
+  .g:focus-visible {
+    outline-offset: -2px;
+    border-radius: 0;
+  }
+  .yk {
+    color: var(--signal-ink);
+  }
+  .ys {
+    color: var(--tool-ink);
+  }
+  .yp {
+    color: var(--ink-3);
+  }
+  .yv {
+    color: var(--ink);
+  }
+  .hint {
+    margin-top: auto;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .map {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    align-content: start;
+  }
+  .z {
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--raised);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0.88;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease,
+      opacity 0.3s ease,
+      transform 0.3s var(--ease-out);
+  }
+  .z h3 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+  }
+  .z.on {
+    opacity: 1;
+    border-color: var(--signal);
+    background: var(--signal-wash);
+    transform: translateY(-2px);
+  }
+  .z.on h3 {
+    color: var(--signal-ink);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line-2);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--chip-ink);
+  }
+  .chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--signal);
+    display: block;
+  }
+  .chip i.v {
+    background: var(--tool);
+  }
+  .chip i.ok {
+    background: var(--ok);
+  }
+  .chip.lock {
+    color: var(--ink-2);
+  }
+  .loop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .box {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-3);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .box small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .wire {
+    width: 40px;
+    height: 14px;
+    flex: none;
+  }
+  .wire path {
+    fill: none;
+    stroke: var(--arrow);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+  .z.on .wire path {
+    stroke: var(--signal);
+    animation: flow 0.8s linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -8;
+    }
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+  }
+  .row:first-of-type {
+    border-top: 0;
+  }
+  .row code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 12.5px;
+    color: var(--chip-ink);
+  }
+  .ex {
+    grid-column: 1 / -1;
+    margin: 6px 0 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line-2);
+    background: var(--code-bg);
+    color: var(--chip-ink);
+    font-size: 14.5px;
+    line-height: 1.55;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-height: 74px;
+  }
+  .ex b {
+    color: var(--signal-ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .za,
+  .zo {
+    grid-column: span 6;
+  }
+  .zf {
+    grid-column: span 4;
+  }
+  .zt {
+    grid-column: span 2;
+  }
+  .zm,
+  .zl {
+    grid-column: span 3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .z,
+    .g {
+      transition: none;
+    }
+    .z.on {
+      transform: none;
+    }
+    .z.on .wire path {
+      animation: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .cv {
+      grid-template-columns: 1fr;
+    }
+    .ed {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .map {
+      padding: 16px;
+      grid-template-columns: 1fr;
+    }
+    .za,
+    .zf,
+    .zt,
+    .zm,
+    .zl,
+    .zo {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  type Explain = Record<string, [string, string]>;
+
+  function mount(root: HTMLElement): void {
+    if (root.dataset.mounted) return;
+    root.dataset.mounted = "1";
+    const order = (root.dataset.order ?? "").split(",");
+    const explain = JSON.parse(root.dataset.explain ?? "{}") as Explain;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("button[data-key]")];
+    const zones = [...root.querySelectorAll<HTMLElement>("[data-zone]")];
+    const title = root.querySelector<HTMLElement>(".ex b");
+    const text = root.querySelector<HTMLElement>(".ex span");
+    let active = "flow";
+    let touched = false;
+
+    const show = (key: string): void => {
+      active = key;
+      buttons.forEach((b) => {
+        const on = b.dataset.key === key;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      zones.forEach((z) => z.classList.toggle("on", z.dataset.zone === key));
+      if (title && text && explain[key]) {
+        title.textContent = explain[key][0];
+        text.textContent = explain[key][1];
+      }
+    };
+    const pick = (key: string) => () => {
+      touched = true;
+      show(key);
+    };
+    buttons.forEach((b) => {
+      const key = b.dataset.key ?? "";
+      b.addEventListener("mouseenter", pick(key));
+      b.addEventListener("focus", pick(key));
+      b.addEventListener("click", pick(key));
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let visible = false;
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.3 }).observe(root);
+    const timer = window.setInterval(() => {
+      if (!root.isConnected) return window.clearInterval(timer);
+      if (touched || !visible || document.hidden) return;
+      show(order[(order.indexOf(active) + 1) % order.length]);
+    }, 3400);
+  }
+
+  const run = (): void => document.querySelectorAll<HTMLElement>("[data-live-config]").forEach(mount);
+  run();
+  document.addEventListener("astro:page-load", run);
+</script>

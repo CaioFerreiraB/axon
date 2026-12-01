@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.astro/
+# Gerado pelo `npm run openapi` (localmente) e pela CI do site: nunca versionado, para não desatualizar (ADR-066).
+src/data/openapi.json

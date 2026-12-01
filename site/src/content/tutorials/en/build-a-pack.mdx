@@ -1,0 +1,115 @@
+---
+title: Build a pack
+description: Bring a domain's knowledge to Axon in a Python package that depends only on the contracts.
+order: 5
+minutes: 20
+pair: criar-um-pack
+icon: package
+---
+
+The Axon core knows nothing about any domain. A **pack** brings what is missing: a prompt, tools, retrieval, reranking
+and validation. It is an ordinary Python package, discovered through the `axon.packs` entry point, that depends only on
+`axon-ai-contracts`. The core never imports a pack.
+
+The `generic` pack, in `axon-ai/packages/generic`, is the example to copy.
+
+## The project
+
+```toml
+[project]
+name = "axon-my-pack"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["axon-ai-contracts>=0.2.5,<0.3"]
+
+[project.entry-points."axon.packs"]
+mine = "axon_my_pack.pack:MyPack"
+
+[tool.uv.sources]
+axon-ai-contracts = { git = "https://github.com/CaioFerreiraB/axon.git", tag = "contracts-v0.2.5", subdirectory = "axon-ai/packages/contracts" }
+```
+
+The contracts range derives from the `contract_version` the pack declares: `0.2.5` asks for `>=0.2.5,<0.3`.
+
+## The pack
+
+```python
+from collections.abc import Mapping, Sequence
+
+from axon_ai_contracts import (
+    JSONValue, PackBase, PackContext, PackManifest, ToolInvocation, ToolSpec,
+)
+
+
+async def count_words(invocation: ToolInvocation) -> Mapping[str, JSONValue]:
+    text = invocation.arguments.get("text")
+    if not isinstance(text, str):
+        return {"error": "text must be a string"}
+    return {"words": len(text.split())}
+
+
+class MyPack(PackBase):
+    name = "mine"
+    contract_version = "0.2.5"
+
+    def manifest(self) -> PackManifest:
+        return PackManifest(name=self.name, version="0.1.0")
+
+    def system_prompt(self, ctx: PackContext) -> str | None:
+        return "You help review texts. Use tool results when the conversation brings them."
+
+    def tools(self, ctx: PackContext) -> Sequence[ToolSpec]:
+        return (
+            ToolSpec(
+                name="count_words",
+                description="Counts the words in a text.",
+                parameters={
+                    "type": "object",
+                    "properties": {"text": {"type": "string"}},
+                    "required": ["text"],
+                    "additionalProperties": False,
+                },
+                kind="native",
+                handler=count_words,
+            ),
+        )
+```
+
+- The tool name is local; the core applies the namespace, and it becomes `mine.count_words`.
+- Arguments arrive already validated against the schema. The result goes back to the model fenced, as untrusted
+  content.
+- A tool that writes declares `mutates=True` and only runs after the audit.
+- Besides tools, a pack can offer `retrievers`, a `reranker`, answer `validators`, context preparation and a preferred
+  flow in its manifest.
+
+## Check conformance
+
+The contracts ship the suite the core applies when loading:
+
+```python
+from axon_ai_contracts.testing import assert_pack_conforms, turn_view
+from axon_my_pack.pack import MyPack
+
+
+def test_pack_conforms() -> None:
+    assert_pack_conforms(MyPack(), views=[turn_view(question="how many words?", answer="Three.")])
+```
+
+It checks the manifest, the tools, the validators, that the pack does not import the core and that the contracts range
+fits the `contract_version`.
+
+## Add it to the installation
+
+In the installation's `Dockerfile`, add the pack to `ARG PACKS`, from PyPI, a git repository or `packages/`. In
+`config/packs.yaml`, enable it:
+
+```yaml
+packs:
+  generic:
+    enabled: true
+  mine:
+    enabled: true
+```
+
+The build runs `axon packs prepare` and `axon packs check`, and fails the image on an incompatible pack. Then cite the
+pack in an Assistant: `packs: [mine]`.
