@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import dataclasses
 import importlib.metadata
+import json
 import sys
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -49,6 +50,7 @@ from axon_ai.eval.adapters.files import JsonReportStore, YamlGoldenSetSource
 from axon_ai.eval.adapters.judge import RoutedJudge
 from axon_ai.eval.api import EvalInputError
 from axon_ai.eval.service import EvalService
+from axon_ai.http.adapters.openapi import openapi_document
 from axon_ai.http.ports import HealthReport
 from axon_ai.identity.adapters import cli as identity_cli
 from axon_ai.identity.service import IdentityService
@@ -481,6 +483,24 @@ def _keys_rotate(service: IdentityService, args: argparse.Namespace, persistent:
     )
 
 
+# --- openapi (008) ----------------------------------------------------------------------------------------------------
+
+
+def _openapi_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--out", type=Path, default=None, help="arquivo de saída (sem ele, a saída padrão)")
+
+
+def _openapi(args: argparse.Namespace, io: Io) -> int:
+    """O documento OpenAPI da 008 (ADR-066), sem montar a plataforma nem ler configuração: é o que a CI do site lê."""
+    text = json.dumps(openapi_document(), ensure_ascii=False, indent=2) + "\n"
+    if args.out is None:
+        io.out.write(text)
+    else:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+    return EXIT_OK
+
+
 # --- health (011) -----------------------------------------------------------------------------------------------------
 
 
@@ -689,6 +709,9 @@ GROUPS: Final[Mapping[str, str]] = {
 
 COMMANDS: Final[tuple[Command, ...]] = (
     Command(path=("serve",), help="sobe a plataforma e serve a API", run=_serve),
+    Command(
+        path=("openapi",), help="escreve o documento OpenAPI da API (008)", run=_openapi, arguments=_openapi_arguments
+    ),
     Command(path=("packs", "list"), help="lista os packs e o estado de cada um", run=_packs(packs_cli.list_command)),
     Command(path=("packs", "check"), help="reprova pack em erro (código 1)", run=_packs(packs_cli.check_command)),
     Command(

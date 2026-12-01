@@ -6,6 +6,7 @@ axon packs list | check | prepare            # 002 (prepare: ADR-041)
 axon assistants validate                     # 003
 axon keys create --subject S [--group G]... [--scope inference|users|admin]... [--label L] | list | revoke KEY_ID   # 003
 axon health                                  # 011
+axon openapi [--out ARQUIVO]                 # 008 (ADR-066)
 ```
 
 Todos usam a mesma configuração (`AXON_*`) e os mesmos adapters do servidor; nenhum, além de `serve`, abre a porta
@@ -19,6 +20,7 @@ HTTP (FR-010, FR-011). `--profile` vale para todos os subcomandos.
 | `assistants validate` | a plataforma (sem servir) | 003 `contracts/cli.md`: 0; 1 com Assistant indisponível; 2 com `assistants.yaml` malformado |
 | `keys create\|list\|revoke` | configuração, adapters; abre o armazenamento de chaves no próprio laço | 003 `contracts/cli.md`; aviso quando o perfil não é persistente |
 | `health` | a plataforma (sem servir) | um item por linha; 0 `ok`, 1 `degraded`, 2 `down` |
+| `openapi` | nada (nem configuração nem plataforma) | o documento OpenAPI da 008 em JSON, na saída padrão ou em `--out`; 0 |
 | erro de configuração (`AXON_*`) | — | 1, nomeando a variável |
 
 `axon --help` lista todos os subcomandos (US4 cen. 1). Acrescentar os comandos de um módulo novo é acrescentar uma

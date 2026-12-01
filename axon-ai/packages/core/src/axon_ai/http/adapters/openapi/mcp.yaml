@@ -1,0 +1,126 @@
+# Servidores MCP globais: as mesmas rotas na superfície privada e na de administração, só para quem administra.
+prefixes: [/private/v1, /admin/v1]
+paths:
+  /mcp:
+    get:
+      operationId: listGlobalMcp
+      tags: [mcp]
+      summary: "Listar os servidores MCP globais"
+      x-en-summary: "List the global MCP servers"
+      description: "Os do arquivo do operador (`mcp.yaml`, somente leitura) e os registrados pela API."
+      x-en-description: "Those from the operator file (`mcp.yaml`, read-only) and those registered through the API."
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "Os servidores."
+          x-en: "The servers."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServerList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      operationId: createGlobalMcp
+      tags: [mcp]
+      summary: "Registrar um servidor MCP global"
+      x-en-summary: "Register a global MCP server"
+      description: |
+        A política é obrigatória: só as ferramentas de `allowed_tools` entram no catálogo, e as de `write_tools` são
+        auditadas antes de executar. A rede é verificada a cada conexão, no IP validado.
+      x-en-description: |
+        The policy is required: only the tools in `allowed_tools` enter the catalog, and those in `write_tools` are
+        audited before they run. The network is checked on every connection, against the validated IP.
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/McpServerInput"}
+            example:
+              alias: financeiro
+              transport: http
+              endpoint: http://mcp-financeiro:8080/mcp
+              auth: {type: bearer, credential: financeiro_token}
+              policy: {allowed_tools: [saldo, extrato], timeout_ms: 10000}
+      responses:
+        "201":
+          description: "Registrado."
+          x-en: "Registered."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServer"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /mcp/{alias}:
+    parameters:
+      - $ref: "#/components/parameters/AliasPath"
+    get:
+      operationId: getGlobalMcp
+      tags: [mcp]
+      summary: "Ler um servidor MCP global"
+      x-en-summary: "Read a global MCP server"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "O servidor."
+          x-en: "The server."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServer"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    put:
+      operationId: updateGlobalMcp
+      tags: [mcp]
+      summary: "Atualizar um servidor MCP global"
+      x-en-summary: "Update a global MCP server"
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/McpServerInput"}
+      responses:
+        "200":
+          description: "O servidor atualizado."
+          x-en: "The updated server."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServer"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+    delete:
+      operationId: deleteGlobalMcp
+      tags: [mcp]
+      summary: "Apagar um servidor MCP global"
+      x-en-summary: "Delete a global MCP server"
+      x-axon-scopes: [admin]
+      responses:
+        "204":
+          description: "Apagado."
+          x-en: "Deleted."
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /mcp/{alias}/health:
+    parameters:
+      - $ref: "#/components/parameters/AliasPath"
+    get:
+      operationId: checkGlobalMcp
+      tags: [mcp]
+      summary: "Verificar um servidor MCP global"
+      x-en-summary: "Check a global MCP server"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "A saúde e as ferramentas descobertas."
+          x-en: "Health and the discovered tools."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpHealth"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}

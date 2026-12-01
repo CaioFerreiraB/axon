@@ -1208,3 +1208,22 @@ oferecer "Concluir apagamento".
 
 **Alternatives considered**: a console deduzir o estado de "desativada e sem grupos" (falso positivo com conta só
 desativada).
+
+## R73 — O documento OpenAPI escrito à mão (FR-055; ADR-066)
+
+**Decision**: o documento fica em `http/adapters/openapi/` — `document.yaml` e os fragmentos `inference` (`/v1` e
+`/private/v1`), `user` (`/v1`), `operation` (`/private/v1`), `mcp` (`/private/v1` e `/admin/v1`) e `admin`
+(`/admin/v1`) —, e `http/adapters/openapi.py` os junta, repetindo cada caminho nos prefixos do fragmento (`operationId`
+com o sufixo da superfície a partir do segundo prefixo; `security` pela superfície, como no `SCHEMES_OF_SURFACE` da
+003). A `create_app` troca `app.openapi` pelo documento, montado no primeiro pedido (a suíte monta centenas de apps e
+quase nenhuma o pede). `test_openapi_document.py` usa a app do `scopes_kit` (administração e MCP montados) e o
+`mounted_routes` da US13. Textos em pt-BR com `x-en`/`x-en-summary`/`x-en-description` para o site.
+
+**Rationale**: as rotas validam o corpo cru (R44), e o derivado da FastAPI sairia sem esquemas; reescrever com Pydantic
+mudaria as mensagens de erro que os clientes tratam. Um fragmento por grupo de rotas mantém o arquivo perto de quem o
+muda, e a expansão por prefixo evita copiar as rotas idênticas das duas superfícies.
+
+**Alternatives considered**: modelos Pydantic (reescrita das 85 rotas e das mensagens); documento único sem conferência
+(desatualiza); gerar o documento dos contratos em Markdown (não são máquina-legíveis); `servers` por caminho em vez de
+caminhos completos (colide `/v1/mcp` com o `/mcp` global da administração).
+

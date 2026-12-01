@@ -124,6 +124,7 @@ def test_os_comandos_vem_de_uma_lista_de_registro() -> None:
     caminhos = {command.path for command in cli.COMMANDS}
     assert caminhos == {
         ("serve",),
+        ("openapi",),
         ("packs", "list"),
         ("packs", "check"),
         ("packs", "prepare"),
@@ -350,3 +351,21 @@ def test_audit_no_perfil_de_teste_sai_com_0_e_sem_registros(
     configurar()
     assert run(["audit", "--limit", "10"], server) == 0
     assert capsys.readouterr().out.strip() == ""
+
+
+def test_openapi_escreve_o_documento_sem_carregar_configuracao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, server: FakeServer, capsys: Cap
+) -> None:
+    """ADR-066: a CI do site gera a referência sem banco, sem packs e sem segredos."""
+    import json
+
+    monkeypatch.setenv("AXON_PROFILE", "persistent")  # nem um perfil que exigiria o banco é montado
+    destino = tmp_path / "site" / "openapi.json"
+    assert cli.main(["openapi", "--out", str(destino)], server=server) == cli.EXIT_OK
+    documento = json.loads(destino.read_text(encoding="utf-8"))
+    assert documento["info"] == documento["info"] | {"title": "Axon", "version": importlib.metadata.version("axon-ai")}
+    assert "/v1/chat/completions" in documento["paths"]
+    assert server.calls == []
+
+    assert cli.main(["openapi"], server=server) == cli.EXIT_OK
+    assert json.loads(capsys.readouterr().out) == documento

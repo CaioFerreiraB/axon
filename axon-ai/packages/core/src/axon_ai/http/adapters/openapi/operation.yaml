@@ -1,0 +1,165 @@
+# Operação pela superfície privada: packs, chaves e saúde.
+prefixes: [/private/v1]
+paths:
+  /packs:
+    get:
+      operationId: listPacks
+      tags: [operation]
+      summary: "Listar os packs"
+      x-en-summary: "List the packs"
+      description: "Cada pack instalado, com a versão do contrato e o estado; o pack em erro traz a mensagem."
+      x-en-description: "Each installed pack, with its contract version and status; a pack in error carries the message."
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "Os packs."
+          x-en: "The packs."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: {type: string, example: generic}
+                        version: {type: string, example: 0.3.1}
+                        contract_version: {type: string, example: "0.2"}
+                        status: {type: string, enum: [enabled, disabled, error]}
+                        error: {type: [string, "null"]}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /admin/keys:
+    get:
+      operationId: listApiKeys
+      tags: [operation]
+      summary: "Listar as chaves de API"
+      x-en-summary: "List API keys"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "As chaves, sem o segredo nem o hash."
+          x-en: "The keys, without the secret or the hash."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKeyList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      operationId: issueApiKey
+      tags: [operation]
+      summary: "Emitir uma chave de API"
+      x-en-summary: "Issue an API key"
+      description: "A chave em claro aparece só nesta resposta. O grupo de administração e o escopo `admin` só pela CLI."
+      x-en-description: "The plain key appears only in this response. The administrators group and the `admin` scope only through the CLI."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ApiKeyRequest"}
+            example: {subject: "svc:ingestor", groups: [leitores], label: pipeline, scopes: [inference]}
+      responses:
+        "201":
+          description: "A chave, com `key` em claro uma vez."
+          x-en: "The key, with the plain `key` once."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKeyIssued"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /admin/keys/{key_id}:
+    parameters:
+      - $ref: "#/components/parameters/KeyIdPath"
+    delete:
+      operationId: revokeApiKey
+      tags: [operation]
+      summary: "Revogar uma chave de API"
+      x-en-summary: "Revoke an API key"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "A chave, com `revoked_at`."
+          x-en: "The key, with `revoked_at`."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKey"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /health:
+    get:
+      operationId: getHealth
+      tags: [operation]
+      summary: "Saúde da instalação"
+      x-en-summary: "Installation health"
+      description: "Qualquer chave válida. 503 quando o banco ou uma etapa crítica falha."
+      x-en-description: "Any valid key. 503 when the database or a critical step fails."
+      x-axon-scopes: [admin, inference, users]
+      responses:
+        "200":
+          description: "Saudável."
+          x-en: "Healthy."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "503":
+          description: "Algum item crítico falhou."
+          x-en: "Some critical item failed."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+components:
+  schemas:
+    ApiKeyRequest:
+      type: object
+      additionalProperties: false
+      required: [subject]
+      properties:
+        subject: {type: string, description: "`svc:<nome>` ou `user:<nome>`.", x-en: "`svc:<name>` or `user:<name>`."}
+        groups: {type: array, items: {type: string}}
+        label: {type: [string, "null"]}
+        scopes:
+          type: array
+          items: {type: string, enum: [inference, users]}
+          description: "Ausente, `[\"inference\"]`."
+          x-en: "Absent, `[\"inference\"]`."
+    ApiKey:
+      type: object
+      properties:
+        key_id: {type: string}
+        subject: {type: string}
+        groups: {type: array, items: {type: string}}
+        scopes: {type: array, items: {type: string, enum: [inference, users, admin]}}
+        label: {type: [string, "null"]}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        revoked_at: {type: [string, "null"], format: date-time}
+        rotated_at: {type: [string, "null"], format: date-time}
+    ApiKeyIssued:
+      allOf:
+        - $ref: "#/components/schemas/ApiKey"
+        - type: object
+          required: [key]
+          properties:
+            key: {type: string, example: axn_3f9c0a1b2d4e5f60_…}
+    ApiKeyList:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/ApiKey"}}
+    Health:
+      type: object
+      properties:
+        status: {type: string, enum: [ok, degraded, down]}
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string, example: "mcp:financeiro"}
+              ok: {type: boolean}
+              critical: {type: boolean}
+              detail: {type: [string, "null"]}

@@ -1,0 +1,351 @@
+# Recursos de cada pessoa, só na superfície pública: Assistants de usuário (`~nome`) e servidores MCP próprios.
+prefixes: [/v1]
+paths:
+  /assistants:
+    get:
+      operationId: listUserAssistants
+      tags: [user-assistants]
+      summary: "Listar os meus Assistants"
+      x-en-summary: "List my Assistants"
+      responses:
+        "200":
+          description: "Os Assistants de quem chama, com o estado de cada um."
+          x-en: "The caller's Assistants, with each one's status."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/UserAssistant"}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+    post:
+      operationId: createUserAssistant
+      tags: [user-assistants]
+      summary: "Criar um Assistant"
+      x-en-summary: "Create an Assistant"
+      description: |
+        O rascunho passa pela política do grupo de quem cria: modelos, packs, servidores MCP e ferramentas fora dela são
+        recusados com 400 `policy_violation`, nomeando o campo.
+      x-en-description: |
+        The draft goes through the policy of the creator's group: models, packs, MCP servers and tools outside it are
+        rejected with a 400 `policy_violation` naming the field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UserAssistantDraft"}
+            example:
+              name: meu-rag
+              description: "Perguntas sobre os documentos da equipe"
+              flow: agentic
+              packs: [generic]
+              mcp: ["~agenda"]
+              models: {generation: openrouter/openai/gpt-4.1-mini, controller: openrouter/openai/gpt-4.1-nano}
+              limits: {rpm: 5}
+      responses:
+        "201":
+          description: "Criado."
+          x-en: "Created."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/UserAssistant"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /assistants/{name}:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    get:
+      operationId: getUserAssistant
+      tags: [user-assistants]
+      summary: "Ler um Assistant meu"
+      x-en-summary: "Read one of my Assistants"
+      responses:
+        "200":
+          description: "O Assistant."
+          x-en: "The Assistant."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/UserAssistant"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    put:
+      operationId: updateUserAssistant
+      tags: [user-assistants]
+      summary: "Atualizar um Assistant meu"
+      x-en-summary: "Update one of my Assistants"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UserAssistantDraft"}
+      responses:
+        "200":
+          description: "O Assistant atualizado."
+          x-en: "The updated Assistant."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/UserAssistant"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      operationId: deleteUserAssistant
+      tags: [user-assistants]
+      summary: "Apagar um Assistant meu"
+      x-en-summary: "Delete one of my Assistants"
+      responses:
+        "204":
+          description: "Apagado."
+          x-en: "Deleted."
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /mcp:
+    get:
+      operationId: listUserMcp
+      tags: [user-mcp]
+      summary: "Listar os meus servidores MCP"
+      x-en-summary: "List my MCP servers"
+      responses:
+        "200":
+          description: "Os servidores de quem chama."
+          x-en: "The caller's servers."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServerList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+    post:
+      operationId: createUserMcp
+      tags: [user-mcp]
+      summary: "Registrar um servidor MCP meu"
+      x-en-summary: "Register one of my MCP servers"
+      description: "Sempre `https` e sem credencial; o alias leva `~`."
+      x-en-description: "Always `https` and without a credential; the alias carries a `~`."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/McpServerInput"}
+            example:
+              alias: "~agenda"
+              transport: http
+              endpoint: https://agenda.example/mcp
+              description: "Minha agenda"
+              policy: {allowed_tools: [listar, marcar], write_tools: [marcar]}
+      responses:
+        "201":
+          description: "Registrado."
+          x-en: "Registered."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServer"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /mcp/available:
+    get:
+      operationId: listAvailableMcp
+      tags: [user-mcp]
+      summary: "Listar os servidores que posso usar"
+      x-en-summary: "List the servers I can use"
+      description: "Os meus e os globais liberados para pessoas, sem endpoint nem política dos globais."
+      x-en-description: "Mine and the global ones open to people, without the global ones' endpoint or policy."
+      responses:
+        "200":
+          description: "Alias, escopo e descrição."
+          x-en: "Alias, scope and description."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        alias: {type: string}
+                        scope: {type: string, enum: [global, user]}
+                        description: {type: [string, "null"]}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+  /mcp/{alias}:
+    parameters:
+      - $ref: "#/components/parameters/AliasPath"
+    get:
+      operationId: getUserMcp
+      tags: [user-mcp]
+      summary: "Ler um servidor MCP meu"
+      x-en-summary: "Read one of my MCP servers"
+      responses:
+        "200":
+          description: "O servidor."
+          x-en: "The server."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServer"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    put:
+      operationId: updateUserMcp
+      tags: [user-mcp]
+      summary: "Atualizar um servidor MCP meu"
+      x-en-summary: "Update one of my MCP servers"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/McpServerInput"}
+      responses:
+        "200":
+          description: "O servidor atualizado."
+          x-en: "The updated server."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpServer"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      operationId: deleteUserMcp
+      tags: [user-mcp]
+      summary: "Apagar um servidor MCP meu"
+      x-en-summary: "Delete one of my MCP servers"
+      responses:
+        "204":
+          description: "Apagado."
+          x-en: "Deleted."
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /mcp/{alias}/health:
+    parameters:
+      - $ref: "#/components/parameters/AliasPath"
+    get:
+      operationId: checkUserMcp
+      tags: [user-mcp]
+      summary: "Verificar um servidor MCP meu"
+      x-en-summary: "Check one of my MCP servers"
+      description: "Conecta, descobre as ferramentas e diz quais da allowlist faltam."
+      x-en-description: "Connects, discovers the tools and tells which allowlisted ones are missing."
+      responses:
+        "200":
+          description: "A saúde do servidor."
+          x-en: "The server's health."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/McpHealth"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+components:
+  schemas:
+    UserAssistantDraft:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {type: string, pattern: "^~?[a-z0-9][a-z0-9._-]{0,63}$", example: meu-rag}
+        description: {type: [string, "null"]}
+        flow: {type: string, enum: [chat, agentic, rag_first]}
+        packs: {type: array, items: {type: string}}
+        mcp: {type: array, items: {type: string}}
+        collections: {type: array, items: {type: string}}
+        models:
+          type: object
+          description: "Modelo por papel (`generation`, `controller`…); `{model, vision true}` para aceitar imagens."
+          x-en: "Model per role (`generation`, `controller`…); `{model, vision true}` to accept images."
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: object
+                required: [model]
+                properties:
+                  model: {type: string}
+                  vision: {type: boolean}
+        limits:
+          type: object
+          properties:
+            rpm: {type: [integer, "null"]}
+            max_iterations: {type: [integer, "null"]}
+            max_context_tokens: {type: [integer, "null"]}
+        allowed_tools: {type: [array, "null"], items: {type: string}}
+        write_tools: {type: array, items: {type: string}}
+    UserAssistant:
+      type: object
+      properties:
+        name: {type: string, example: "~meu-rag"}
+        owner: {type: string, example: "user:ana"}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+        status:
+          type: object
+          properties:
+            available: {type: boolean}
+            reasons: {type: array, items: {type: string}}
+        draft: {$ref: "#/components/schemas/UserAssistantDraft"}
+    McpPolicy:
+      type: object
+      required: [allowed_tools]
+      properties:
+        allowed_tools: {type: array, minItems: 1, items: {type: string}}
+        write_tools:
+          type: array
+          items: {type: string}
+          description: "Subconjunto de `allowed_tools`; cada chamada é auditada antes de executar."
+          x-en: "Subset of `allowed_tools`; each call is audited before it runs."
+        timeout_ms: {type: integer}
+        max_response_bytes: {type: integer}
+    McpServerInput:
+      type: object
+      additionalProperties: false
+      required: [alias, transport, endpoint, policy]
+      properties:
+        alias: {type: string}
+        transport: {type: string, enum: [http, sse], description: "`stdio` só no `mcp.yaml` do operador.", x-en: "`stdio` only in the operator's `mcp.yaml`."}
+        endpoint: {type: string, format: uri}
+        description: {type: [string, "null"]}
+        auth:
+          type: object
+          description: "Só nos globais. A credencial é uma **referência**, lida de `AXON_MCP_SECRET_<REF>`."
+          x-en: "Global servers only. The credential is a **reference**, read from `AXON_MCP_SECRET_<REF>`."
+          properties:
+            type: {type: string, enum: [none, bearer, delegated]}
+            credential: {type: [string, "null"]}
+        enabled: {type: boolean, default: true}
+        user_access: {type: boolean, default: false, description: Só nos globais., x-en: Global servers only.}
+        policy: {$ref: "#/components/schemas/McpPolicy"}
+    McpServer:
+      type: object
+      description: "Nunca traz o valor de uma credencial, só o nome da referência."
+      x-en: "Never carries a credential's value, only the reference name."
+      properties:
+        alias: {type: string}
+        scope: {type: string, enum: [global, user]}
+        owner: {type: [string, "null"]}
+        transport: {type: string, enum: [http, sse, stdio]}
+        endpoint: {type: [string, "null"]}
+        command: {type: [string, "null"]}
+        description: {type: [string, "null"]}
+        auth:
+          type: object
+          properties:
+            type: {type: string}
+            credential: {type: [string, "null"]}
+        enabled: {type: boolean}
+        user_access: {type: boolean}
+        policy: {$ref: "#/components/schemas/McpPolicy"}
+        origin: {type: string, enum: [registry, file]}
+        available: {type: boolean}
+        reason: {type: [string, "null"]}
+        created_at: {type: [string, "null"], format: date-time}
+        updated_at: {type: [string, "null"], format: date-time}
+    McpServerList:
+      type: object
+      properties:
+        data: {type: array, items: {$ref: "#/components/schemas/McpServer"}}
+    McpHealth:
+      type: object
+      properties:
+        alias: {type: string}
+        ok: {type: boolean}
+        detail: {type: [string, "null"]}
+        tools: {type: array, items: {type: string}}
+        missing: {type: array, items: {type: string}}

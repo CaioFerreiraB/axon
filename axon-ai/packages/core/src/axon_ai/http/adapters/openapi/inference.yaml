@@ -1,0 +1,495 @@
+# Inferência: chat completions, requisição nativa, modelos e conversas, idênticos nas superfícies pública e privada.
+prefixes: [/v1, /private/v1]
+paths:
+  /chat/completions:
+    post:
+      operationId: createChatCompletion
+      tags: [chat]
+      summary: "Conversar no formato da OpenAI"
+      x-en-summary: "Chat in OpenAI's format"
+      description: |
+        `model` é o nome de um Assistant (`geral`) ou o Assistant com um modelo dentro da allowlist dele
+        (`geral/openrouter/openai/gpt-4.1-mini`). O Assistant decide o flow, as ferramentas e o modelo de cada papel; o
+        pedido não amplia nada disso: `tools`, `functions`, `tool_choice`, `packs`, `mcp`, `collections` e afins são
+        recusados com 400 nomeando o campo.
+
+        Com `stream: true`, a resposta é `text/event-stream` com chunks `chat.completion.chunk` e termina sempre em
+        `data: [DONE]`, inclusive na falha. Sem streaming, uma falha de execução é **502** com o texto parcial, nunca
+        200 com marcador de erro.
+      x-en-description: |
+        `model` is the name of an Assistant (`geral`) or the Assistant with a model inside its allowlist
+        (`geral/openrouter/openai/gpt-4.1-mini`). The Assistant decides the flow, the tools and the model for each role;
+        the request widens none of that: `tools`, `functions`, `tool_choice`, `packs`, `mcp`, `collections` and the like
+        are rejected with a 400 naming the field.
+
+        With `stream: true`, the response is `text/event-stream` with `chat.completion.chunk` chunks and always ends in
+        `data: [DONE]`, failures included. Without streaming, an execution failure is a **502** with the partial text,
+        never a 200 with an error marker.
+      x-axon-scopes: [inference]
+      x-axon-sdk: openai
+      parameters:
+        - $ref: "#/components/parameters/StoreHeader"
+        - $ref: "#/components/parameters/ProgressHeader"
+        - $ref: "#/components/parameters/CitationsHeader"
+        - $ref: "#/components/parameters/ChartsHeader"
+        - $ref: "#/components/parameters/McpAuthorizationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChatCompletionRequest"}
+            example:
+              model: geral
+              messages: [{role: user, content: "Quanto é 18% de 2.450?"}]
+              stream: true
+      responses:
+        "200":
+          description: "A resposta inteira (`stream: false`) ou o stream de chunks (`stream: true`)."
+          x-en: "The whole answer (`stream: false`) or the chunk stream (`stream: true`)."
+          headers:
+            X-Request-Id: {$ref: "#/components/headers/RequestId"}
+            X-Conversation-Id: {$ref: "#/components/headers/ConversationId"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatCompletion"}
+            text/event-stream:
+              schema: {$ref: "#/components/schemas/ChatCompletionChunk"}
+              example: |
+                data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+
+                data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{"reasoning_content":"Usando a ferramenta generic.calculate…\n"},"finish_reason":null}],"x_axon":{"progress":{"stage":"tool","detail":"generic.calculate"}}}
+
+                data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{"content":"18% de 2.450 é 441."},"finish_reason":null}]}
+
+                data: {"id":"chatcmpl-req_1","object":"chat.completion.chunk","created":1790000000,"model":"geral","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"x_axon":{"request_id":"req_1","citations":[],"flags":[],"errors":[],"attachments":[],"charts":[]}}
+
+                data: [DONE]
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "413": {$ref: "#/components/responses/TooLarge"}
+        "424": {$ref: "#/components/responses/AssistantUnavailable"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "502":
+          description: "A execução falhou (algum registro com gravidade `error`); corpo com o texto parcial e os motivos."
+          x-en: "The execution failed (some record with `error` severity); the body carries the partial text and the reasons."
+          headers:
+            X-Request-Id: {$ref: "#/components/headers/RequestId"}
+            x-should-retry: {$ref: "#/components/headers/ShouldRetry"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatCompletion"}
+        "503": {$ref: "#/components/responses/Overloaded"}
+  /chat:
+    post:
+      operationId: createNativeChat
+      tags: [chat]
+      summary: "Conversar com a requisição nativa"
+      x-en-summary: "Chat with the native request"
+      description: |
+        O Assistant e o modelo em campos separados, e nada além dos campos abaixo. A resposta é a mesma do chat
+        completions, com e sem streaming.
+      x-en-description: |
+        The Assistant and the model in separate fields, and nothing beyond the fields below. The response is the same as
+        chat completions, streaming or not.
+      x-axon-scopes: [inference]
+      parameters:
+        - $ref: "#/components/parameters/StoreHeader"
+        - $ref: "#/components/parameters/ProgressHeader"
+        - $ref: "#/components/parameters/CitationsHeader"
+        - $ref: "#/components/parameters/ChartsHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/NativeChatRequest"}
+            example:
+              assistant: geral
+              model: openrouter/openai/gpt-4.1-mini
+              messages: [{role: user, content: Resuma a última reunião.}]
+              stream: false
+      responses:
+        "200":
+          description: "Como em `POST /chat/completions`."
+          x-en: "As in `POST /chat/completions`."
+          headers:
+            X-Request-Id: {$ref: "#/components/headers/RequestId"}
+            X-Conversation-Id: {$ref: "#/components/headers/ConversationId"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatCompletion"}
+            text/event-stream:
+              schema: {$ref: "#/components/schemas/ChatCompletionChunk"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "424": {$ref: "#/components/responses/AssistantUnavailable"}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "502":
+          description: "A execução falhou."
+          x-en: "The execution failed."
+          headers:
+            x-should-retry: {$ref: "#/components/headers/ShouldRetry"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatCompletion"}
+        "503": {$ref: "#/components/responses/Overloaded"}
+  /models:
+    get:
+      operationId: listModels
+      tags: [models]
+      summary: "Listar os Assistants disponíveis"
+      x-en-summary: "List the available Assistants"
+      description: |
+        Exatamente os Assistants que quem chama resolve e que estão disponíveis, um por item, com o id que vai em
+        `model`. Duas pessoas de grupos diferentes veem listas diferentes.
+      x-en-description: |
+        Exactly the Assistants the caller resolves and that are available, one per item, with the id that goes in
+        `model`. Two people in different groups see different lists.
+      x-axon-scopes: [inference]
+      x-axon-sdk: openai
+      responses:
+        "200":
+          description: "Lista no formato da OpenAI."
+          x-en: "List in OpenAI's format."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ModelList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: "Listar as conversas"
+      x-en-summary: "List conversations"
+      description: "As conversas de quem chama, da mais recente para a mais antiga."
+      x-en-description: "The caller's conversations, most recent first."
+      x-axon-scopes: [inference]
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: "Uma página."
+          x-en: "One page."
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Conversation"}}
+                  next_cursor: {type: [string, "null"]}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+  /conversations/{conversation_id}:
+    parameters:
+      - $ref: "#/components/parameters/ConversationIdPath"
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: "Ler uma conversa"
+      x-en-summary: "Read a conversation"
+      description: "A conversa com as mensagens. As imagens aparecem como marcas no texto e em `attachments`."
+      x-en-description: "The conversation with its messages. Images show up as markers in the text and in `attachments`."
+      x-axon-scopes: [inference]
+      responses:
+        "200":
+          description: "A conversa."
+          x-en: "The conversation."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ConversationWithMessages"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      operationId: deleteConversation
+      tags: [conversations]
+      summary: "Apagar uma conversa"
+      x-en-summary: "Delete a conversation"
+      x-axon-scopes: [inference]
+      responses:
+        "204":
+          description: "Apagada, com as mensagens e as imagens."
+          x-en: "Deleted, with its messages and images."
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /conversations/{conversation_id}/attachments/{attachment_id}:
+    parameters:
+      - $ref: "#/components/parameters/ConversationIdPath"
+      - $ref: "#/components/parameters/AttachmentIdPath"
+    get:
+      operationId: getConversationAttachment
+      tags: [conversations]
+      summary: "Baixar uma imagem da conversa"
+      x-en-summary: "Download an image from the conversation"
+      description: "Os bytes da imagem, com `Cache-Control private, no-store` e `X-Content-Type-Options nosniff`."
+      x-en-description: "The image bytes, with `Cache-Control private, no-store` and `X-Content-Type-Options nosniff`."
+      x-axon-scopes: [inference]
+      responses:
+        "200":
+          description: "A imagem."
+          x-en: "The image."
+          content:
+            image/png: {schema: {type: string, contentMediaType: image/png}}
+            image/jpeg: {schema: {type: string, contentMediaType: image/jpeg}}
+            image/webp: {schema: {type: string, contentMediaType: image/webp}}
+            image/gif: {schema: {type: string, contentMediaType: image/gif}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+components:
+  schemas:
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: {type: string, enum: [system, user, assistant]}
+        content:
+          description: "Texto, ou partes `text` e `image_url` (data URI PNG, JPEG, WebP ou GIF) na pergunta."
+          x-en: "Text, or `text` and `image_url` parts (PNG, JPEG, WebP or GIF data URI) in the question."
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                oneOf:
+                  - type: object
+                    required: [type, text]
+                    properties:
+                      type: {const: text}
+                      text: {type: string}
+                  - type: object
+                    required: [type, image_url]
+                    properties:
+                      type: {const: image_url}
+                      image_url:
+                        type: object
+                        required: [url]
+                        properties:
+                          url: {type: string, pattern: "^data:image/(png|jpeg|webp|gif);base64,"}
+    ChatCompletionRequest:
+      type: object
+      required: [model, messages]
+      properties:
+        model:
+          type: string
+          description: "`<assistant>` ou `<assistant>/<provider>/<modelo>`."
+          x-en: "`<assistant>` or `<assistant>/<provider>/<model>`."
+          example: geral
+        messages:
+          type: array
+          minItems: 1
+          description: "Ao menos uma mensagem `user`. Com `conversation_id`, só a última mensagem `user` é usada."
+          x-en: "At least one `user` message. With `conversation_id`, only the last `user` message is used."
+          items: {$ref: "#/components/schemas/ChatMessage"}
+        stream: {type: boolean, default: false}
+        conversation_id:
+          type: string
+          description: "Continua uma conversa guardada no servidor."
+          x-en: "Continues a conversation stored on the server."
+        temperature: {type: number, description: Aceito e ignorado., x-en: Accepted and ignored.}
+        top_p: {type: number, description: Aceito e ignorado., x-en: Accepted and ignored.}
+        max_tokens: {type: integer, description: Aceito e ignorado., x-en: Accepted and ignored.}
+    NativeChatRequest:
+      type: object
+      additionalProperties: false
+      required: [assistant, messages]
+      properties:
+        assistant: {type: string, example: geral}
+        model:
+          type: string
+          description: "Só a parte que restringe, dentro da allowlist do Assistant."
+          x-en: "Only the narrowing part, inside the Assistant's allowlist."
+        messages:
+          type: array
+          minItems: 1
+          items: {$ref: "#/components/schemas/ChatMessage"}
+        stream: {type: boolean, default: false}
+        conversation_id: {type: string}
+    Citation:
+      type: object
+      required: [chunk_id]
+      properties:
+        chunk_id: {type: string}
+        document: {type: string}
+        version: {type: [string, "null"]}
+        status: {type: [string, "null"], description: "Vigência do documento, quando o pack a conhece.", x-en: "Document validity, when the pack knows it."}
+        section: {type: [string, "null"]}
+        page: {type: [integer, "null"]}
+        url: {type: [string, "null"], format: uri, description: "Original para abrir (`http(s)`), montado pelo pack.", x-en: "Original to open (`http(s)`), built by the pack."}
+    Chart:
+      type: object
+      description: "Gráfico devolvido por uma ferramenta ou pela geração; a tabela dos dados vai sempre no texto."
+      x-en: "Chart returned by a tool or by the generation; the data table always goes in the text."
+      required: [id, kind, title, series]
+      properties:
+        id: {type: string, pattern: "^chart-[0-9a-f]{12}$"}
+        kind: {type: string, enum: [line, area, bar, stacked_bar, scatter, pie, donut, waterfall]}
+        title: {type: string}
+        subtitle: {type: [string, "null"]}
+        x_type: {type: string, enum: [temporal, quantitative, nominal]}
+        x_label: {type: [string, "null"]}
+        y_label: {type: [string, "null"]}
+        unit: {type: [string, "null"]}
+        unit_position: {type: string, enum: [prefix, suffix]}
+        series:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [name, points]
+            properties:
+              name: {type: string}
+              points:
+                type: array
+                items:
+                  type: object
+                  required: [x, y]
+                  properties:
+                    x: {type: [string, number]}
+                    y: {type: number}
+    AttachmentSummary:
+      type: object
+      required: [id, mime, size_bytes]
+      properties:
+        id: {type: string, pattern: "^img-[0-9a-f]{12}$"}
+        mime: {type: string, enum: [image/png, image/jpeg, image/webp, image/gif]}
+        size_bytes: {type: integer}
+        alt: {type: string}
+    ExecutionIssue:
+      type: object
+      required: [stage, kind, message]
+      properties:
+        stage: {type: string, example: tool}
+        kind: {type: string, example: ToolFailed}
+        message: {type: string}
+    AxonExtra:
+      type: object
+      description: "O que a plataforma diz e a OpenAI não tem onde dizer. Clientes compatíveis o ignoram."
+      x-en: "What the platform says that OpenAI has no place for. Compatible clients ignore it."
+      properties:
+        request_id: {type: string}
+        conversation_id: {type: string}
+        citations: {type: array, items: {$ref: "#/components/schemas/Citation"}}
+        flags: {type: array, items: {type: string}, description: "Marcações dos validators do pack.", x-en: "Flags from the pack's validators."}
+        errors: {type: array, items: {$ref: "#/components/schemas/ExecutionIssue"}}
+        attachments: {type: array, items: {$ref: "#/components/schemas/AttachmentSummary"}}
+        charts: {type: array, items: {$ref: "#/components/schemas/Chart"}}
+        progress:
+          type: object
+          description: "Só nos chunks de progresso."
+          x-en: "Only in progress chunks."
+          properties:
+            stage: {type: string, example: retrieve}
+            detail: {type: [string, "null"]}
+    ChatCompletion:
+      type: object
+      required: [id, object, created, model, choices]
+      properties:
+        id: {type: string, example: chatcmpl-req_1}
+        object: {const: chat.completion}
+        created: {type: integer}
+        model: {type: string}
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: {type: integer}
+              message:
+                type: object
+                properties:
+                  role: {const: assistant}
+                  content: {type: string}
+              finish_reason: {type: string, enum: [stop, error]}
+        x_axon: {$ref: "#/components/schemas/AxonExtra"}
+      example:
+        id: chatcmpl-req_1
+        object: chat.completion
+        created: 1790000000
+        model: geral
+        choices: [{index: 0, message: {role: assistant, content: "18% de 2.450 é 441."}, finish_reason: stop}]
+        x_axon: {request_id: req_1, citations: [], flags: [], errors: [], attachments: [], charts: []}
+    ChatCompletionChunk:
+      type: object
+      description: |
+        Um evento `data:` do stream. O papel vem só no primeiro; `finish_reason`, só no último; progresso vai com `delta`
+        vazio. Com `x-axon-progress: status`, `x-axon-citations: sources` ou `x-axon-charts: embeds`, alguns chunks
+        trazem `event` para o Open WebUI.
+      x-en: |
+        One `data:` event in the stream. The role comes only in the first; `finish_reason`, only in the last; progress
+        comes with an empty `delta`. With `x-axon-progress: status`, `x-axon-citations: sources` or
+        `x-axon-charts: embeds`, some chunks carry an `event` for Open WebUI.
+      required: [id, object, created, model, choices]
+      properties:
+        id: {type: string}
+        object: {const: chat.completion.chunk}
+        created: {type: integer}
+        model: {type: string}
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: {type: integer}
+              delta:
+                type: object
+                properties:
+                  role: {const: assistant}
+                  content: {type: string}
+                  reasoning_content: {type: string}
+              finish_reason: {type: [string, "null"], enum: [stop, error, null]}
+        event:
+          type: object
+          properties:
+            type: {type: string, enum: [status, source, embeds]}
+            data: {type: object}
+        x_axon: {$ref: "#/components/schemas/AxonExtra"}
+    ModelList:
+      type: object
+      required: [object, data]
+      properties:
+        object: {const: list}
+        data:
+          type: array
+          items:
+            type: object
+            required: [id, object, created, owned_by]
+            properties:
+              id: {type: string, example: geral}
+              object: {const: model}
+              created: {type: integer}
+              owned_by: {type: string, example: system}
+              x_axon:
+                type: object
+                properties:
+                  generation: {type: [string, "null"]}
+                  description: {type: [string, "null"]}
+                  origin: {type: string, enum: [system, user]}
+                  allow: {type: array, items: {type: string}}
+    Conversation:
+      type: object
+      required: [id, assistant, created_at, last_activity_at, message_count]
+      properties:
+        id: {type: string}
+        assistant: {type: string}
+        model: {type: [string, "null"]}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        last_activity_at: {$ref: "#/components/schemas/Timestamp"}
+        message_count: {type: integer}
+    ConversationWithMessages:
+      allOf:
+        - $ref: "#/components/schemas/Conversation"
+        - type: object
+          properties:
+            messages:
+              type: array
+              items:
+                type: object
+                properties:
+                  role: {type: string, enum: [user, assistant]}
+                  content: {type: string}
+                  at: {$ref: "#/components/schemas/Timestamp"}
+                  request_id: {type: [string, "null"]}
+                  citations: {type: array, items: {$ref: "#/components/schemas/Citation"}}
+                  flags: {type: array, items: {type: string}}
+                  attachments: {type: array, items: {$ref: "#/components/schemas/AttachmentSummary"}}

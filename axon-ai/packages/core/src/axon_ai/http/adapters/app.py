@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from datetime import timedelta
+from typing import Any
 
 from fastapi import FastAPI
 
@@ -29,6 +30,7 @@ from axon_ai.http.adapters.chat import chat_router
 from axon_ai.http.adapters.conversations import conversations_router
 from axon_ai.http.adapters.mcp_routes import global_mcp_router, user_mcp_router
 from axon_ai.http.adapters.models import models_router
+from axon_ai.http.adapters.openapi import openapi_document
 from axon_ai.http.adapters.private import private_router
 from axon_ai.http.adapters.static import ChartAssets, static_router
 from axon_ai.http.adapters.user_assistants import user_assistants_router
@@ -82,6 +84,9 @@ def create_app(
     `charts_base_url` é o endereço da plataforma que o navegador alcança: sem ele, o `x-axon-charts: embeds` não tem
     de onde carregar o ECharts e os gráficos ficam só na tabela (ADR-052, item 6)."""
     app = FastAPI(title="Axon", version="0.1.0", lifespan=lifespan)
+    # O `/openapi.json` é o documento escrito à mão (ADR-066), não o que a FastAPI deriva das rotas: elas leem o corpo
+    # cru, e o derivado sairia sem esquemas. A conformidade com as rotas montadas é de `test_openapi_document.py`.
+    app.openapi = _cached(openapi_document)  # type: ignore[method-assign]
     chart_assets = ChartAssets()
     app.state.chat_service = ChatService(
         engine=engine,
@@ -129,3 +134,15 @@ def create_app(
             app.include_router(global_mcp_router(surface=ADMIN_SURFACE), prefix=ADMIN_PREFIX)
         app.include_router(admin_fallback_router(), prefix=ADMIN_PREFIX)
     return app
+
+
+def _cached(build: Callable[[], dict[str, Any]]) -> Callable[[], dict[str, Any]]:
+    """Monta o documento no primeiro pedido e o guarda: a suíte monta centenas de apps e quase nenhuma o pede."""
+    document: dict[str, Any] = {}
+
+    def get() -> dict[str, Any]:
+        if not document:
+            document.update(build())
+        return document
+
+    return get

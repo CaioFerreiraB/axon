@@ -22,6 +22,8 @@ dev = [
     "types-jsonschema",
     # Spec 012 (research R1): cliente OIDC (RP) da suíte de protocolo do provedor de identidade; só nos testes.
     "authlib>=1.8,<2",
+    # Spec 008 (ADR-066): valida o documento OpenAPI escrito à mão; só nos testes.
+    "openapi-spec-validator>=0.7,<1",
 ]
 
 [tool.pytest.ini_options]

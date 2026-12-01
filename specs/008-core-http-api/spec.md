@@ -544,6 +544,10 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
   de quem chama (a 012, pela composição da 011). Sem pseudônimo: nada da conversa fica (ADR-058 item 2).
 - **FR-054**: A visão da conta na administração DEVE trazer `deleting` (`true` enquanto a conta está em apagamento, depois
   de um apagamento incompleto), para a console mostrar o estado e oferecer concluir (013, clarificação de 2026-11-05).
+- **FR-055**: A API DEVE servir em `/openapi.json` o documento OpenAPI 3.1 escrito à mão em `http/adapters/openapi/`, com
+  cada rota montada em `/v1`, `/private/v1` e `/admin/v1`, os escopos de chave de cada operação (`x-axon-scopes`) e o
+  texto em pt-BR e em inglês; uma suíte DEVE recusar rota sem documento, documento sem rota e escopo divergente
+  ([ADR-066](../../docs/adr/ADR-066-documento-openapi-escrito-a-mao.md); research R73).
 
 
 ### Key Entities

@@ -1,0 +1,1191 @@
+# Administração (`/admin/v1`): a superfície da console. Toda resposta leva `Cache-Control: no-store` e `X-Request-Id`;
+# quem não administra recebe, em toda rota, o 404 de rota inexistente.
+prefixes: [/admin/v1]
+paths:
+  /me:
+    get:
+      operationId: getAdminSession
+      tags: [admin-session]
+      summary: "Quem está na console"
+      x-en-summary: "Who is using the console"
+      description: "A pessoa ou o sistema autenticado, os grupos, os escopos (só com chave) e a marca da instalação."
+      x-en-description: "The authenticated person or system, its groups, its scopes (keys only) and the installation's branding."
+      x-axon-scopes: [admin, users]
+      responses:
+        "200":
+          description: "A sessão."
+          x-en: "The session."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subject: {type: string, example: "user:ana"}
+                  username: {type: [string, "null"]}
+                  name: {type: [string, "null"]}
+                  groups: {type: array, items: {type: string}}
+                  scheme: {type: string, enum: [oidc, api_key]}
+                  scopes: {type: [array, "null"], items: {type: string}}
+                  instance:
+                    type: object
+                    properties:
+                      name: {type: string, example: Axon}
+                      logo_url: {type: [string, "null"]}
+                      custom: {type: boolean}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /assistants:
+    get:
+      operationId: listSystemAssistants
+      tags: [admin-assistants]
+      summary: "Listar os Assistants de sistema"
+      x-en-summary: "List system Assistants"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "Os Assistants do `assistants.yaml`, com o efetivo de cada um."
+          x-en: "The Assistants in `assistants.yaml`, with each one's effective configuration."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AssistantView"}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /assistants/{name}:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    get:
+      operationId: getSystemAssistant
+      tags: [admin-assistants]
+      summary: "Ler um Assistant de sistema"
+      x-en-summary: "Read a system Assistant"
+      description: "O que o YAML define, o que foi sobreposto e o que vale."
+      x-en-description: "What the YAML defines, what was overridden and what applies."
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "A visão do Assistant."
+          x-en: "The Assistant view."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AssistantView"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /assistants/{name}/models:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    put:
+      operationId: overrideAssistantModels
+      tags: [admin-assistants]
+      summary: "Sobrepor os modelos por papel"
+      x-en-summary: "Override the models per role"
+      description: |
+        A seção inteira: papel ausente fica sem modelo. Só com `models` em `overrides` no YAML, e só modelos da
+        allowlist. Vale na próxima conversa, sem reiniciar.
+      x-en-description: |
+        The whole section: a missing role has no model. Only with `models` in the YAML's `overrides`, and only models in
+        the allowlist. It applies to the next conversation, without a restart.
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roles, version]
+              properties:
+                roles:
+                  type: object
+                  additionalProperties:
+                    oneOf:
+                      - type: string
+                      - type: object
+                        properties:
+                          model: {type: string}
+                          vision: {type: boolean}
+                version: {type: [integer, "null"]}
+            example: {roles: {generation: openrouter/openai/gpt-4.1-mini, controller: openrouter/openai/gpt-4.1-nano}, version: 3}
+      responses:
+        "200": {$ref: "#/components/responses/AssistantViewResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /assistants/{name}/mcp:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    put:
+      operationId: overrideAssistantMcp
+      tags: [admin-assistants]
+      summary: "Sobrepor os servidores MCP e as ferramentas"
+      x-en-summary: "Override MCP servers and tools"
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [aliases, version]
+              properties:
+                aliases: {type: array, items: {type: string}}
+                allowed: {type: array, items: {type: string}}
+                write: {type: array, items: {type: string}}
+                version: {type: [integer, "null"]}
+            example: {aliases: [arquivos], allowed: [arquivos.listar], write: [], version: null}
+      responses:
+        "200": {$ref: "#/components/responses/AssistantViewResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /assistants/{name}/auth:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    put:
+      operationId: overrideAssistantAuth
+      tags: [admin-assistants]
+      summary: "Sobrepor quem pode usar"
+      x-en-summary: "Override who may use it"
+      description: "Esquemas de autenticação e a lista `allow` (`user:`, `svc:`, `group:` ou `*` nos públicos)."
+      x-en-description: "Authentication schemes and the `allow` list (`user:`, `svc:`, `group:` or `*` on public ones)."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schemes, allow, version]
+              properties:
+                schemes: {type: array, items: {type: string, enum: [oidc, api_key]}}
+                allow: {type: array, items: {type: string}}
+                version: {type: [integer, "null"]}
+            example: {schemes: [oidc, api_key], allow: ["svc:relatorios", "group:equipe"], version: null}
+      responses:
+        "200": {$ref: "#/components/responses/AssistantViewResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /assistants/{name}/overrides/{section}:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+      - name: section
+        in: path
+        required: true
+        schema: {type: string, enum: [models, mcp, auth]}
+    delete:
+      operationId: removeAssistantOverride
+      tags: [admin-assistants]
+      summary: "Voltar ao que o YAML define"
+      x-en-summary: "Go back to what the YAML defines"
+      x-axon-scopes: [admin]
+      parameters:
+        - name: version
+          in: query
+          required: true
+          schema: {type: integer}
+      responses:
+        "200": {$ref: "#/components/responses/AssistantViewResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /assistants/{name}/history:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    get:
+      operationId: getAssistantHistory
+      tags: [admin-assistants]
+      summary: "Histórico das sobreposições"
+      x-en-summary: "Override history"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "Quem mudou o quê, e quando."
+          x-en: "Who changed what, and when."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        section: {type: string, enum: [models, mcp, auth]}
+                        action: {type: string}
+                        payload: {type: [object, "null"]}
+                        version: {type: integer}
+                        actor: {type: string}
+                        at: {$ref: "#/components/schemas/Timestamp"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /assistants/{name}/models/check:
+    parameters:
+      - $ref: "#/components/parameters/NamePath"
+    post:
+      operationId: checkAssistantModel
+      tags: [admin-assistants]
+      summary: "Testar um modelo"
+      x-en-summary: "Test a model"
+      description: "Pergunta ao roteador de modelos se o modelo responde, antes de gravar a sobreposição."
+      x-en-description: "Asks the model router whether the model answers, before saving the override."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role, model]
+              properties:
+                role: {type: string, example: generation}
+                model: {type: string, example: openrouter/openai/gpt-4.1-mini}
+      responses:
+        "200":
+          description: "O resultado."
+          x-en: "The result."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: {type: boolean}
+                  detail: {type: [string, "null"]}
+                  latency_ms: {type: [integer, "null"]}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /providers:
+    get:
+      operationId: listProviders
+      tags: [admin-assistants]
+      summary: "Listar os providers de modelo"
+      x-en-summary: "List model providers"
+      description: "Cada provider registrado, se está pronto e se informa o custo de cada chamada."
+      x-en-description: "Each registered provider, whether it is ready and whether it reports the cost of each call."
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "Os providers."
+          x-en: "The providers."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: {type: string, example: openrouter}
+                        ready: {type: boolean}
+                        detail: {type: [string, "null"]}
+                        reports_cost: {type: boolean}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /usage:
+    get:
+      operationId: getUsage
+      tags: [admin-usage]
+      summary: "Uso e custo"
+      x-en-summary: "Usage and cost"
+      description: |
+        Chamadas, requisições, tokens e custo por modelo ou por Assistant, no total e por dia. O custo é o que o
+        provider informou mais, pela tabela de preços, os tokens das chamadas sem custo informado. Valores monetários em
+        texto decimal.
+      x-en-description: |
+        Calls, requests, tokens and cost per model or per Assistant, in total and per day. Cost is what the provider
+        reported plus, from the price table, the tokens of calls without a reported cost. Money values as decimal text.
+      x-axon-scopes: [admin]
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Tz"
+        - $ref: "#/components/parameters/By"
+        - $ref: "#/components/parameters/Origin"
+      responses:
+        "200":
+          description: "O relatório."
+          x-en: "The report."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/UsageReport"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /impact:
+    get:
+      operationId: getImpact
+      tags: [admin-usage]
+      summary: "Impacto ambiental"
+      x-en-summary: "Environmental impact"
+      description: |
+        Energia, emissões, recursos abióticos, energia primária e água estimados por resposta (EcoLogits), com mínimo,
+        máximo e média, cobertura da estimativa e o período anterior.
+      x-en-description: |
+        Energy, emissions, abiotic resources, primary energy and water estimated per response (EcoLogits), with minimum,
+        maximum and mean, estimate coverage and the previous period.
+      x-axon-scopes: [admin]
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Tz"
+        - name: grain
+          in: query
+          schema: {type: string, enum: [day, week, month, quarter, semester], default: day}
+        - $ref: "#/components/parameters/By"
+        - $ref: "#/components/parameters/Origin"
+      responses:
+        "200":
+          description: "O relatório (`enabled false` com a estimativa desligada)."
+          x-en: "The report (`enabled false` when estimation is off)."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImpactReport"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /prices:
+    get:
+      operationId: listPrices
+      tags: [admin-usage]
+      summary: "Listar os preços"
+      x-en-summary: "List prices"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "Os preços, com a vigência."
+          x-en: "Prices, with their validity."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Price"}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      operationId: createPrice
+      tags: [admin-usage]
+      summary: "Lançar um preço"
+      x-en-summary: "Add a price"
+      description: "Preço por milhão de tokens, a partir de um dia. Provider que informa o custo não aceita preço (422)."
+      x-en-description: "Price per million tokens, from a given day. A provider that reports cost takes no price (422)."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, model, input, output, effective_from]
+              properties:
+                provider: {type: string}
+                model: {type: string}
+                input: {$ref: "#/components/schemas/Decimal"}
+                output: {$ref: "#/components/schemas/Decimal"}
+                effective_from: {type: string, format: date}
+            example: {provider: openai, model: gpt-4.1-mini, input: "0.40", output: "1.60", effective_from: "2026-11-01"}
+      responses:
+        "201":
+          description: "O preço."
+          x-en: "The price."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Price"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /prices/unpriced:
+    get:
+      operationId: listUnpricedModels
+      tags: [admin-usage]
+      summary: "Modelos sem preço"
+      x-en-summary: "Models without a price"
+      x-axon-scopes: [admin]
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: "Modelos com tokens sem custo informado nem preço vigente."
+          x-en: "Models with tokens that have neither a reported cost nor a current price."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {type: string}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /observability:
+    get:
+      operationId: getObservability
+      tags: [admin-observability]
+      summary: "Ler os destinos do trace"
+      x-en-summary: "Read the trace destinations"
+      x-axon-scopes: [admin]
+      responses:
+        "200": {$ref: "#/components/responses/ObservabilityResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /observability/langfuse:
+    put:
+      operationId: updateLangfuse
+      tags: [admin-observability]
+      summary: "Configurar o Langfuse"
+      x-en-summary: "Configure Langfuse"
+      description: "O segredo é selado pela chave mestra e nunca volta numa resposta."
+      x-en-description: "The secret is sealed by the master key and never comes back in a response."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                enabled: {type: boolean}
+                host: {type: string, format: uri}
+                public_key: {type: string}
+                secret_key: {type: string, writeOnly: true}
+                version: {type: [integer, "null"]}
+      responses:
+        "200": {$ref: "#/components/responses/ObservabilityResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /observability/capture:
+    put:
+      operationId: updateCapture
+      tags: [admin-observability]
+      summary: "Ligar a captura de prompt e resposta"
+      x-en-summary: "Turn prompt and response capture on"
+      description: "Ligar exige `acknowledged true`. O conteúdo só vai a destinos que o aceitam, nunca ao JSONL."
+      x-en-description: "Turning it on requires `acknowledged true`. Content only goes to destinations that accept it, never to JSONL."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, version]
+              properties:
+                enabled: {type: boolean}
+                acknowledged: {type: boolean}
+                version: {type: [integer, "null"]}
+      responses:
+        "200": {$ref: "#/components/responses/ObservabilityResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /observability/langfuse/test:
+    post:
+      operationId: testLangfuse
+      tags: [admin-observability]
+      summary: "Testar a conexão com o Langfuse"
+      x-en-summary: "Test the Langfuse connection"
+      x-axon-scopes: [admin]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                host: {type: string}
+                public_key: {type: string}
+                secret_key: {type: string, writeOnly: true}
+      responses:
+        "200":
+          description: "O resultado."
+          x-en: "The result."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  detail: {type: [string, "null"]}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /users:
+    get:
+      operationId: listUsers
+      tags: [admin-access]
+      summary: "Listar as contas"
+      x-en-summary: "List accounts"
+      x-axon-scopes: [admin, users]
+      parameters:
+        - name: query
+          in: query
+          description: "Parte do usuário, do nome ou do e-mail."
+          x-en: "Part of the username, name or e-mail."
+          schema: {type: string}
+        - name: state
+          in: query
+          schema: {type: string, enum: [active, disabled, all], default: active}
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: "Uma página."
+          x-en: "One page."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Account"}}
+                  next_cursor: {type: [string, "null"]}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+    post:
+      operationId: createUser
+      tags: [admin-access]
+      summary: "Criar uma conta"
+      x-en-summary: "Create an account"
+      description: "A senha temporária aparece só nesta resposta; a pessoa a troca no primeiro login."
+      x-en-description: "The temporary password appears only in this response; the person changes it on first login."
+      x-axon-scopes: [admin, users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, name]
+              properties:
+                username: {type: string}
+                email: {type: string, format: email}
+                name: {type: string}
+                groups: {type: array, items: {type: string}}
+                google_only: {type: boolean, default: false}
+      responses:
+        "201": {$ref: "#/components/responses/IssuedPasswordResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /users/{username}:
+    parameters:
+      - $ref: "#/components/parameters/UsernamePath"
+    get:
+      operationId: getUser
+      tags: [admin-access]
+      summary: "Ler uma conta"
+      x-en-summary: "Read an account"
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    patch:
+      operationId: updateUser
+      tags: [admin-access]
+      summary: "Atualizar uma conta"
+      x-en-summary: "Update an account"
+      x-axon-scopes: [admin, users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                email: {type: string, format: email}
+                name: {type: string}
+                groups: {type: array, items: {type: string}}
+                version: {type: integer}
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+    delete:
+      operationId: deleteUser
+      tags: [admin-access]
+      summary: "Apagar uma conta"
+      x-en-summary: "Delete an account"
+      description: |
+        Apaga os dados da pessoa em todos os módulos (Assistants e chaves dela, servidores MCP, conversas e imagens) e
+        troca por um pseudônimo o que precisa ficar (autoria e auditoria). Se um módulo falha, a conta fica em
+        apagamento e a resposta é 503 com o relatório parcial; repetir retoma.
+      x-en-description: |
+        Erases the person's data in every module (their Assistants and keys, MCP servers, conversations and images) and
+        replaces with a pseudonym what has to stay (authorship and audit). If a module fails, the account stays in
+        deletion and the response is a 503 with the partial report; repeating resumes.
+      x-axon-scopes: [admin, users]
+      responses:
+        "200":
+          description: "O relatório do apagamento."
+          x-en: "The deletion report."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DeletionReport"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+        "503":
+          description: "Apagamento incompleto (`deletion_incomplete`), com `Retry-After` e o relatório em `report`."
+          x-en: "Incomplete deletion (`deletion_incomplete`), with `Retry-After` and the report in `report`."
+          headers: {Retry-After: {$ref: "#/components/headers/RetryAfter"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /users/{username}/password:
+    parameters:
+      - $ref: "#/components/parameters/UsernamePath"
+    post:
+      operationId: resetUserPassword
+      tags: [admin-access]
+      summary: "Gerar uma senha temporária"
+      x-en-summary: "Generate a temporary password"
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/IssuedPasswordResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /users/{username}/disable:
+    parameters:
+      - $ref: "#/components/parameters/UsernamePath"
+    post:
+      operationId: disableUser
+      tags: [admin-access]
+      summary: "Desativar uma conta"
+      x-en-summary: "Disable an account"
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /users/{username}/enable:
+    parameters:
+      - $ref: "#/components/parameters/UsernamePath"
+    post:
+      operationId: enableUser
+      tags: [admin-access]
+      summary: "Reativar uma conta"
+      x-en-summary: "Re-enable an account"
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /users/{username}/google:
+    parameters:
+      - $ref: "#/components/parameters/UsernamePath"
+    delete:
+      operationId: unlinkUserGoogle
+      tags: [admin-access]
+      summary: "Desvincular o Google"
+      x-en-summary: "Unlink Google"
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /users/{username}/groups/{group}:
+    parameters:
+      - $ref: "#/components/parameters/UsernamePath"
+      - $ref: "#/components/parameters/GroupPath"
+    put:
+      operationId: addUserToGroup
+      tags: [admin-access]
+      summary: "Pôr a conta num grupo"
+      x-en-summary: "Add the account to a group"
+      description: "Sem corpo. Idempotente."
+      x-en-description: "No body. Idempotent."
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+    delete:
+      operationId: removeUserFromGroup
+      tags: [admin-access]
+      summary: "Tirar a conta de um grupo"
+      x-en-summary: "Remove the account from a group"
+      description: "Sem corpo. Idempotente."
+      x-en-description: "No body. Idempotent."
+      x-axon-scopes: [admin, users]
+      responses:
+        "200": {$ref: "#/components/responses/AccountResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /groups:
+    get:
+      operationId: listGroups
+      tags: [admin-access]
+      summary: "Listar os grupos"
+      x-en-summary: "List groups"
+      x-axon-scopes: [admin, users]
+      responses:
+        "200":
+          description: "Os grupos e os membros ativos."
+          x-en: "Groups and their active members."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Group"}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      operationId: createGroup
+      tags: [admin-access]
+      summary: "Criar um grupo"
+      x-en-summary: "Create a group"
+      x-axon-scopes: [admin, users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, example: equipe}
+      responses:
+        "201":
+          description: "O grupo."
+          x-en: "The group."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Group"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /groups/{name}:
+    parameters:
+      - $ref: "#/components/parameters/GroupNamePath"
+    delete:
+      operationId: deleteGroup
+      tags: [admin-access]
+      summary: "Apagar um grupo"
+      x-en-summary: "Delete a group"
+      x-axon-scopes: [admin, users]
+      responses:
+        "204":
+          description: "Apagado."
+          x-en: "Deleted."
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /groups/{name}/members:
+    parameters:
+      - $ref: "#/components/parameters/GroupNamePath"
+    put:
+      operationId: setGroupMembers
+      tags: [admin-access]
+      summary: "Definir os membros de um grupo"
+      x-en-summary: "Set a group's members"
+      x-axon-scopes: [admin, users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usernames]
+              properties:
+                usernames: {type: array, items: {type: string}}
+      responses:
+        "200":
+          description: "O grupo."
+          x-en: "The group."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Group"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /login-settings:
+    get:
+      operationId: getLoginSettings
+      tags: [admin-access]
+      summary: "Ler o login"
+      x-en-summary: "Read login settings"
+      x-axon-scopes: [admin]
+      responses:
+        "200": {$ref: "#/components/responses/LoginSettingsResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    put:
+      operationId: updateLoginSettings
+      tags: [admin-access]
+      summary: "Ligar o login com o Google"
+      x-en-summary: "Turn on Google login"
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [google_enabled, version]
+              properties:
+                google_enabled: {type: boolean}
+                version: {type: [integer, "null"]}
+      responses:
+        "200": {$ref: "#/components/responses/LoginSettingsResponse"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+  /keys:
+    get:
+      operationId: listAdminApiKeys
+      tags: [admin-access]
+      summary: "Listar as chaves de API"
+      x-en-summary: "List API keys"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "As chaves, sem o segredo nem o hash."
+          x-en: "The keys, without the secret or the hash."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKeyList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+    post:
+      operationId: issueAdminApiKey
+      tags: [admin-access]
+      summary: "Emitir uma chave de API"
+      x-en-summary: "Issue an API key"
+      description: "A chave em claro aparece só nesta resposta. Escopos `inference` e `users`; `admin` só pela CLI."
+      x-en-description: "The plain key appears only in this response. Scopes `inference` and `users`; `admin` only through the CLI."
+      x-axon-scopes: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ApiKeyRequest"}
+      responses:
+        "201":
+          description: "A chave, com `key` em claro uma vez."
+          x-en: "The key, with the plain `key` once."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKeyIssued"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /keys/{key_id}:
+    parameters:
+      - $ref: "#/components/parameters/KeyIdPath"
+    delete:
+      operationId: revokeAdminApiKey
+      tags: [admin-access]
+      summary: "Revogar uma chave de API"
+      x-en-summary: "Revoke an API key"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "A chave, com `revoked_at`."
+          x-en: "The key, with `revoked_at`."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKey"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+  /keys/{key_id}/rotate:
+    parameters:
+      - $ref: "#/components/parameters/KeyIdPath"
+    post:
+      operationId: rotateApiKey
+      tags: [admin-access]
+      summary: "Rotacionar o segredo de uma chave"
+      x-en-summary: "Rotate a key's secret"
+      description: "Mesmo `key_id`, segredo novo; o anterior deixa de valer na hora."
+      x-en-description: "Same `key_id`, new secret; the previous one stops working immediately."
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "A chave, com o segredo novo em `key`."
+          x-en: "The key, with the new secret in `key`."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiKeyIssued"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Unprocessable"}
+  /health:
+    get:
+      operationId: getAdminHealth
+      tags: [admin-session]
+      summary: "Saúde da instalação"
+      x-en-summary: "Installation health"
+      x-axon-scopes: [admin]
+      responses:
+        "200":
+          description: "A saúde agregada."
+          x-en: "Aggregated health."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "503":
+          description: "Algum item crítico falhou."
+          x-en: "Some critical item failed."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+components:
+  responses:
+    AssistantViewResponse:
+      description: "A visão do Assistant depois da mudança."
+      x-en: "The Assistant view after the change."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/AssistantView"}
+    ObservabilityResponse:
+      description: "A configuração dos destinos, sem segredos."
+      x-en: "Destination settings, without secrets."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ObservabilityView"}
+    AccountResponse:
+      description: "A conta."
+      x-en: "The account."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Account"}
+    IssuedPasswordResponse:
+      description: "A conta e a senha temporária, que só aparece aqui."
+      x-en: "The account and the temporary password, which only appears here."
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              account: {$ref: "#/components/schemas/Account"}
+              temporary_password: {type: string}
+    LoginSettingsResponse:
+      description: "O login."
+      x-en: "Login settings."
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              google_enabled: {type: boolean}
+              google_source: {type: string}
+              google_configured: {type: boolean}
+              google_redirect_uri: {type: [string, "null"]}
+              google_client_id: {type: [string, "null"]}
+              google_hosted_domain: {type: [string, "null"]}
+              version: {type: [integer, "null"]}
+  schemas:
+    AssistantSections:
+      type: object
+      properties:
+        models: {type: object, additionalProperties: {type: string}}
+        mcp:
+          type: object
+          properties:
+            aliases: {type: array, items: {type: string}}
+            allowed: {type: array, items: {type: string}}
+            write: {type: array, items: {type: string}}
+        auth:
+          type: object
+          properties:
+            schemes: {type: array, items: {type: string}}
+            allow: {type: array, items: {type: string}}
+    AssistantView:
+      type: object
+      description: "O que o YAML define (`yaml`), o que a console sobrepôs (`overrides`) e o que vale (`effective`)."
+      x-en: "What the YAML defines (`yaml`), what the console overrode (`overrides`) and what applies (`effective`)."
+      properties:
+        name: {type: string}
+        description: {type: [string, "null"]}
+        visibility: {type: string, enum: [public, private]}
+        flow: {type: string, enum: [chat, agentic, rag_first]}
+        status:
+          type: object
+          properties:
+            available: {type: boolean}
+            reasons: {type: array, items: {type: string}}
+        overridable: {type: array, items: {type: string, enum: [models, mcp, auth]}}
+        required_roles: {type: array, items: {type: string}}
+        allow: {type: array, items: {type: string}, description: Allowlist de modelos., x-en: Model allowlist.}
+        yaml: {$ref: "#/components/schemas/AssistantSections"}
+        overrides:
+          type: array
+          items:
+            type: object
+            properties:
+              section: {type: string, enum: [models, mcp, auth]}
+              state: {type: string, enum: [active, inactive]}
+              reason: {type: [string, "null"]}
+              version: {type: integer}
+              updated_by: {type: string}
+              updated_at: {$ref: "#/components/schemas/Timestamp"}
+              payload: {type: object}
+        effective: {$ref: "#/components/schemas/AssistantSections"}
+    UsageRow:
+      type: object
+      properties:
+        key: {type: string, example: openrouter/openai/gpt-4.1-mini}
+        calls: {type: integer}
+        requests: {type: integer}
+        input_tokens: {type: integer}
+        output_tokens: {type: integer}
+        cost: {oneOf: [{$ref: "#/components/schemas/Decimal"}, {type: "null"}]}
+        reported_cost: {oneOf: [{$ref: "#/components/schemas/Decimal"}, {type: "null"}]}
+        priced: {type: boolean}
+    UsageReport:
+      type: object
+      properties:
+        query: {type: object}
+        currency: {const: USD}
+        totals: {type: array, items: {$ref: "#/components/schemas/UsageRow"}}
+        total_cost: {$ref: "#/components/schemas/Decimal"}
+        incomplete: {type: boolean, description: Há tokens sem custo informado nem preço., x-en: Some tokens have neither a reported cost nor a price.}
+        previous_total_cost: {oneOf: [{$ref: "#/components/schemas/Decimal"}, {type: "null"}]}
+        days:
+          type: array
+          items:
+            type: object
+            properties:
+              day: {type: string, format: date}
+              requests: {type: integer}
+              rows: {type: array, items: {$ref: "#/components/schemas/UsageRow"}}
+    Price:
+      type: object
+      properties:
+        provider: {type: string}
+        model: {type: string}
+        input: {$ref: "#/components/schemas/Decimal"}
+        output: {$ref: "#/components/schemas/Decimal"}
+        effective_from: {type: string, format: date}
+        state: {type: string}
+        created_by: {type: string}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+    ImpactRange:
+      type: object
+      properties:
+        min: {$ref: "#/components/schemas/Decimal"}
+        max: {$ref: "#/components/schemas/Decimal"}
+        mean: {$ref: "#/components/schemas/Decimal"}
+    ImpactMetrics:
+      type: object
+      description: |
+        `energy_kwh`, `gwp_kgco2eq`, `adpe_kgsbeq`, `pe_mj`, `wcf_l` e as fases de uso e fabricação de GWP, ADPe e PE.
+      x-en: |
+        `energy_kwh`, `gwp_kgco2eq`, `adpe_kgsbeq`, `pe_mj`, `wcf_l` and the usage and embodied phases of GWP, ADPe and
+        PE.
+      additionalProperties: {$ref: "#/components/schemas/ImpactRange"}
+    ImpactReport:
+      type: object
+      properties:
+        enabled: {type: boolean}
+        query: {type: object}
+        method:
+          type: object
+          properties:
+            ecologits_version: {type: [string, "null"]}
+            tree_kg_co2e: {$ref: "#/components/schemas/Decimal"}
+            tree_years: {type: integer}
+        clipped_from: {type: [string, "null"], format: date}
+        totals: {type: [object, "null"]}
+        previous_totals: {type: [object, "null"]}
+        buckets: {type: array, items: {type: object}}
+        rows: {type: array, items: {type: object}}
+    ObservabilityView:
+      type: object
+      properties:
+        langfuse:
+          type: object
+          properties:
+            enabled: {type: boolean}
+            host: {type: [string, "null"]}
+            public_key: {type: [string, "null"]}
+            secret_set: {type: boolean}
+            sources: {type: object, additionalProperties: {type: string, enum: [installation, console, default]}}
+        capture_content: {type: boolean}
+        capture_source: {type: string, enum: [installation, console, default]}
+        version: {type: [integer, "null"]}
+        health:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              state: {type: string}
+              dropped_24h: {type: integer}
+              last_error: {type: [string, "null"]}
+              last_sent_at: {type: [string, "null"], format: date-time}
+    Account:
+      type: object
+      properties:
+        id: {type: string}
+        username: {type: string}
+        email: {type: [string, "null"]}
+        name: {type: string}
+        groups: {type: array, items: {type: string}}
+        active: {type: boolean}
+        temporary_password: {type: boolean, description: A senha atual é temporária., x-en: The current password is temporary.}
+        has_password: {type: boolean}
+        google_linked: {type: boolean}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_by: {type: [string, "null"]}
+        last_login_at: {type: [string, "null"], format: date-time}
+        version: {type: integer}
+        deleting: {type: boolean}
+    Group:
+      type: object
+      properties:
+        name: {type: string}
+        members: {type: array, items: {type: string}}
+        protected: {type: boolean}
+    DeletionReport:
+      type: object
+      description: "Nunca traz o pseudônimo."
+      x-en: "Never carries the pseudonym."
+      properties:
+        username: {type: string}
+        complete: {type: boolean}
+        identity: {type: object, additionalProperties: {type: integer}}
+        modules:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              counts: {type: object, additionalProperties: {type: integer}}
+              warnings: {type: array, items: {type: string}}
+              failed: {type: boolean}

@@ -1,0 +1,392 @@
+# Base do documento OpenAPI da 008 (ADR-066). Os outros arquivos desta pasta são fragmentos: cada um declara os prefixos
+# em que as rotas dele são montadas, e `openapi.py` os junta. Escrito à mão e conferido contra a app montada por
+# `tests/http/contract/test_openapi_document.py`: rota nova sem documento, ou documento sem rota, falha a suíte.
+#
+# Convenções:
+# - `description`/`summary` em pt-BR; `x-en` traz o mesmo texto em inglês para o site bilíngue.
+# - `x-axon-scopes`: os escopos de chave de API que alcançam a operação (ADR-057), iguais aos de `http/domain/scopes.py`.
+# - `x-axon-surface`: `public`, `private` ou `admin`, posto pelo carregador a partir do prefixo.
+openapi: 3.1.0
+info:
+  title: Axon
+  summary: "API da plataforma Axon, compatível com a da OpenAI."
+  x-en-summary: "Axon platform API, compatible with OpenAI's."
+  description: |
+    A API do Axon tem três superfícies, os mesmos formatos em prefixos diferentes:
+
+    - `/v1`, a **pública**: as pessoas, com o token OIDC do provedor de identidade da instalação.
+    - `/private/v1`, a **privada**: sistemas, com chave de API (`axn_<id>_<segredo>`).
+    - `/admin/v1`, a de **administração**: o grupo de administração, com o token da console ou com chave de escopo `admin`.
+
+    O chat completions segue o formato da OpenAI: um SDK oficial conversa sem adaptação. O que a OpenAI não tem onde
+    dizer vai no campo extra `x_axon`, que clientes compatíveis ignoram.
+  x-en-description: |
+    The Axon API has three surfaces, the same formats under different prefixes:
+
+    - `/v1`, the **public** one: people, with an OIDC token from the installation's identity provider.
+    - `/private/v1`, the **private** one: systems, with an API key (`axn_<id>_<secret>`).
+    - `/admin/v1`, the **administration** one: the administrators group, with a console token or a key with the `admin`
+      scope.
+
+    Chat completions follows OpenAI's format: an official SDK talks to it unchanged. What OpenAI has no place for goes in
+    the extra `x_axon` field, which compatible clients ignore.
+  license:
+    name: MIT
+    identifier: MIT
+  version: "0.0.0"
+servers:
+  - url: http://localhost:8000
+    description: "Instalação local (`axon serve`)"
+    x-en: "Local installation (`axon serve`)"
+tags:
+  - name: chat
+    x-title: "Chat"
+    x-en-title: "Chat"
+    description: "Conversar com um Assistant, com e sem streaming."
+    x-en: "Talk to an Assistant, streaming or not."
+  - name: models
+    x-title: "Modelos"
+    x-en-title: "Models"
+    description: "Os Assistants que quem chama pode usar."
+    x-en: "The Assistants the caller can use."
+  - name: conversations
+    x-title: "Conversas"
+    x-en-title: "Conversations"
+    description: "Conversas guardadas no servidor."
+    x-en: "Conversations stored on the server."
+  - name: user-assistants
+    x-title: "Assistants de usuário"
+    x-en-title: "User Assistants"
+    description: "Assistants que cada pessoa cria para si, dentro da política do grupo."
+    x-en: "Assistants each person creates for themselves, within their group's policy."
+  - name: user-mcp
+    x-title: "MCP de usuário"
+    x-en-title: "User MCP"
+    description: "Servidores MCP de cada pessoa (sempre `https`, sem credencial)."
+    x-en: "Each person's MCP servers (always `https`, no credential)."
+  - name: operation
+    x-title: "Operação"
+    x-en-title: "Operation"
+    description: "Packs, chaves de API e saúde, para quem opera a instalação."
+    x-en: "Packs, API keys and health, for whoever runs the installation."
+  - name: mcp
+    x-title: "MCP globais"
+    x-en-title: "Global MCP"
+    description: "Servidores MCP globais, com política por servidor e credencial por referência."
+    x-en: "Global MCP servers, with a policy per server and credentials by reference."
+  - name: admin-session
+    x-title: "Sessão e saúde"
+    x-en-title: "Session and health"
+    description: "Quem está na console e a marca da instalação."
+    x-en: "Who is using the console and the installation's branding."
+  - name: admin-assistants
+    x-title: "Assistants de sistema"
+    x-en-title: "System Assistants"
+    description: "Assistants de sistema e o que a console pode sobrepor dentro do que o deploy permite."
+    x-en: "System Assistants and what the console may override within what the deployment allows."
+  - name: admin-usage
+    x-title: "Uso, custo e impacto"
+    x-en-title: "Usage, cost and impact"
+    description: "Uso, custo, preços e impacto ambiental."
+    x-en: "Usage, cost, prices and environmental impact."
+  - name: admin-observability
+    x-title: "Observabilidade"
+    x-en-title: "Observability"
+    description: "Langfuse e captura de prompt e resposta."
+    x-en: "Langfuse and prompt and response capture."
+  - name: admin-access
+    x-title: "Acesso"
+    x-en-title: "Access"
+    description: "Contas, grupos, login e chaves de API."
+    x-en: "Accounts, groups, login and API keys."
+x-tagGroups:
+  - name: Inferência
+    x-en: "Inference"
+    tags: [chat, models, conversations]
+  - name: Do usuário
+    x-en: "Per user"
+    tags: [user-assistants, user-mcp]
+  - name: Operação
+    x-en: "Operation"
+    tags: [operation, mcp]
+  - name: Administração
+    x-en: "Administration"
+    tags: [admin-session, admin-assistants, admin-usage, admin-observability, admin-access]
+components:
+  securitySchemes:
+    oidc:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access token OIDC do provedor de identidade da instalação (audiência `axon`; `axon-admin` para a console).
+        Descoberta em `/.well-known/openid-configuration`.
+      x-en: |
+        OIDC access token from the installation's identity provider (audience `axon`; `axon-admin` for the console).
+        Discovery at `/.well-known/openid-configuration`.
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: axn_<key_id>_<segredo>
+      description: "Chave de API emitida pela CLI (`axon keys create`) ou pela administração. Só o hash é guardado."
+      x-en: "API key issued by the CLI (`axon keys create`) or by the administration API. Only its hash is stored."
+  headers:
+    RequestId:
+      description: "Identificador da requisição, o mesmo do trace."
+      x-en: "Request identifier, the same one used in the trace."
+      schema: {type: string, example: req_01JD7Q4X3S}
+    ConversationId:
+      description: "Conversa criada ou continuada por esta resposta."
+      x-en: "Conversation created or continued by this response."
+      schema: {type: string}
+    RetryAfter:
+      description: "Segundos até valer tentar de novo."
+      x-en: "Seconds until it is worth trying again."
+      schema: {type: integer, minimum: 1}
+    ShouldRetry:
+      description: |
+        Sempre `false` na falha de execução: o SDK da OpenAI repete 5xx sozinho, e a repetição rodaria o loop de novo,
+        inclusive ferramentas de escrita.
+      x-en: |
+        Always `false` on an execution failure: OpenAI's SDK retries 5xx on its own, and a retry would run the loop
+        again, write tools included.
+      schema: {type: string, const: "false"}
+  parameters:
+    StoreHeader:
+      name: x-axon-store
+      in: header
+      description: "`false` torna efêmero o pedido sem `conversation_id`: nada é gravado."
+      x-en: "`false` makes a request without `conversation_id` ephemeral: nothing is stored."
+      schema: {type: string, enum: ["true", "false"], default: "true"}
+    ProgressHeader:
+      name: x-axon-progress
+      in: header
+      description: |
+        Como o progresso sai no streaming: `reasoning` (uma linha por etapa em `delta.reasoning_content`, até o primeiro
+        texto) ou `status` (eventos `status` do Open WebUI, uma timeline com o desfecho e o tempo de cada etapa).
+      x-en: |
+        How progress is streamed: `reasoning` (one line per step in `delta.reasoning_content`, until the first text) or
+        `status` (Open WebUI `status` events, a timeline with each step's outcome and duration).
+      schema: {type: string, enum: [reasoning, status], default: reasoning}
+    CitationsHeader:
+      name: x-axon-citations
+      in: header
+      description: "`sources` manda cada citação como evento `source` do Open WebUI, com o link do original."
+      x-en: "`sources` sends each citation as an Open WebUI `source` event, linking to the original."
+      schema: {type: string, enum: [none, sources], default: none}
+    ChartsHeader:
+      name: x-axon-charts
+      in: header
+      description: "`embeds` manda cada gráfico como evento `embeds` do Open WebUI (uma página por gráfico)."
+      x-en: "`embeds` sends each chart as an Open WebUI `embeds` event (one page per chart)."
+      schema: {type: string, enum: [none, embeds], default: none}
+    McpAuthorizationHeader:
+      name: X-Axon-MCP-Authorization
+      in: header
+      description: |
+        Autorização repassada ao servidor MCP delegado do Assistant (ADR-055). Só na superfície privada, com
+        `x-axon-store: false` e sem `conversation_id`.
+      x-en: |
+        Authorization forwarded to the Assistant's delegated MCP server (ADR-055). Private surface only, with
+        `x-axon-store: false` and no `conversation_id`.
+      schema: {type: string}
+    ConversationIdPath:
+      name: conversation_id
+      in: path
+      required: true
+      schema: {type: string}
+    AttachmentIdPath:
+      name: attachment_id
+      in: path
+      required: true
+      schema: {type: string, pattern: "^img-[0-9a-f]{12}$"}
+    NamePath:
+      name: name
+      in: path
+      required: true
+      description: "Nome do Assistant (o `~` dos de usuário é opcional no caminho)."
+      x-en: "Assistant name (the `~` of user Assistants is optional in the path)."
+      schema: {type: string}
+    AliasPath:
+      name: alias
+      in: path
+      required: true
+      description: "Alias do servidor MCP."
+      x-en: "MCP server alias."
+      schema: {type: string}
+    KeyIdPath:
+      name: key_id
+      in: path
+      required: true
+      schema: {type: string, pattern: "^[0-9a-f]{16}$"}
+    UsernamePath:
+      name: username
+      in: path
+      required: true
+      schema: {type: string}
+    GroupPath:
+      name: group
+      in: path
+      required: true
+      schema: {type: string}
+    GroupNamePath:
+      name: name
+      in: path
+      required: true
+      description: "Nome do grupo."
+      x-en: "Group name."
+      schema: {type: string}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+    Cursor:
+      name: cursor
+      in: query
+      description: "Cursor opaco devolvido em `next_cursor`."
+      x-en: "Opaque cursor returned in `next_cursor`."
+      schema: {type: string}
+    From:
+      name: from
+      in: query
+      description: "Primeiro dia (padrão, 30 dias atrás no fuso)."
+      x-en: "First day (default, 30 days ago in the time zone)."
+      schema: {type: string, format: date}
+    To:
+      name: to
+      in: query
+      description: "Último dia, inclusive."
+      x-en: "Last day, inclusive."
+      schema: {type: string, format: date}
+    Tz:
+      name: tz
+      in: query
+      description: "Fuso IANA (padrão, `AXON_USAGE_TIMEZONE`)."
+      x-en: "IANA time zone (default, `AXON_USAGE_TIMEZONE`)."
+      schema: {type: string, example: America/Sao_Paulo}
+    By:
+      name: by
+      in: query
+      schema: {type: string, enum: [model, assistant], default: model}
+    Origin:
+      name: origin
+      in: query
+      description: "`production` (conversas) ou `evaluation` (o harness de avaliação)."
+      x-en: "`production` (conversations) or `evaluation` (the evaluation harness)."
+      schema: {type: string, enum: [production, evaluation], default: production}
+  responses:
+    BadRequest:
+      description: "Pedido inválido; `param` nomeia o campo."
+      x-en: "Invalid request; `param` names the field."
+      headers: {X-Request-Id: {$ref: "#/components/headers/RequestId"}}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          example:
+            error: {message: "campo 'tools' não é aceito", type: invalid_request_error, param: tools, code: widening_field}
+    Unauthorized:
+      description: "Credencial ausente, inválida, vencida ou de outra superfície."
+      x-en: "Missing, invalid or expired credential, or one for another surface."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          example:
+            error: {message: credencial inválida, type: authentication_error, param: null, code: invalid_credential}
+    NotFound:
+      description: |
+        Inexistente **ou** não autorizado, com o mesmo corpo: a API não revela o que existe para quem não pode ver.
+      x-en: |
+        Missing **or** not authorized, with the same body: the API does not reveal what exists to those who cannot see
+        it.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          example:
+            error: {message: recurso não encontrado, type: not_found_error, param: null, code: not_found}
+    Conflict:
+      description: "Conflito com o estado atual (nome repetido, versão desatualizada, entrada do arquivo do operador)."
+      x-en: "Conflict with the current state (repeated name, stale version, operator file entry)."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Forbidden:
+      description: |
+        Quem não administra tentou escrever no grupo de administração ou numa conta dele (`actor_not_allowed`).
+      x-en: |
+        A caller who does not administer tried to write to the administrators group or one of its accounts
+        (`actor_not_allowed`).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Unprocessable:
+      description: "Validação do módulo dono do recurso; `param` nomeia o campo."
+      x-en: "Validation by the module that owns the resource; `param` names the field."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          example:
+            error: {message: "escopo 'admin' só pela linha de comando", type: invalid_request_error, param: scopes, code: invalid_field}
+    AssistantUnavailable:
+      description: "Assistant autorizado mas indisponível (pack em erro, papel de modelo sem modelo…); motivos em `x_axon.reasons`."
+      x-en: "Authorized but unavailable Assistant (pack in error, model role without a model…); reasons in `x_axon.reasons`."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    RateLimited:
+      description: "Orçamento do par (pessoa, Assistant) esgotado na janela."
+      x-en: "Budget for the (person, Assistant) pair used up in the window."
+      headers: {Retry-After: {$ref: "#/components/headers/RetryAfter"}}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    TooLarge:
+      description: "Corpo acima de `AXON_MAX_REQUEST_BYTES`."
+      x-en: "Body above `AXON_MAX_REQUEST_BYTES`."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Overloaded:
+      description: "Vagas e fila cheias, ou espera na fila esgotada; nada rodou, repetir depois do `Retry-After` é seguro."
+      x-en: "Slots and queue full, or the queue wait ran out; nothing ran, retrying after `Retry-After` is safe."
+      headers: {Retry-After: {$ref: "#/components/headers/RetryAfter"}}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    StorageUnavailable:
+      description: "Armazenamento fora do ar (`storage_unavailable`)."
+      x-en: "Storage is down (`storage_unavailable`)."
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+  schemas:
+    Error:
+      type: object
+      description: "Envelope de erro da OpenAI."
+      x-en: "OpenAI's error envelope."
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [message, type, code]
+          properties:
+            message: {type: string}
+            type:
+              type: string
+              enum: [invalid_request_error, authentication_error, permission_error, not_found_error, conflict_error,
+                     dependency_error, rate_limit_error, api_error, server_error]
+            code: {type: string, example: not_found}
+            param: {type: [string, "null"]}
+            current_version: {type: integer, description: "No `version_conflict`, a versão atual.", x-en: "On `version_conflict`, the current version."}
+        x_axon:
+          type: object
+          properties:
+            reasons: {type: array, items: {type: string}}
+        report: {$ref: "#/components/schemas/DeletionReport"}
+    Timestamp:
+      type: string
+      format: date-time
+    Decimal:
+      type: string
+      pattern: "^-?[0-9]+(\\.[0-9]+)?$"
+      description: "Número decimal em texto, sem expoente."
+      x-en: "Decimal number as text, no exponent."
