@@ -23,6 +23,52 @@ const md = (s: string) => markdown(s);
 const route = (tag: string, anchor = "") => href(lang, "docs", `${tag}/${anchor ? `#${anchor}` : ""}`);
 const THEMES = { light: "github-light-high-contrast", dark: "github-dark-dimmed" } as const;
 
+const delegatedSamples = [
+  {
+    label: "curl",
+    lang: "bash",
+    code: `# ${pt ? "1. A chave do sistema (escopo keys) emite a chave de uma pessoa." : "1. The system's key (keys scope) issues a person's key."}
+curl ${BASE_URL}/admin/v1/keys \\
+  -H "Authorization: Bearer $AXON_SYSTEM_KEY" -H "Content-Type: application/json" \\
+  -d '{"subject": "user:gris/7f3a9c", "groups": ["gris"], "label": "7f3a9c"}'
+
+# ${pt ? "2. A pessoa conversa com a própria chave, sem guardar a conversa no Axon." : "2. The person chats with their own key, without storing the conversation in Axon."}
+curl ${BASE_URL}/private/v1/chat/completions \\
+  -H "Authorization: Bearer $PERSON_KEY" -H "Content-Type: application/json" -H "x-axon-store: false" \\
+  -d '{"model": "geral", "messages": [{"role": "user", "content": "Olá"}]}'
+
+# ${pt ? "3. O sistema lê o uso só das pessoas dele." : "3. The system reads the usage of its own people only."}
+curl "${BASE_URL}/admin/v1/usage?by=subject" -H "Authorization: Bearer $AXON_SYSTEM_KEY"`,
+  },
+  {
+    label: "Python",
+    lang: "python",
+    code: `import os
+
+import httpx
+from openai import OpenAI
+
+admin = httpx.Client(
+    base_url="${BASE_URL}/admin/v1",
+    headers={"Authorization": f"Bearer {os.environ['AXON_SYSTEM_KEY']}"},
+)
+
+# ${pt ? "Uma chave por pessoa, com um id opaco (nunca o e-mail: ele aparece no uso)." : "One key per person, with an opaque id (never the e-mail: it shows up in the usage)."}
+issued = admin.post("/keys", json={"subject": "user:gris/7f3a9c", "groups": ["gris"]}).json()
+
+person = OpenAI(base_url="${BASE_URL}/private/v1", api_key=issued["key"])
+answer = person.chat.completions.create(
+    model="geral",
+    messages=[{"role": "user", "content": "Olá"}],
+    extra_headers={"x-axon-store": "false"},
+)
+print(answer.model_extra["x_axon"]["usage"])  # ${pt ? "tokens e custo desta resposta" : "tokens and cost of this answer"}
+
+# ${pt ? "Revogar quando a pessoa sai." : "Revoke when the person leaves."}
+admin.delete(f"/keys/{issued['key_id']}")`,
+  },
+];
+
 const oidc = oidcSequence(lang);
 const key = apiKeySequence(lang);
 const chat = chatSequence(lang);
@@ -198,7 +244,7 @@ curl ${BASE_URL}/private/v1/models -H "Authorization: Bearer $AXON_API_KEY"`,
                   </tr>
                   <tr>
                     <td><code>/admin/v1</code></td>
-                    <td>{pt ? "token da console (axon-admin) ou chave com escopo admin" : "console token (axon-admin) or key with the admin scope"}</td>
+                    <td>{pt ? "token da console (axon-admin) ou chave com escopo admin; users e keys, nas rotas deles" : "console token (axon-admin) or key with the admin scope; users and keys, on their routes"}</td>
                     <td>{pt ? "a console e a automação da administração" : "the console and administration automation"}</td>
                   </tr>
                 </tbody>
@@ -221,11 +267,23 @@ curl ${BASE_URL}/private/v1/models -H "Authorization: Bearer $AXON_API_KEY"`,
             <Fragment
               set:html={md(
                 pt
-                  ? "A chave `axn_<id>_<segredo>` aparece uma vez, na emissão ou na rotação; a plataforma guarda só o hash. Cada chave tem escopos: `inference` conversa, `users` gerencia contas e grupos, `admin` administra junto com o grupo de administração, e só a linha de comando concede `admin`."
-                  : "The `axn_<id>_<secret>` key shows once, at issue or rotation; the platform only stores its hash. Each key has scopes: `inference` chats, `users` manages accounts and groups, `admin` administers together with the administrators group, and only the command line grants `admin`.",
+                  ? "A chave `axn_<id>_<segredo>` aparece uma vez, na emissão ou na rotação; a plataforma guarda só o hash. Cada chave tem escopos: `inference` conversa, `users` gerencia contas e grupos, `keys` emite as chaves delegadas de um sistema (abaixo), `admin` administra junto com o grupo de administração, e só a linha de comando concede `admin`."
+                  : "The `axn_<id>_<secret>` key shows once, at issue or rotation; the platform only stores its hash. Each key has scopes: `inference` chats, `users` manages accounts and groups, `keys` issues a system's delegated keys (below), `admin` administers together with the administrators group, and only the command line grants `admin`.",
               )}
             />
             <Sequence {...key} />
+          </section>
+          <section>
+            <h2>{pt ? "Um sistema que emite as chaves das pessoas dele" : "A system that issues its people's keys"}</h2>
+            <Fragment
+              set:html={md(
+                pt
+                  ? "Um sistema com login próprio pode dar a cada pessoa uma chave do Axon sem administrar a instalação. A chave do sistema, `svc:<nome>`, recebe o escopo `keys` (na console: \"Emitir chaves delegadas\") e os **grupos repassáveis**. Com ela, o sistema:\n\n- emite em `POST /admin/v1/keys` chaves só no namespace `user:<nome>/<id>`, só com `inference` e só com grupos que a chave dele tem (fora disso, 422 nomeando `subject`, `scopes` ou `groups`);\n- lista, revoga e rotaciona só essas chaves; qualquer outra responde 404;\n- lê `GET /admin/v1/usage` só das pessoas dele, também com `by=subject`;\n- recebe 404 em todo o resto da administração.\n\nCada pessoa conversa com a própria chave: o Axon separa as conversas e o limite por minuto, e cada resposta traz o uso em `x_axon.usage`. Libere o grupo repassável em `auth.allow` do Assistant que o sistema usa. Use um `<id>` opaco, nunca o e-mail. O apagamento de conta não alcança essas chaves, que não têm conta: mande `x-axon-store: false` e revogue a chave quando a pessoa sair."
+                  : "A system with its own login can give each person an Axon key without administering the installation. The system's key, `svc:<name>`, gets the `keys` scope (in the console: \"Issue delegated keys\") and the **passable groups**. With it, the system:\n\n- issues at `POST /admin/v1/keys` keys only under the `user:<name>/<id>` namespace, with `inference` only and only with groups its own key has (otherwise, 422 naming `subject`, `scopes` or `groups`);\n- lists, revokes and rotates only those keys; any other answers 404;\n- reads `GET /admin/v1/usage` for its own people only, also with `by=subject`;\n- gets 404 on the rest of the administration.\n\nEach person chats with their own key: Axon keeps conversations and the per-minute limit apart, and every answer carries its usage in `x_axon.usage`. Allow the passable group in the `auth.allow` of the Assistant the system uses. Use an opaque `<id>`, never the e-mail. Account deletion does not reach these keys, which have no account: send `x-axon-store: false` and revoke the key when the person leaves.",
+              )}
+            />
+            <CodeTabs lang={lang} tabs={delegatedSamples} />
+            <p><a href={route("admin-access")}>{pt ? "Ver as operações de chaves" : "See the key operations"}</a></p>
           </section>
           <section>
             <h2>{pt ? "Quem pode usar cada Assistant" : "Who may use each Assistant"}</h2>
