@@ -134,12 +134,23 @@ class PostgresUsageStore:
         by: UsageGrouping,
         origin: UsageOrigin,
         subject: str | None = None,
+        subject_prefix: str | None = None,
     ) -> UsageAggregate:
         key = _KEY[by]
         where = "at >= %(start)s AND at < %(end)s" + ("" if origin == "all" else " AND origin = %(origin)s")
         if subject is not None:
             where += " AND subject = %(subject)s"
-        params: dict[str, Any] = {"start": start, "end": end, "tz": tz, "origin": origin, "subject": subject}
+        if subject_prefix is not None:
+            # Comparação do começo, sem LIKE: `_` e `%` do prefixo não viram curinga (ADR-068).
+            where += " AND left(subject, length(%(prefix)s)) = %(prefix)s"
+        params: dict[str, Any] = {
+            "start": start,
+            "end": end,
+            "tz": tz,
+            "origin": origin,
+            "subject": subject,
+            "prefix": subject_prefix,
+        }
         day = "(at AT TIME ZONE %(tz)s)::date"
         reported = "FILTER (WHERE reported_cost_usd IS NOT NULL)"
         async with self._pool.connection() as connection:

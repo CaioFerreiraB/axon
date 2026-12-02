@@ -128,8 +128,10 @@ class UsageStore(Protocol):
         by: UsageGrouping,
         origin: UsageOrigin,
         subject: str | None = None,
+        subject_prefix: str | None = None,
     ) -> UsageAggregate:
-        """Agregado por dia local no fuso `tz`, para chamadas em `[start, end)`; com `subject`, só as dele (ADR-067)."""
+        """Agregado por dia local no fuso `tz`, para chamadas em `[start, end)`; com `subject`, só as dele (ADR-067);
+        com `subject_prefix`, só as dos subjects que começam com ele (ADR-068)."""
         ...
 
     async def purge(self, *, before: datetime) -> int: ...

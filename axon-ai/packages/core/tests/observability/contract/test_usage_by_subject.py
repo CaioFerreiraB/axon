@@ -139,3 +139,35 @@ async def test_apagamento_troca_o_subject_e_mantem_os_numeros(stores: Stores) ->
     rows = {row.key: row.input_tokens for row in (await usage.report(_query(by="subject"))).totals}
     assert rows == {PSEUDONYM: 100, "user:bia": 20}
     assert (await eraser.erase_subject("user:ana", pseudonym=PSEUDONYM)).usage_rows == 0
+
+
+async def test_filtra_pelo_namespace_de_uma_chave_delegada(stores: Stores) -> None:
+    """ADR-068: `subject_prefix` deixa só os subjects que começam com ele, sem curinga, e soma ao `subject`."""
+    trace, _, usage = _platform(stores)
+    _run(trace, "r1", "user:gris/p1", {"input_tokens": 10, "output_tokens": 1, "cost_usd": 0.001})
+    _run(trace, "r2", "user:gris/p2", {"input_tokens": 20, "output_tokens": 2, "cost_usd": 0.002})
+    _run(trace, "r3", "user:grisalho/p1", {"input_tokens": 40, "output_tokens": 4, "cost_usd": 0.004})
+    _run(trace, "r4", "user:g_is/p1", {"input_tokens": 80, "output_tokens": 8, "cost_usd": 0.008})
+    _run(trace, "r5", "svc:gris", {"input_tokens": 160, "output_tokens": 16, "cost_usd": 0.016})
+    _run(trace, "r6", None, {"input_tokens": 7, "output_tokens": 1, "cost_usd": 0.0001})
+    await trace.flush()
+
+    report = await usage.report(_query(by="subject", subject_prefix="user:gris/"))
+    assert {row.key for row in report.totals} == {"user:gris/p1", "user:gris/p2"}
+    assert report.total_cost == Decimal("0.003000")
+    # `_` não é curinga: `user:g_is/` não alcança `user:gris/…`.
+    assert {row.key for row in (await usage.report(_query(by="subject", subject_prefix="user:g_is/"))).totals} == {
+        "user:g_is/p1"
+    }
+
+    one = await usage.report(_query(by="subject", subject="user:gris/p2", subject_prefix="user:gris/"))
+    assert [row.key for row in one.totals] == ["user:gris/p2"]
+    outside = await usage.report(_query(by="subject", subject="user:grisalho/p1", subject_prefix="user:gris/"))
+    assert outside.totals == ()
+
+
+def test_prefixo_fora_do_formato_e_recusado() -> None:
+    for prefix in ("gris/", "user:", "user:a b/"):
+        with pytest.raises(InvalidQuery) as error:
+            _query(subject_prefix=prefix)
+        assert error.value.field == "subject"

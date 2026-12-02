@@ -432,6 +432,10 @@ Postgres), e `tests/bootstrap/integration/test_platform_usage_by_subject.py` (po
 - **FR-036**: A troca pelo pseudônimo (FR-031) DEVE alcançar as linhas de uso do subject, sem mudar os números — no
   servidor, também as execuções abertas e o lote ainda não gravado, de modo que nenhuma linha gravada depois cite o
   subject.
+- **FR-037**: O relatório de uso DEVE aceitar também um prefixo de subject (`UsageQuery.subject_prefix`, `user:…` ou
+  `svc:…`), que deixa só os subjects que começam com ele, comparados pelo começo do texto e sem curinga, junto com o
+  filtro por subject quando os dois vêm. É o namespace de uma chave delegada, que a 008 passa
+  ([ADR-068](../../docs/adr/ADR-068-chaves-delegadas-por-sistema.md)).
 
 ### Success Criteria (ADR-067)
 

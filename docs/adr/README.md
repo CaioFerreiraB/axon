@@ -72,6 +72,7 @@ Divergir de um ADR aceito num `plan.md` exige um ADR novo (ver constituição, "
 | [065](ADR-065-a-politica-disciplina-orgao-pela-secao-no-scouting.md) | No scouting, a seção de uma política que nomeia um órgão também o disciplina (refina o item 2 do 063) | Aceita | 106 |
 | [066](ADR-066-documento-openapi-escrito-a-mao.md) | A API tem um documento OpenAPI escrito à mão, conferido contra as rotas e publicado no site (refina a R44 da 008) | Aceita | 008, 011 |
 | [067](ADR-067-uso-por-usuario-e-por-resposta.md) | O uso registra quem pediu, e cada resposta traz o próprio uso em tokens e custo (resolve o adiado no 040; refina o 034, o 035 e o 059) | Aceita | 009, 005, 008, 011, 013 |
+| [068](ADR-068-chaves-delegadas-por-sistema.md) | Um sistema integrado emite as chaves das pessoas num namespace próprio, com o escopo `keys` (refina o 057 e o 067) | Aceita | 003, 008, 009, 011, 013 |
 
 ## Modelo para ADR novo
 

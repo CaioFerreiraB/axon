@@ -40,6 +40,23 @@ The `axn_<id>_<secret>` key shows once; the platform only stores its hash. Each 
 | `inference` | chatting: chat, models and conversations on the private surface |
 | `users` | managing accounts and groups through administration |
 | `admin` | administering, together with the administrators group; only the command line grants it |
+| `keys` | only on `svc:<s>`: issuing and managing inference keys under `user:<s>/<id>` and reading their usage |
+
+### A system that issues its people's keys
+
+A system with its own login can give each person an Axon key without administering the installation:
+
+1. The admin creates, in the console, the key `svc:gris` with the "Issue delegated keys" scope and the passable group
+   `gris`, and allows `group:gris` in the Permissions tab of the Assistant the system uses.
+2. The system issues each person's key with `POST /admin/v1/keys` and `{"subject": "user:gris/<id>", "groups":
+   ["gris"]}`. The key comes with `inference` only. Use an opaque `<id>`, not the e-mail: it shows up in the usage.
+3. Each person chats with their own key. Axon keeps conversations and the per-minute limit apart, and every answer
+   carries its usage in `x_axon.usage`.
+4. The system reads `GET /admin/v1/usage?by=subject` and sees only its people. It lists, revokes and rotates only the
+   keys under `user:gris/…`; every other administration route answers 404.
+
+The console's account deletion does not reach these keys, which have no account. To leave no conversations in Axon, the
+system sends `x-axon-store: false` and revokes the key when the person leaves.
 
 ## The three surfaces
 
@@ -47,7 +64,7 @@ The `axn_<id>_<secret>` key shows once; the platform only stores its hash. Each 
 |---|---|
 | `/v1` | a person's OIDC token |
 | `/private/v1` | an API key |
-| `/admin/v1` | the console token or a key with `admin` (or `users`, on the account routes) |
+| `/admin/v1` | the console token or a key with `admin` (or `users`, on the account routes; or `keys`, on the key and usage routes) |
 
 ## Access: the grant
 

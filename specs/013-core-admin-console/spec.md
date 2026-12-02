@@ -629,6 +629,10 @@ manifest diz que o app é instalável, e com a rede cortada a abertura mostra "S
 - **FR-054**: A tela de uso e custo DEVE oferecer também o agrupamento por usuário (`por=subject` na URL), com a coluna
   "Usuário", o `user:` tirado do rótulo, o `svc:` mantido e as chamadas sem subject como "não registrado"
   ([ADR-067](../../docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md); research R44).
+- **FR-055**: Na criação da chave, a console DEVE oferecer o escopo "Emitir chaves delegadas" (`keys`) e, com ele
+  marcado, o campo "Grupos repassáveis" (nomes separados por vírgula ou espaço, sem repetição e sem o prefixo `group:`),
+  que vai em `groups`; sem `keys`, a criação continua sem grupos (FR-024). A lista mostra o escopo pelo mesmo rótulo
+  ([ADR-068](../../docs/adr/ADR-068-chaves-delegadas-por-sistema.md)).
 
 ### Key Entities
 

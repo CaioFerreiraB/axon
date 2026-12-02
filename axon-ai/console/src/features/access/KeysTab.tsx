@@ -1,6 +1,7 @@
 /** Chaves de API dos sistemas (013 US9, FR-024 a FR-027; ADR-040): criar para `svc:<nome>`, ver a chave uma vez,
  * listar, revogar e rotacionar com confirmação na própria linha. Quem um sistema alcança se decide na aba
- * "Permissões" de cada Assistant, não aqui: a criação não concede grupos (clarificação de 2026-10-21). */
+ * "Permissões" de cada Assistant, não aqui: a criação não concede grupos (clarificação de 2026-10-21) — salvo à chave
+ * que emite chaves delegadas, cujos grupos são os que ela pode repassar às chaves das pessoas (ADR-068). */
 
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
@@ -24,6 +25,15 @@ import { ScopeList } from "./ScopeList";
 
 const SYSTEM_PREFIX = "svc:";
 
+/** Os grupos digitados, separados por vírgula ou espaço, sem repetição e sem o prefixo `group:`. */
+function groupNames(text: string): string[] {
+  const names = text
+    .split(/[\s,]+/)
+    .map((name) => name.trim().replace(/^group:/, ""))
+    .filter(Boolean);
+  return [...new Set(names)];
+}
+
 /** Ativas antes das revogadas; dentro de cada grupo, por sistema e rótulo (013 R24). */
 function ordered(list: ApiKey[]): ApiKey[] {
   const rank = (key: ApiKey) => (key.revoked_at === null ? 0 : 1);
@@ -42,12 +52,20 @@ function CreateForm({ onIssued, onCancel }: { onIssued: (issued: IssuedKey) => v
   const [label, setLabel] = useState("");
   // O padrão é a inferência; a administração não é oferecida (só a linha de comando a concede; 013 R31).
   const [scopes, setScopes] = useState<Scope[]>(["inference"]);
+  const [groups, setGroups] = useState("");
+  const delegates = scopes.includes("keys");
   const toggle = (scope: Scope, on: boolean) =>
     setScopes((current) => GRANTABLE_SCOPES.filter((item) => (item === scope ? on : current.includes(item))));
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const subject = `${SYSTEM_PREFIX}${name.trim()}`;
-    const draft = label.trim() ? { subject, label: label.trim(), scopes } : { subject, scopes };
+    const names = delegates ? groupNames(groups) : [];
+    const draft = {
+      subject,
+      ...(label.trim() ? { label: label.trim() } : {}),
+      scopes,
+      ...(names.length > 0 ? { groups: names } : {}),
+    };
     create.mutate(draft, {
       onSuccess: (issued) => {
         create.reset();
@@ -56,7 +74,7 @@ function CreateForm({ onIssued, onCancel }: { onIssued: (issued: IssuedKey) => v
     });
   };
   const general =
-    isApiError(create.error) && !["subject", "label", "scopes"].includes(create.error.param ?? "")
+    isApiError(create.error) && !["subject", "label", "scopes", "groups"].includes(create.error.param ?? "")
       ? create.error
       : null;
   const scopesError = scopes.length === 0 ? "Escolha ao menos um escopo." : fieldError(create.error, "scopes");
@@ -101,6 +119,18 @@ function CreateForm({ onIssued, onCancel }: { onIssued: (issued: IssuedKey) => v
             </p>
           ) : null}
         </fieldset>
+        {delegates ? (
+          <Field
+            label="Grupos repassáveis"
+            error={fieldError(create.error, "groups")}
+            help={
+              "O sistema emite chaves só em user:<nome>/<id>, só de inferência e só com estes grupos. " +
+              "Separe por vírgula e libere o grupo na aba Permissões do Assistant."
+            }
+          >
+            <TextInput mono value={groups} onChange={(event) => setGroups(event.target.value)} autoComplete="off" />
+          </Field>
+        ) : null}
         {general ? (
           <Notice tone="bad" title="A plataforma recusou" role="alert">
             {general.message}

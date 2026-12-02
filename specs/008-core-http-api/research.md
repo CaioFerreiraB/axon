@@ -1240,3 +1240,21 @@ caminhos completos (colide `/v1/mcp` com o `/mcp` global da administração).
 - **Rationale (ADR)**: ADR-067, itens 4 e 5.
 - **Alternatives**: o `usage` da OpenAI também no streaming exigiria `stream_options.include_usage` e um chunk sem
   `choices`; o `x_axon.usage` do último chunk já atende. Rejeitado no ADR.
+
+## R75 — A chave delegada nas rotas de chaves e de uso (FR-058; ADR-068)
+
+**Decision**: `http/domain/scopes.py` ganha `KEYS = {keys, admin}` e `DELEGATED = {users, keys}`; `admin_access` deixa
+entrar sem o grupo quem tem um escopo delegado que a rota declara (`route & scopes & DELEGATED`). As quatro rotas de
+chaves e `GET /usage` declaram `KEYS`. O handler de uso, para quem não administra, pede `delegated_prefix(principal)` à
+003 e o passa em `usage_query(..., subject_prefix=…)`; sem prefixo (o `keys` numa chave que não é de sistema), 404. A
+emissão e a gestão ficam na 003: a 008 não confere namespace nem grupos. O documento OpenAPI declara
+`x-axon-scopes: [admin, keys]` nessas operações e descreve o comportamento delegado.
+
+**Rationale**: o mesmo mecanismo do `users` (R67), generalizado; a regra do namespace mora num lugar só (a 003).
+
+**Alternatives considered**: rotas próprias para a chave delegada (`/admin/v1/delegated/keys`), que duplicariam formatos
+e erros.
+
+Testes: `unit/test_scopes_domain.py`, `unit/test_route_scopes.py`, o contrato do OpenAPI e
+`tests/bootstrap/integration/test_platform_delegated_keys.py`.
+

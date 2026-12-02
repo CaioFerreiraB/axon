@@ -98,7 +98,7 @@ paths:
       x-en-summary: "Installation health"
       description: "Qualquer chave válida. 503 quando o banco ou uma etapa crítica falha."
       x-en-description: "Any valid key. 503 when the database or a critical step fails."
-      x-axon-scopes: [admin, inference, users]
+      x-axon-scopes: [admin, inference, keys, users]
       responses:
         "200":
           description: "Saudável."
@@ -120,21 +120,28 @@ components:
       additionalProperties: false
       required: [subject]
       properties:
-        subject: {type: string, description: "`svc:<nome>` ou `user:<nome>`.", x-en: "`svc:<name>` or `user:<name>`."}
-        groups: {type: array, items: {type: string}}
+        subject:
+          type: string
+          description: "`svc:<nome>` ou `user:<nome>`. Pela chave delegada `svc:<s>`, só `user:<s>/<id>`."
+          x-en: "`svc:<name>` or `user:<name>`. Through the delegated key `svc:<s>`, only `user:<s>/<id>`."
+        groups:
+          type: array
+          items: {type: string}
+          description: "Pela chave delegada, só grupos que ela tem."
+          x-en: "Through the delegated key, only groups it has."
         label: {type: [string, "null"]}
         scopes:
           type: array
-          items: {type: string, enum: [inference, users]}
-          description: "Ausente, `[\"inference\"]`."
-          x-en: "Absent, `[\"inference\"]`."
+          items: {type: string, enum: [inference, users, keys]}
+          description: "Ausente, `[\"inference\"]`. `keys` só em `svc:`. Pela chave delegada, só `inference`."
+          x-en: "Absent, `[\"inference\"]`. `keys` only on `svc:`. Through the delegated key, only `inference`."
     ApiKey:
       type: object
       properties:
         key_id: {type: string}
         subject: {type: string}
         groups: {type: array, items: {type: string}}
-        scopes: {type: array, items: {type: string, enum: [inference, users, admin]}}
+        scopes: {type: array, items: {type: string, enum: [inference, users, admin, keys]}}
         label: {type: [string, "null"]}
         created_at: {$ref: "#/components/schemas/Timestamp"}
         revoked_at: {type: [string, "null"], format: date-time}

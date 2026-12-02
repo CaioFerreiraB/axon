@@ -15,7 +15,7 @@ ADMIN = "operadores"
 
 
 def test_vocabulario_fechado() -> None:
-    assert SCOPES == ("inference", "users", "admin")
+    assert SCOPES == ("inference", "users", "admin", "keys")
     assert frozenset({"inference"}) == DEFAULT_SCOPES
 
 
@@ -66,11 +66,15 @@ def test_can_infer(scopes: set[str], esperado: bool) -> None:
 
 
 def test_key_scopes_default_e_conjuntos_validos() -> None:
-    assert key_scopes(None, groups=(), admin_group=ADMIN, by_operator=False) == frozenset({"inference"})
-    assert key_scopes(["users", "inference", "users"], groups=(), admin_group=ADMIN, by_operator=False) == frozenset(
-        {"inference", "users"}
+    assert key_scopes(None, subject="svc:x", groups=(), admin_group=ADMIN, by_operator=False) == frozenset(
+        {"inference"}
     )
-    assert key_scopes(["admin"], groups=[ADMIN], admin_group=ADMIN, by_operator=True) == frozenset({"admin"})
+    assert key_scopes(
+        ["users", "inference", "users"], subject="svc:x", groups=(), admin_group=ADMIN, by_operator=False
+    ) == frozenset({"inference", "users"})
+    assert key_scopes(["admin"], subject="svc:x", groups=[ADMIN], admin_group=ADMIN, by_operator=True) == frozenset(
+        {"admin"}
+    )
 
 
 @pytest.mark.parametrize(
@@ -84,11 +88,22 @@ def test_key_scopes_default_e_conjuntos_validos() -> None:
 )
 def test_key_scopes_recusas(scopes: list[str], groups: tuple[str, ...], by_operator: bool, mensagem: str) -> None:
     with pytest.raises(RequestRejected, match=mensagem) as error:
-        key_scopes(scopes, groups=groups, admin_group=ADMIN, by_operator=by_operator)
+        key_scopes(scopes, subject="svc:x", groups=groups, admin_group=ADMIN, by_operator=by_operator)
     assert error.value.field == "scopes"
 
 
 def test_key_scopes_admin_sem_grupo_configurado() -> None:
     with pytest.raises(RequestRejected) as error:
-        key_scopes(["admin"], groups=["admin"], admin_group=None, by_operator=True)
+        key_scopes(["admin"], subject="svc:x", groups=["admin"], admin_group=None, by_operator=True)
     assert error.value.field == "scopes"
+
+
+def test_key_scopes_keys_so_em_chave_de_sistema() -> None:
+    """ADR-068: `keys` é de sistema, pela administração ou pela CLI; numa chave `user:` é recusado."""
+    assert key_scopes(["keys"], subject="svc:gris", groups=(), admin_group=ADMIN, by_operator=False) == frozenset(
+        {"keys"}
+    )
+    for by_operator in (False, True):
+        with pytest.raises(RequestRejected, match="só é concedido a chave de sistema") as error:
+            key_scopes(["keys"], subject="user:ana", groups=(), admin_group=ADMIN, by_operator=by_operator)
+        assert error.value.field == "scopes"

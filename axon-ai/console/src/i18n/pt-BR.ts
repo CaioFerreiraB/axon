@@ -67,14 +67,15 @@ export const SECTION_TEXT: Record<"models" | "mcp" | "auth", string> = {
 // --- incremento 9.7: escopos de chave e o relatório do apagamento (013 R31, R33) -----------------------------------
 
 /** Os escopos de chave em português (ADR-057). A administração só a linha de comando concede. */
-export const SCOPE_TEXT: Record<"inference" | "users" | "admin", string> = {
+export const SCOPE_TEXT: Record<"inference" | "users" | "admin" | "keys", string> = {
   inference: "Uso de inferência",
   users: "Gerenciar usuários e grupos",
   admin: "Administração",
+  keys: "Emitir chaves delegadas",
 };
 
-/** Os escopos que a console concede, na ordem do diálogo (sem a administração; ADR-057 item 3). */
-export const GRANTABLE_SCOPES = ["inference", "users"] as const;
+/** Os escopos que a console concede, na ordem do diálogo (sem a administração; ADR-057 item 3, ADR-068). */
+export const GRANTABLE_SCOPES = ["inference", "users", "keys"] as const;
 
 /** As partes da plataforma no relatório do apagamento; uma parte nova aparece pelo nome cru. */
 const MODULE_TEXT: Record<string, string> = {

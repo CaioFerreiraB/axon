@@ -28,7 +28,7 @@ type Origin = Literal["system", "user"]
 type OverrideSection = Literal["models", "mcp", "auth"]
 type OverrideState = Literal["active", "inactive"]
 type OverrideAction = Literal["saved", "discarded"]
-type Scope = Literal["inference", "users", "admin"]
+type Scope = Literal["inference", "users", "admin", "keys"]
 
 PUBLIC_SURFACE: Final = "public"
 PRIVATE_SURFACE: Final = "private"
@@ -48,9 +48,10 @@ SCHEME_OF_SURFACE: Final[Mapping[str, Scheme]] = MappingProxyType({PUBLIC_SURFAC
 """**Depreciado** (ADR-031): o esquema único das duas superfícies antigas, derivado de `SCHEMES_OF_SURFACE`. Some na
 série seguinte; use `SCHEMES_OF_SURFACE`."""
 
-SCOPES: Final[tuple[Scope, ...]] = ("inference", "users", "admin")
+SCOPES: Final[tuple[Scope, ...]] = ("inference", "users", "admin", "keys")
 """Escopos de uma chave de API, conjunto fechado (ADR-057): `inference` conversa, `users` gere contas e grupos, `admin`
-administra (com o grupo de administração). `admin` não inclui `inference`."""
+administra (com o grupo de administração). `admin` não inclui `inference`. `keys` (ADR-068), só em chave `svc:<s>`,
+emite e gerencia chaves de inferência no namespace `user:<s>/…` e lê o uso dele."""
 
 PSEUDONYM_PATTERN: Final = re.compile(r"deleted:[0-9a-f]{16}")
 """O pseudônimo de uma conta apagada, gerado pela 012 (ADR-059): o mesmo formato, repetido aqui porque os módulos não se
@@ -73,6 +74,13 @@ NAME_PATTERN: Final = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 
 SUBJECT_PATTERN: Final = re.compile(r"(user|svc):\S+")
 """Identificador de Principal: `user:<id>` ou `svc:<id>`."""
+
+DELEGATION_SEPARATOR: Final = "/"
+"""Separa o sistema emissor do id no subject delegado `user:<sistema>/<id>` (ADR-068). Nenhum nome de conta o contém, e
+o subject OIDC com ele é recusado: só uma chave delegada chega a esse namespace."""
+
+DELEGATED_ID_PATTERN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}")
+"""O `<id>` de `user:<sistema>/<id>`: o sistema escolhe, de preferência opaco (aparece no uso e no trace)."""
 
 KEY_ID_PATTERN: Final = re.compile(r"[0-9a-f]{16}")
 """Parte pública de uma chave de API: 8 bytes em hexadecimal (research R7)."""
@@ -202,6 +210,14 @@ class Principal:
                 raise ValueError("Principal OIDC não tem escopos: o token é regido pelos grupos (ADR-057)")
             return
         object.__setattr__(self, "scopes", _scopes(DEFAULT_SCOPES if self.scopes is None else self.scopes))
+
+
+def delegated_prefix(principal: Principal) -> str | None:
+    """O namespace que a chave delegada alcança (ADR-068): `user:<s>/` para chave `svc:<s>` com o escopo `keys`; senão
+    `None`. A 003 o usa na gestão das chaves; a 008, para restringir o relatório de uso."""
+    if principal.scopes is None or "keys" not in principal.scopes or not principal.subject.startswith("svc:"):
+        return None
+    return f"user:{principal.subject.removeprefix('svc:')}{DELEGATION_SEPARATOR}"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -581,7 +597,9 @@ class AssistantDirectory(Protocol):
 
 
 class ApiKeyAdmin(Protocol):
-    """Administração de chaves pela superfície privada. Ator fora do grupo de administração recebe `NotFound`."""
+    """Administração de chaves. Quem administra alcança todas. A chave delegada (`svc:<s>` com `keys`, ADR-068) emite
+    só `user:<s>/<id>` com `{inference}` e grupos que ela tem, e lista, revoga e rotaciona só as desse namespace — a de
+    fora é `NotFound`, como a inexistente. Os demais atores recebem `NotFound`."""
 
     async def issue(
         self,
@@ -592,8 +610,9 @@ class ApiKeyAdmin(Protocol):
         label: str | None = None,
         scopes: Collection[str] | None = None,
     ) -> IssuedApiKey:
-        """Sem `scopes`, `{inference}`. Vazio, escopo desconhecido ou `admin` (só pela linha de comando, com o grupo de
-        administração) levantam `RequestRejected(field="scopes")` (ADR-057)."""
+        """Sem `scopes`, `{inference}`. Vazio, escopo desconhecido, `admin` (só pela linha de comando, com o grupo de
+        administração) ou `keys` fora de `svc:` levantam `RequestRejected(field="scopes")` (ADR-057, ADR-068). Pela
+        chave delegada, subject fora do namespace, escopo além de `inference` ou grupo que ela não tem também."""
         ...
 
     async def keys(self, *, actor: Principal) -> Sequence[ApiKeyInfo]: ...

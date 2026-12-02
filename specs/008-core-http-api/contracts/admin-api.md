@@ -222,3 +222,24 @@ Conformidade: `tests/http/contract/test_admin_scopes.py` (quem entra, cen. 1, 2,
 
 **Incremento 9.7, toque de 2026-11-05 (FR-054, R72)**: `Account` ganha `deleting` (`false`; `true` depois de um
 apagamento incompleto, até que um `DELETE` o conclua).
+
+## Chaves delegadas (2026-12-01; US15; ADR-068; research R75)
+
+**Quem entra.** Nas rotas `GET /keys`, `POST /keys`, `DELETE /keys/{key_id}`, `POST /keys/{key_id}/rotate` e
+`GET /usage`, a chave com o escopo `keys` **ou** a administração. Em todas as demais, nada muda: a chave `keys` recebe o
+`404` de rota inexistente.
+
+**O que a chave delegada `svc:<s>` faz** (a regra é da 003):
+
+| Rota | Comportamento |
+|---|---|
+| `POST /keys` | `subject` obrigatoriamente `user:<s>/<id>` (`<id>` em `[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}`), senão `422` `param: "subject"`; `scopes` ausente ou `["inference"]`, senão `422` `param: "scopes"`; `groups` contidos nos da chave delegada e sem o de administração, senão `422` `param: "groups"`. `201` com a chave em claro, como a emissão do admin |
+| `GET /keys` | só as chaves de `user:<s>/…` |
+| `DELETE /keys/{key_id}`, `POST /keys/{key_id}/rotate` | só as de `user:<s>/…`; a de fora → `404`, como a inexistente |
+| `GET /usage` | o relatório só com os subjects de `user:<s>/…` (a API passa o prefixo; não há parâmetro para isso); `subject=` de fora → relatório vazio |
+
+**Campos novos**: `POST /keys` pela administração aceita `"scopes": ["keys"]` só com `subject` `svc:<nome>` (em `user:`,
+`422` `param: "scopes"`); toda visão de chave pode trazer `"keys"` em `scopes`.
+
+Conformidade: `tests/http/unit/test_scopes_domain.py`, `unit/test_route_scopes.py` e, ponta a ponta,
+`tests/bootstrap/integration/test_platform_delegated_keys.py`.

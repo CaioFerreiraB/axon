@@ -20,7 +20,7 @@ async def _scalar_rows(pool: Any, query: str) -> list[Any]:
 
 
 async def test_banco_vazio_recebe_o_schema_e_as_versoes(pg_pool: Any) -> None:
-    assert await migrate(pg_pool, now=T0) == (1, 2, 3, 4, 5, 6)
+    assert await migrate(pg_pool, now=T0) == (1, 2, 3, 4, 5, 6, 7)
     assert await _scalar_rows(pg_pool, "SELECT version FROM assistants.schema_version ORDER BY version") == [
         1,
         2,
@@ -28,6 +28,7 @@ async def test_banco_vazio_recebe_o_schema_e_as_versoes(pg_pool: Any) -> None:
         4,
         5,
         6,
+        7,
     ]
     tabelas = await _scalar_rows(
         pg_pool, "SELECT table_name FROM information_schema.tables WHERE table_schema = 'assistants' ORDER BY 1"
@@ -48,8 +49,8 @@ async def test_rodar_de_novo_nao_reaplica(pg_pool: Any) -> None:
 
 async def test_duas_chamadas_concorrentes_aplicam_uma_vez(pg_pool: Any) -> None:
     resultados = await asyncio.gather(migrate(pg_pool, now=T0), migrate(pg_pool, now=T0))
-    assert sorted(resultados) == [(), (1, 2, 3, 4, 5, 6)]
-    assert await _scalar_rows(pg_pool, "SELECT count(*) FROM assistants.schema_version") == [6]
+    assert sorted(resultados) == [(), (1, 2, 3, 4, 5, 6, 7)]
+    assert await _scalar_rows(pg_pool, "SELECT count(*) FROM assistants.schema_version") == [7]
 
 
 async def test_nenhuma_tabela_fora_do_schema_do_modulo(pg_pool: Any) -> None:
@@ -96,7 +97,7 @@ async def test_004_aplica_sobre_chaves_existentes(
             ("00000000000000d1", hash_key("axn_00000000000000d1_s"), "svc:antigo", T0),
         )
 
-    assert await migrate(pg_pool, now=T0) == (4, 5, 6)
+    assert await migrate(pg_pool, now=T0) == (4, 5, 6, 7)
     record = await PostgresApiKeyStore(pg_pool).get("00000000000000d1")
     assert record is not None and record.info.rotated_at is None and record.info.active
     assert record.key_hash == hash_key("axn_00000000000000d1_s")
@@ -117,7 +118,7 @@ async def test_005_aplica_sobre_sobreposicoes_e_passa_a_aceitar_auth(
         await connection.execute(insert, ("geral", "models", T0))
         await connection.execute(insert, ("geral", "mcp", T0))
 
-    assert await migrate(pg_pool, now=T0) == (4, 5, 6)
+    assert await migrate(pg_pool, now=T0) == (4, 5, 6, 7)
     async with pg_pool.connection() as connection:
         await connection.execute(insert, ("geral", "auth", T0))
     secoes = await _scalar_rows(pg_pool, "SELECT section FROM assistants.system_overrides ORDER BY section")
@@ -170,7 +171,7 @@ async def test_006_preenche_os_escopos_com_o_grupo_de_administracao(
     await _migrate_until(pg_pool, tmp_path, monkeypatch, 5)
     await _insert_old_keys(pg_pool)
 
-    assert await migrate(pg_pool, now=T0, admin_group="operadores") == (6,)
+    assert await migrate(pg_pool, now=T0, admin_group="operadores") == (6, 7)
     store = PostgresApiKeyStore(pg_pool)
     escopos = {record.info.key_id: record.info.scopes for record in await store.list()}
     assert escopos == {
@@ -205,5 +206,41 @@ async def test_006_sem_grupo_de_administracao_da_inference_a_todas(
     await _migrate_until(pg_pool, tmp_path, monkeypatch, 5)
     await _insert_old_keys(pg_pool)
 
-    assert await migrate(pg_pool, now=T0) == (6,)
+    assert await migrate(pg_pool, now=T0) == (6, 7)
     assert await _scalar_rows(pg_pool, "SELECT DISTINCT scopes FROM assistants.api_keys") == [["inference"]]
+
+
+@pytest.mark.us16
+async def test_007_aplica_sobre_chaves_existentes_e_passa_a_aceitar_keys(
+    pg_pool: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-068: a restrição dos escopos ganha `keys`, e as chaves existentes não mudam."""
+    import psycopg
+    from assistants_testkit import access_service
+
+    from axon_ai.assistants.adapters.api_keys_postgres import PostgresApiKeyStore
+    from axon_ai.assistants.api import Principal
+
+    await _migrate_until(pg_pool, tmp_path, monkeypatch, 5)
+    await _insert_old_keys(pg_pool)
+    await migrate(pg_pool, now=T0, admin_group="operadores")
+    store = PostgresApiKeyStore(pg_pool)
+    assert len(await store.list()) == len(_CHAVES_ANTIGAS)
+
+    access = access_service(keys=store, admin_group="operadores")
+    admin = Principal(
+        subject="user:caio", scheme="api_key", groups=frozenset({"operadores"}), scopes=frozenset({"admin"})
+    )
+    issued = await access.issue(actor=admin, subject="svc:gris", groups=["gris"], scopes=["keys"])
+    gris = await access.authenticate(surface="private", credential=issued.plaintext)
+    assert gris is not None and gris.scopes == frozenset({"keys"})
+    pessoa = await access.issue(actor=gris, subject="user:gris/p1", groups=["gris"])
+    assert [info.key_id for info in await access.keys(actor=gris)] == [pessoa.info.key_id]
+
+    with pytest.raises(psycopg.errors.CheckViolation):
+        async with pg_pool.connection() as connection:
+            await connection.execute(
+                "INSERT INTO assistants.api_keys (key_id, key_hash, subject, created_at, scopes) "
+                "VALUES (%s, %s, %s, %s, %s)",
+                ("00000000000000e6", b"h", "svc:x", T0, ["root"]),
+            )

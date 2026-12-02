@@ -117,8 +117,18 @@ class InMemoryUsageStore:
         by: UsageGrouping,
         origin: UsageOrigin,
         subject: str | None = None,
+        subject_prefix: str | None = None,
     ) -> UsageAggregate:
-        return aggregate(self.calls, start=start, end=end, tz=tz, by=by, origin=origin, subject=subject)
+        return aggregate(
+            self.calls,
+            start=start,
+            end=end,
+            tz=tz,
+            by=by,
+            origin=origin,
+            subject=subject,
+            subject_prefix=subject_prefix,
+        )
 
     async def pseudonymize_subject(self, subject: str, pseudonym: str) -> int:
         changed = 0

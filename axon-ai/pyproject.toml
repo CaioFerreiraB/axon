@@ -59,7 +59,8 @@ markers = [
     "us12: 003 US12 — rotação do segredo de chaves de API; 008 US12 — impacto ambiental na administração",
     "us13: 003 US13 — sobreposição de auth de Assistants de sistema; 008 US13 — contas e grupos por chave com escopo",
     "us14: 003 US14 — escopos da chave de API; 008 US14 — apagar as conversas de um subject",
-    "us15: 003 US15 — Subject Erasure (apagar os dados de um subject)",
+    "us15: 003 US15 — Subject Erasure (apagar os dados de um subject); 008 US15 — chaves delegadas (ADR-068)",
+    "us16: 003 US16 — chaves delegadas por sistema (ADR-068)",
 ]
 asyncio_default_fixture_loop_scope = "function"
 # estende os padrões do pytest; o pack de teste (fixtures/) roda no próprio ambiente limpo

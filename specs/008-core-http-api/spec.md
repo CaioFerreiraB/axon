@@ -455,6 +455,31 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
 
 ---
 
+### User Story 15 - Um sistema integrado emite e gerencia as chaves das pessoas dele (Priority: P2)
+
+A chave `svc:<s>` com o escopo `keys` usa as rotas de chaves e de uso de `/admin/v1` sem o grupo de administração:
+emite chaves de inferência em `user:<s>/<id>`, lista, revoga e rotaciona só essas, e lê só o uso desse namespace. Toda
+outra rota de administração continua inexistente para ela
+([ADR-068](../../docs/adr/ADR-068-chaves-delegadas-por-sistema.md)).
+
+**Why this priority**: É a superfície do escopo da 003 (US16), pedida pela integração com o Gris.
+
+**Independent Test**: Com a chave `keys` do perfil `test`, emitir `user:integra/p1` com o grupo `integra`, conversar com
+ela num Assistant liberado a `group:integra`, ler `/admin/v1/usage?by=subject` (só `user:integra/p1`) e conferir 404 em
+preços, Assistants, contas e na chave de outro subject.
+
+**Acceptance Scenarios**:
+
+1. **Given** a chave delegada, **When** pede `GET/POST /admin/v1/keys`, `DELETE /admin/v1/keys/{id}` ou
+   `POST /admin/v1/keys/{id}/rotate`, **Then** a 003 decide (emissão e gestão só do namespace; 422 nomeando o campo;
+   404 para chave de fora).
+2. **Given** a chave delegada, **When** pede `GET /admin/v1/usage`, **Then** o relatório tem só os subjects de
+   `user:<s>/`, também com `by=subject` e com `subject=`; um subject de fora dá o relatório vazio.
+3. **Given** a chave delegada, **When** pede qualquer outra rota de `/admin/v1` ou `/private/v1/admin/keys`, **Then**
+   recebe o 404 de rota inexistente.
+
+---
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -555,6 +580,9 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
   ([ADR-067](../../docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md); research R74).
 - **FR-057**: `GET /admin/v1/usage` DEVE aceitar `by=subject` e o filtro `subject=` (`user:<id>`/`svc:<id>`; fora disso,
   422 com `param: "subject"`) e ecoar `subject` em `query` (ADR-067; research R74).
+- **FR-058**: As rotas de chaves de `/admin/v1` e `GET /admin/v1/usage` DEVEM declarar os escopos `{keys, admin}`; a
+  chave `keys` entra nelas sem o grupo de administração, e no relatório de uso a API DEVE passar ao `UsageQuery` o
+  `subject_prefix` da chave delegada (`delegated_prefix` da 003), nunca vindo da query string (ADR-068; research R75).
 
 
 ### Key Entities
@@ -584,6 +612,8 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
   administração ou uma conta dele respondem 403 e nada muda; 100% das demais rotas de `/admin/v1` e das rotas da privada
   (fora `/health`) respondem 404. Com uma chave `inference`, 100% das rotas de `/admin/v1` respondem 404.
 - **SC-014**: Depois do apagamento das conversas de um subject, 0 linhas do schema `http` citam o subject.
+- **SC-015**: Com a chave `keys`, 100% das rotas de `/admin/v1` fora das de chaves e de uso, e as da privada fora de
+  `/health`, respondem 404, e o relatório de uso nunca traz subject fora do namespace dela.
 
 ## Assumptions
 

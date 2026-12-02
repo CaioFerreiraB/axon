@@ -52,10 +52,16 @@ def matches(text: str, key_hash: bytes) -> bool:
 
 
 def key_scopes(
-    scopes: Collection[str] | None, *, groups: Collection[str], admin_group: str | None, by_operator: bool
+    scopes: Collection[str] | None,
+    *,
+    subject: str,
+    groups: Collection[str],
+    admin_group: str | None,
+    by_operator: bool,
 ) -> frozenset[Scope]:
     """Os escopos de uma chave nova (ADR-057; research R49). Sem escolha, `{inference}`; `admin` só pela linha de
-    comando e só com o grupo de administração entre os grupos da chave. Recusa com `RequestRejected(field="scopes")`."""
+    comando e só com o grupo de administração entre os grupos da chave; `keys` só em chave de sistema (`svc:`, ADR-068).
+    Recusa com `RequestRejected(field="scopes")`."""
     if scopes is None:
         return DEFAULT_SCOPES
     names = frozenset(scope.strip() for scope in scopes)
@@ -69,4 +75,6 @@ def key_scopes(
             raise RequestRejected("o escopo admin só é concedido pela linha de comando", field="scopes")
         if admin_group is None or admin_group not in groups:
             raise RequestRejected("o escopo admin exige o grupo de administração na chave", field="scopes")
+    if "keys" in names and not subject.startswith("svc:"):
+        raise RequestRejected("o escopo keys só é concedido a chave de sistema (svc:<nome>)", field="scopes")
     return cast("frozenset[Scope]", names)

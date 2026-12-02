@@ -830,7 +830,20 @@ Uso por usuário e por resposta (ADR-067, pedido pela integração com o Gris): 
 execução não chamou modelo ou a coleta falhou —, e o `usage` da OpenAI só sem streaming: o seam *Request Usage* da 009 (`UsageService.take`) retira as chamadas que o `UsageDestination` guardou
 da execução e aplica a regra de custo do relatório. O apagamento de conta troca o subject das linhas de uso pelo
 pseudônimo (`usage_rows`), também nas execuções abertas e no lote ainda não gravado (`UsageDestination.replace_subject`,
-com `flush` serializado). A console tem "Por usuário" em Uso e custo. O core está em `0.7.0rc19` (tag pendente do aval).
+com `flush` serializado). A console tem "Por usuário" em Uso e custo. O core 0.7.0rc19 tem a tag `v0.7.0-rc19`.
+
+Chaves delegadas (ADR-068, também pedido pela integração com o Gris, que tem login próprio): o quarto escopo `keys`, só
+em chave `svc:<s>` (concedido pela console ou pela CLI), emite pela `/admin/v1/keys` chaves só de `inference` no
+namespace `user:<s>/<id>` (`<id>` opaco, `[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}`), com grupos contidos nos da própria chave
+e nunca o de administração; lista, revoga e rotaciona só as desse namespace (a de fora é 404, como a inexistente; a
+posse vem do prefixo, sem coluna nova); e lê `GET /admin/v1/usage` só desse namespace. Na 003, a política pura é
+`assistants/domain/delegation.py`, `delegated_prefix(principal)` está no `api.py`, o subject OIDC com `/` não autentica e
+a migração `007` troca a restrição dos escopos; na 008, `KEYS = {keys, admin}` e `DELEGATED = {users, keys}` em
+`http/domain/scopes.py`, e o handler de uso passa `subject_prefix` (nunca da query string); na 009,
+`UsageQuery.subject_prefix` (comparação pelo começo, sem `LIKE`); na 011, `TEST_KEYS_API_KEY` (`svc:integra`, grupo
+`integra`); na 013, "Emitir chaves delegadas" e o campo "Grupos repassáveis". O apagamento em cascata não alcança
+subjects delegados: o sistema revoga a chave e manda `x-axon-store: false`. A prova é
+`tests/bootstrap/integration/test_platform_delegated_keys.py`. O core está em `0.7.0rc20` (tag pendente do aval).
 
 O `axon-generic` é o exemplo a copiar num pack novo: piso de Python dos contratos (`>=3.12`, não o 3.14 do core),
 dependência pela faixa derivada da `contract_version` (`>=0.1,<0.2`, ADR-014) com `[tool.uv.sources] ... { workspace =
