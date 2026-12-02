@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse, Response
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from axon_ai.assistants.api import ADMIN_SURFACE, Conflict, NotFound, OverrideSection, Principal
+from axon_ai.assistants.api import ADMIN_SURFACE, Conflict, NotFound, OverrideSection, Principal, delegated_prefix
 from axon_ai.http.adapters.auth import SCOPES_ATTRIBUTE, authenticated
 from axon_ai.http.adapters.chat import REQUEST_ID_HEADER, json_body
 from axon_ai.http.adapters.errors import ApiError, respond
@@ -28,7 +28,7 @@ from axon_ai.http.domain import admin_accounts, admin_assistants, admin_impact, 
 from axon_ai.http.domain.admin_common import only
 from axon_ai.http.domain.errors import admin_error_for, key_revoked
 from axon_ai.http.domain.private import health_json, issue_request, key_json
-from axon_ai.http.domain.scopes import ACCOUNTS, ADMIN, admin_access
+from axon_ai.http.domain.scopes import ACCOUNTS, ADMIN, KEYS, admin_access
 from axon_ai.http.ports import AdminGate, AdminSeams, Clock, HealthProvider, InstanceBranding, RequestIds
 from axon_ai.identity.api import AccountAdmin, AccountNotFound, IssuedPassword, LoginSettings
 from axon_ai.llm.api import ModelPolicy
@@ -234,10 +234,19 @@ def admin_router(seams: AdminSeams, instance: InstanceBranding) -> APIRouter:
 
     # --- uso e preços (009) ---------------------------------------------------------------------------------------
 
-    @route("GET", "/usage")
+    @route("GET", "/usage", scopes=KEYS)
     async def usage(request: Request, principal: Principal) -> Any:
+        """A chave delegada lê só o uso do namespace dela (ADR-068); quem administra, tudo."""
+        prefix = None
+        if not _administers(request, principal):
+            prefix = delegated_prefix(principal)
+            if prefix is None:  # `keys` em chave que não é de sistema: não há namespace a ler
+                return _not_found()
         query = admin_usage.usage_query(
-            dict(request.query_params), now=clock(request).now(), default_tz=seams.default_timezone
+            dict(request.query_params),
+            now=clock(request).now(),
+            default_tz=seams.default_timezone,
+            subject_prefix=prefix,
         )
         return admin_usage.report_json(await seams.usage.report(query))
 
@@ -411,11 +420,11 @@ def admin_router(seams: AdminSeams, instance: InstanceBranding) -> APIRouter:
 
     # --- chaves de API (003) e saúde (011) ------------------------------------------------------------------------
 
-    @route("GET", "/keys")
+    @route("GET", "/keys", scopes=KEYS)
     async def keys(request: Request, principal: Principal) -> Any:
         return {"data": [key_json(info) for info in await request.app.state.keys.keys(actor=principal)]}
 
-    @route("POST", "/keys", status=201)
+    @route("POST", "/keys", status=201, scopes=KEYS)
     async def issue_key(request: Request, principal: Principal) -> Any:
         subject, key_groups, label, key_scopes = issue_request(await json_body(request))
         issued = await request.app.state.keys.issue(
@@ -423,11 +432,11 @@ def admin_router(seams: AdminSeams, instance: InstanceBranding) -> APIRouter:
         )
         return key_json(issued.info) | {"key": issued.plaintext}
 
-    @route("DELETE", "/keys/{key_id}")
+    @route("DELETE", "/keys/{key_id}", scopes=KEYS)
     async def revoke_key(request: Request, principal: Principal, key_id: str) -> Any:
         return key_json(await request.app.state.keys.revoke(actor=principal, key_id=key_id))
 
-    @route("POST", "/keys/{key_id}/rotate")
+    @route("POST", "/keys/{key_id}/rotate", scopes=KEYS)
     async def rotate_key(request: Request, principal: Principal, key_id: str) -> Any:
         """Segredo novo para a mesma chave, só nesta resposta (ADR-040, R56). Nenhum campo de corpo é aceito."""
         if await request.body():

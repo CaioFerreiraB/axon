@@ -501,7 +501,8 @@ class UsageQuery:
     """Período em dias locais (inclusivos) no fuso `tz`, agrupado por modelo, Assistant ou subject, de uma origem.
 
     `subject` (ADR-067) restringe o relatório às chamadas de quem pediu — `user:<id>` ou `svc:<id>` — em qualquer
-    agrupamento."""
+    agrupamento. `subject_prefix` (ADR-068) restringe aos subjects que começam com ele (o namespace de uma chave
+    delegada, `user:<s>/`); com os dois, valem juntos."""
 
     start: date
     end: date
@@ -509,6 +510,7 @@ class UsageQuery:
     by: UsageGrouping = "model"
     origin: UsageOrigin = "production"
     subject: str | None = None
+    subject_prefix: str | None = None
 
     def __post_init__(self) -> None:
         if self.start > self.end:
@@ -523,6 +525,10 @@ class UsageQuery:
             raise InvalidQuery("fuso vazio", field="tz")
         if self.subject is not None and not _is_subject(self.subject):
             raise InvalidQuery(f"subject precisa ser 'user:<id>' ou 'svc:<id>': {self.subject!r}", field="subject")
+        if self.subject_prefix is not None and not _is_subject(self.subject_prefix):
+            raise InvalidQuery(
+                f"prefixo de subject precisa ser 'user:…' ou 'svc:…': {self.subject_prefix!r}", field="subject"
+            )
 
     @property
     def days(self) -> int:

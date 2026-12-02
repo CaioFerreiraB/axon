@@ -40,6 +40,23 @@ ou `user:ana`), grupos e **escopos**:
 | `inference` | conversar: chat, modelos e conversas na superfície privada |
 | `users` | gerenciar contas e grupos pela administração |
 | `admin` | administrar, junto com o grupo de administração; só a linha de comando concede |
+| `keys` | só em `svc:<s>`: emitir e gerenciar chaves de inferência em `user:<s>/<id>` e ler o uso delas |
+
+### Um sistema que emite as chaves das pessoas dele
+
+Um sistema com login próprio pode dar a cada pessoa uma chave do Axon sem administrar a instalação:
+
+1. O admin cria, na console, a chave `svc:gris` com o escopo "Emitir chaves delegadas" e o grupo repassável `gris`, e
+   libera `group:gris` na aba Permissões do Assistant que o sistema usa.
+2. O sistema emite a chave de cada pessoa com `POST /admin/v1/keys` e `{"subject": "user:gris/<id>", "groups":
+   ["gris"]}`. A chave sai só com `inference`. Use um `<id>` opaco, não o e-mail: ele aparece no uso.
+3. Cada pessoa conversa com a própria chave. O Axon separa as conversas e o limite por minuto, e cada resposta traz o
+   uso em `x_axon.usage`.
+4. O sistema lê `GET /admin/v1/usage?by=subject` e vê só as pessoas dele. Ele lista, revoga e rotaciona só as chaves
+   de `user:gris/…`; qualquer outra rota da administração responde 404.
+
+O apagamento de conta da console não alcança essas chaves, que não têm conta. Para não deixar conversas no Axon, o
+sistema manda `x-axon-store: false` e revoga a chave quando a pessoa sai.
 
 ## As três superfícies
 
@@ -47,7 +64,7 @@ ou `user:ana`), grupos e **escopos**:
 |---|---|
 | `/v1` | token OIDC de uma pessoa |
 | `/private/v1` | chave de API |
-| `/admin/v1` | token da console ou chave com `admin` (ou `users`, nas rotas de contas) |
+| `/admin/v1` | token da console ou chave com `admin` (ou `users`, nas rotas de contas; ou `keys`, nas de chaves e uso) |
 
 ## O acesso: o grant
 

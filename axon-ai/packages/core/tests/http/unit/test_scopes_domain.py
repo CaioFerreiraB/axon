@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from axon_ai.http.domain.scopes import ACCOUNTS, ADMIN, ANY_KEY, INFERENCE, admin_access, key_reaches
+from axon_ai.http.domain.scopes import ACCOUNTS, ADMIN, ANY_KEY, INFERENCE, KEYS, admin_access, key_reaches
 
 pytestmark = pytest.mark.us13
 
@@ -13,7 +13,8 @@ def test_conjuntos() -> None:
     assert {"inference"} == INFERENCE
     assert {"users", "admin"} == ACCOUNTS
     assert {"admin"} == ADMIN
-    assert {"inference", "users", "admin"} == ANY_KEY
+    assert {"keys", "admin"} == KEYS
+    assert {"inference", "users", "admin", "keys"} == ANY_KEY
 
 
 @pytest.mark.parametrize(
@@ -47,6 +48,11 @@ def test_key_reaches(scopes: frozenset[str] | None, route: frozenset[str], expec
         (frozenset({"admin"}), ADMIN, False, False),  # escopo sem o grupo (a 003 diz que não administra)
         (frozenset({"inference"}), ACCOUNTS, False, False),  # o grupo sem o escopo (US13 cen. 9)
         (frozenset({"inference"}), ADMIN, False, False),
+        (frozenset({"keys"}), KEYS, False, True),  # a chave delegada entra sem o grupo (ADR-068)
+        (frozenset({"keys"}), ADMIN, False, False),
+        (frozenset({"keys"}), ACCOUNTS, False, False),
+        (frozenset({"users"}), KEYS, False, False),
+        (frozenset({"admin", "inference"}), KEYS, True, True),
     ],
 )
 def test_admin_access(scopes: frozenset[str] | None, route: frozenset[str], administers: bool, expected: bool) -> None:

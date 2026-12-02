@@ -152,6 +152,7 @@ def aggregate(
     by: UsageGrouping,
     origin: UsageOrigin,
     subject: str | None = None,
+    subject_prefix: str | None = None,
 ) -> UsageAggregate:
     tokens: dict[tuple[date, str | None, str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     reported: dict[tuple[date, str | None, str, str], Decimal] = defaultdict(Decimal)
@@ -163,6 +164,8 @@ def aggregate(
         if not start <= row.at < end or (origin != "all" and row.origin != origin):
             continue
         if subject is not None and row.subject != subject:
+            continue
+        if subject_prefix is not None and (row.subject is None or not row.subject.startswith(subject_prefix)):
             continue
         day, key = local_day(row.at, tz), key_of(row, by)
         group = (day, key, row.provider, row.model)

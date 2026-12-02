@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from axon_ai.assistants.api import SUBJECT_PATTERN, Principal
+from axon_ai.assistants.api import DELEGATION_SEPARATOR, SUBJECT_PATTERN, Principal
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -57,7 +57,12 @@ def principal_from_claims(claims: Mapping[str, object], *, now: datetime, config
             return None
 
     subject = claims.get(config.subject_claim)
-    if not isinstance(subject, str) or not SUBJECT_PATTERN.fullmatch(f"user:{subject}"):
+    # O `/` é do namespace das chaves delegadas (ADR-068): um provedor externo não chega a `user:<sistema>/<id>`.
+    if (
+        not isinstance(subject, str)
+        or DELEGATION_SEPARATOR in subject
+        or not SUBJECT_PATTERN.fullmatch(f"user:{subject}")
+    ):
         return None
     return Principal(subject=f"user:{subject}", scheme="oidc", groups=_groups(claims.get(config.groups_claim)))
 

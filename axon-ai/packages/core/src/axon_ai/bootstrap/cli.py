@@ -263,7 +263,7 @@ def _keys_create_arguments(parser: argparse.ArgumentParser) -> None:
         action="append",
         default=[],
         choices=SCOPES,
-        help="escopo da chave (repetível; sem ele, inference); admin só com o grupo de administração",
+        help="escopo da chave (repetível; sem ele, inference); admin só com o grupo de administração; keys só em svc:",
     )
 
 

@@ -227,6 +227,46 @@ describe("Escopos (incremento 9.7, US12; 013 R31)", () => {
     expect(within(dialog).getByText("Gerenciar usuários e grupos")).toBeInTheDocument();
   });
 
+  it("a chave que emite chaves delegadas leva os grupos repassáveis (ADR-068)", async () => {
+    let body: unknown;
+    server.use(
+      http.post("*/admin/v1/keys", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(issued("svc:gris", null, { scopes: ["keys"], groups: ["gris"] }), { status: 201 });
+      }),
+    );
+    renderAt("/acesso/chaves?criar=1", routes);
+    await userEvent.type(await screen.findByLabelText("Nome do sistema"), "gris");
+    expect(screen.queryByLabelText("Grupos repassáveis")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Emitir chaves delegadas" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Uso de inferência" }));
+    await userEvent.type(screen.getByLabelText("Grupos repassáveis"), "gris, group:gris");
+    await userEvent.click(screen.getByRole("button", { name: "Gerar chave" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Chave criada para svc:gris" });
+    expect(body).toEqual({ subject: "svc:gris", scopes: ["keys"], groups: ["gris"] });
+    expect(within(dialog).getByText("Emitir chaves delegadas")).toBeInTheDocument();
+  });
+
+  it("sem emitir chaves delegadas, os grupos digitados não vão", async () => {
+    let body: unknown;
+    server.use(
+      http.post("*/admin/v1/keys", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(issued("svc:gris", null), { status: 201 });
+      }),
+    );
+    renderAt("/acesso/chaves?criar=1", routes);
+    await userEvent.type(await screen.findByLabelText("Nome do sistema"), "gris");
+    const keys = screen.getByRole("checkbox", { name: "Emitir chaves delegadas" });
+    await userEvent.click(keys);
+    await userEvent.type(screen.getByLabelText("Grupos repassáveis"), "gris");
+    await userEvent.click(keys);
+    await userEvent.click(screen.getByRole("button", { name: "Gerar chave" }));
+    await screen.findByRole("dialog", { name: "Chave criada para svc:gris" });
+    expect(body).toEqual({ subject: "svc:gris", scopes: ["inference"] });
+  });
+
   it("a recusa de escopos da plataforma aparece nos escopos", async () => {
     server.use(
       http.post("*/admin/v1/keys", () =>

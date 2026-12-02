@@ -44,9 +44,11 @@ from axon_ai.assistants.api import (
     UserAssistant,
     UserAssistantDraft,
     ValidationReport,
+    delegated_prefix,
 )
 from axon_ai.assistants.domain.access import OidcAudiences, OidcClaims, can_infer, is_admin, principal_from_claims
 from axon_ai.assistants.domain.definitions import AssistantDefinition, AssistantsConfig, allowed_model, is_selector
+from axon_ai.assistants.domain.delegation import check_delegated_issue, owns
 from axon_ai.assistants.domain.keys import (
     KEY_ID_BYTES,
     KEY_PREFIX,
@@ -718,22 +720,29 @@ class AccessService:
         label: str | None = None,
         scopes: Collection[str] | None = None,
     ) -> IssuedApiKey:
-        self._require_admin(actor)
-        # O grupo de administração só sai pela linha de comando: chave de admin é ato do operador (FR-036, R40).
-        if self._admin_group is not None and self._admin_group in _group_names(groups):
-            raise RequestRejected("o grupo de administração só é concedido pela linha de comando", field="groups")
+        if not self._delegated(actor):
+            self._require_admin(actor)
+            # O grupo de administração só sai pela linha de comando: chave de admin é ato do operador (FR-036, R40).
+            if self._admin_group is not None and self._admin_group in _group_names(groups):
+                raise RequestRejected("o grupo de administração só é concedido pela linha de comando", field="groups")
+        else:
+            check_delegated_issue(
+                actor, subject=subject, groups=_group_names(groups), scopes=scopes, admin_group=self._admin_group
+            )
         return await self._issue(subject=subject, groups=groups, label=label, scopes=scopes, by_operator=False)
 
     async def keys(self, *, actor: Principal) -> Sequence[ApiKeyInfo]:
+        if self._delegated(actor):
+            return [info for info in await self.keys_as_operator() if owns(actor, info, admin_group=self._admin_group)]
         self._require_admin(actor)
         return await self.keys_as_operator()
 
     async def revoke(self, *, actor: Principal, key_id: str) -> ApiKeyInfo:
-        self._require_admin(actor)
+        await self._require_reach(actor, key_id)
         return await self.revoke_as_operator(key_id=key_id)
 
     async def rotate(self, *, actor: Principal, key_id: str) -> IssuedApiKey:
-        self._require_admin(actor)
+        await self._require_reach(actor, key_id)
         return await self.rotate_as_operator(key_id=key_id)
 
     # --- autoridade do operador (CLI: quem tem o host é o operador) ------------------------------------------------
@@ -765,7 +774,9 @@ class AccessService:
         names = _group_names(groups)
         if any(not name or any(char.isspace() for char in name) for name in names):
             raise RequestRejected("grupos precisam ser nomes sem espaço", field="groups")
-        granted = key_scopes(scopes, groups=names, admin_group=self._admin_group, by_operator=by_operator)
+        granted = key_scopes(
+            scopes, subject=subject, groups=names, admin_group=self._admin_group, by_operator=by_operator
+        )
 
         key_id = self._tokens.token_hex(KEY_ID_BYTES)
         plaintext = compose_key(key_id, self._tokens.token_urlsafe(SECRET_BYTES))
@@ -802,6 +813,20 @@ class AccessService:
         """Quem não administra recebe o mesmo que um recurso inexistente (US2 cen. 5)."""
         if not self.is_admin(actor):
             raise NotFound("recurso não encontrado")
+
+    def _delegated(self, actor: Principal) -> bool:
+        """Chave delegada (ADR-068): `keys` sem administrar. Quem administra segue a regra de administrador."""
+        return not self.is_admin(actor) and delegated_prefix(actor) is not None
+
+    async def _require_reach(self, actor: Principal, key_id: str) -> None:
+        """O administrador alcança toda chave; a delegada, só as do namespace dela e dentro do teto da emissão — a de
+        fora é `NotFound`, como a inexistente (ADR-068)."""
+        if not self._delegated(actor):
+            self._require_admin(actor)
+            return
+        record = await self._keys.get(key_id)
+        if record is None or not owns(actor, record.info, admin_group=self._admin_group):
+            raise NotFound(f"chave '{key_id}' não existe")
 
 
 def _group_names(groups: Collection[str]) -> frozenset[str]:

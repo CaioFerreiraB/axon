@@ -22,9 +22,12 @@ def today(now: datetime, tz: str) -> date:
         raise AdminInvalid(f"tz: fuso desconhecido: {tz!r}", field="tz") from None
 
 
-def usage_query(params: Mapping[str, str], *, now: datetime, default_tz: str) -> UsageQuery:
+def usage_query(
+    params: Mapping[str, str], *, now: datetime, default_tz: str, subject_prefix: str | None = None
+) -> UsageQuery:
     """Padrões: fuso da instalação, por modelo, produção, os últimos 30 dias no fuso, todos os subjects. `by=subject`
-    agrupa por quem pediu, e `subject=user:<id>` restringe a ele (ADR-067)."""
+    agrupa por quem pediu, e `subject=user:<id>` restringe a ele (ADR-067). `subject_prefix` vem do handler, nunca da
+    query string: é o namespace da chave delegada (ADR-068), somado ao `subject`."""
     only(params, _USAGE_PARAMS)
     tz = params.get("tz") or default_tz
     end = day(params["to"], "to") if "to" in params else today(now, tz)
@@ -37,6 +40,7 @@ def usage_query(params: Mapping[str, str], *, now: datetime, default_tz: str) ->
             by=params.get("by", "model"),  # type: ignore[arg-type]
             origin=params.get("origin", "production"),  # type: ignore[arg-type]
             subject=params.get("subject"),  # `subject=` vazio chega à validação: 422, não o relatório inteiro
+            subject_prefix=subject_prefix,
         )
     except InvalidQuery as error:
         field = {"start": "from", "end": "to"}.get(error.field, error.field)

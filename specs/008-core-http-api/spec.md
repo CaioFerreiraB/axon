@@ -455,6 +455,31 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
 
 ---
 
+### User Story 15 - Um sistema integrado emite e gerencia as chaves das pessoas dele (Priority: P2)
+
+A chave `svc:<s>` com o escopo `keys` usa as rotas de chaves e de uso de `/admin/v1` sem o grupo de administração:
+emite chaves de inferência em `user:<s>/<id>`, lista, revoga e rotaciona só essas, e lê só o uso desse namespace. Toda
+outra rota de administração continua inexistente para ela
+([ADR-068](../../docs/adr/ADR-068-chaves-delegadas-por-sistema.md)).
+
+**Why this priority**: É a superfície do escopo da 003 (US16), pedida pela integração com o Gris.
+
+**Independent Test**: Com a chave `keys` do perfil `test`, emitir `user:integra/p1` com o grupo `integra`, conversar com
+ela num Assistant liberado a `group:integra`, ler `/admin/v1/usage?by=subject` (só `user:integra/p1`) e conferir 404 em
+preços, Assistants, contas e na chave de outro subject.
+
+**Acceptance Scenarios**:
+
+1. **Given** a chave delegada, **When** pede `GET/POST /admin/v1/keys`, `DELETE /admin/v1/keys/{id}` ou
+   `POST /admin/v1/keys/{id}/rotate`, **Then** a 003 decide (emissão e gestão só do namespace; 422 nomeando o campo;
+   404 para chave de fora).
+2. **Given** a chave delegada, **When** pede `GET /admin/v1/usage`, **Then** o relatório tem só os subjects de
+   `user:<s>/`, também com `by=subject` e com `subject=`; um subject de fora dá o relatório vazio.
+3. **Given** a chave delegada, **When** pede qualquer outra rota de `/admin/v1` ou `/private/v1/admin/keys`, **Then**
+   recebe o 404 de rota inexistente.
+
+---
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -486,7 +511,7 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
 - **FR-021**: Falha do armazenamento de credenciais durante a autenticação DEVE responder 503 no formato de erro da OpenAI, com código `storage_unavailable`, antes de qualquer outra verificação; a mensagem nomeia o armazenamento e não expõe detalhe de infraestrutura (endereço, driver, mensagem do banco).
 - **FR-022**: O desfecho de uma execução DEVE ser decidido pela gravidade dos registros do evento final (005, ADR-018), nunca pelo tipo: só registros `notice` → sucesso (`finish_reason: "stop"`, 200 sem streaming); algum registro `error` → falha (`finish_reason: "error"` no stream; 502 sem streaming, com a resposta e os motivos no corpo). Toda resposta de falha de execução DEVE levar o cabeçalho `x-should-retry: false`, para que clientes que repetem 5xx automaticamente não reexecutem o loop nem tools de escrita.
 - **FR-023**: Nas duas superfícies, um pedido sem id de conversa e com o cabeçalho `x-axon-store: false` DEVE ser efêmero: executa e responde normalmente, mas não cria nem grava conversa e não devolve id de conversa. O cabeçalho com id de conversa, ou com valor diferente de `true`/`false`, DEVE ser recusado com 400 que o nomeia, antes de qualquer execução. Sem o cabeçalho (ou com `true`), vale o FR-013.
-- **FR-024**: A superfície de administração DEVE aceitar só o grupo de administração (003), em qualquer esquema que ela aceite; credencial inválida → 401 no envelope de erro; Principal autenticado fora do grupo → 404 em toda rota, igual a rota inexistente.
+- **FR-024**: A superfície de administração DEVE aceitar só o grupo de administração (003), em qualquer esquema que ela aceite; credencial inválida → 401 no envelope de erro; Principal autenticado fora do grupo → 404 em toda rota, igual a rota inexistente — salvo a chave com um escopo delegado nas rotas que o declaram: `users` nas de contas e grupos (FR-047) e `keys` nas de chaves e de uso (FR-058).
 - **FR-025**: A superfície de administração DEVE expor, sobre os seams dos módulos donos e sem regra própria: `me`; Assistants de sistema (lista e detalhe com YAML, sobreposições, efetivo, estado e seções permitidas; gravar e descartar sobreposição de `models` e de `mcp`; testar modelo pela verificação de saúde da 006); MCPs globais (o CRUD da superfície privada) com a lista de tools e a saúde de cada servidor; uso (período, fuso, agrupamento) e preços; ajustes do Langfuse e da captura de conteúdo, com teste de conexão; contas, grupos e ajustes de login (012). O formato fica no contrato `admin-api.md`.
 - **FR-026**: Toda escrita na superfície de administração sobre um recurso versionado (sobreposição, ajustes) DEVE exigir a versão lida; versão desatualizada → 409 com a versão atual. Recusa de validação → 422 que nomeia o campo; escrita em campo definido pela instalação → 409 que nomeia o campo e a origem.
 - **FR-027**: Nenhuma resposta da superfície de administração DEVE trazer valor de segredo (chaves do Langfuse, credenciais de MCP, hashes); a senha temporária de uma conta aparece só na resposta da operação que a definiu.
@@ -555,6 +580,9 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
   ([ADR-067](../../docs/adr/ADR-067-uso-por-usuario-e-por-resposta.md); research R74).
 - **FR-057**: `GET /admin/v1/usage` DEVE aceitar `by=subject` e o filtro `subject=` (`user:<id>`/`svc:<id>`; fora disso,
   422 com `param: "subject"`) e ecoar `subject` em `query` (ADR-067; research R74).
+- **FR-058**: As rotas de chaves de `/admin/v1` e `GET /admin/v1/usage` DEVEM declarar os escopos `{keys, admin}`; a
+  chave `keys` entra nelas sem o grupo de administração, e no relatório de uso a API DEVE passar ao `UsageQuery` o
+  `subject_prefix` da chave delegada (`delegated_prefix` da 003), nunca vindo da query string (ADR-068; research R75).
 
 
 ### Key Entities
@@ -575,7 +603,7 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
 - **SC-006**: Em teste de carga acima do limite, 0 execuções além do limite configurado rodam ao mesmo tempo, e 100% das recusas por sobrecarga acontecem antes de qualquer chamada de modelo.
 - **SC-007**: 100% das conversas apagadas pelo usuário deixam de ser recuperáveis pela API imediatamente, e nenhuma conversa permanece armazenada além do prazo de retenção mais um ciclo de expiração (teste com relógio fixo).
 - **SC-008**: 100% das ações da console (013) têm rota na superfície de administração, e cada rota funciona também com chave de API de admin, sem console.
-- **SC-009**: Em teste, nenhum Principal fora do grupo de administração distingue uma rota de administração de uma inexistente, e nenhuma resposta de administração traz valor de segredo.
+- **SC-009**: Em teste, nenhum Principal fora do grupo de administração distingue uma rota de administração de uma inexistente — salvo a chave com escopo delegado nas rotas que o declaram (FR-047, FR-058) —, e nenhuma resposta de administração traz valor de segredo.
 - **SC-010**: Depois da passada da US10, zero ocorrências de `x-ai-core-store`, `x-ai-core-progress` e `x_ai_core` no código, nos testes e nos documentos vivos do workspace e das specs do core (fora do histórico do ADR-037, item 6, do contrato da instalação e dos testes e textos da recusa do FR-030), e 100% dos pedidos com um cabeçalho antigo são recusados antes de executar.
 - **SC-011**: Em teste, a chave em claro aparece só na resposta da emissão e na da rotação — nenhuma listagem, visão, erro ou registro a repete —, e o segredo anterior a uma rotação recebe 401 já na requisição seguinte; toda rota nova responde 404 a quem não administra.
 - **SC-012**: 100% das rotas de `/private/v1` e `/admin/v1` têm escopo declarado no mapa (a suíte enumera as rotas
@@ -584,6 +612,9 @@ imagem; A não lista nada, a conversa de B continua, e repetir devolve zero.
   administração ou uma conta dele respondem 403 e nada muda; 100% das demais rotas de `/admin/v1` e das rotas da privada
   (fora `/health`) respondem 404. Com uma chave `inference`, 100% das rotas de `/admin/v1` respondem 404.
 - **SC-014**: Depois do apagamento das conversas de um subject, 0 linhas do schema `http` citam o subject.
+- **SC-015**: Com uma chave cujo único escopo é `keys`, 100% das rotas de `/admin/v1` fora das de chaves e de uso, e as
+  da privada fora de `/health`, respondem 404; o relatório de uso nunca traz subject fora do namespace dela; e ela nunca
+  lista, revoga nem rotaciona uma chave acima do teto da emissão delegada, mesmo no namespace dela.
 
 ## Assumptions
 

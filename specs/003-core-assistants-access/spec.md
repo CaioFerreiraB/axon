@@ -60,6 +60,13 @@
 - Q: Assistant `chat` pode declarar `controller`? → A: Pode — o `controller` passa a ser papel opcional também no `chat` (ADR-019; 005), e é ele quem decide se uma imagem antiga vai à geração. A validação continua exigindo só os papéis obrigatórios do flow.
 - Q: E o Assistant de usuário? → A: O rascunho ganha `vision` (só papel de `models`); a 008 o lê do corpo.
 
+### Session 2026-12-01
+
+- Q: Para quais subjects o sistema com `keys` emite chaves? → A: `user:<s>/<id>`, um namespace próprio; não precisa
+  de conta na 012 (ADR-068).
+- Q: Que grupos a chave emitida leva? → A: um subconjunto dos grupos da chave que a emite, nunca o de administração.
+- Q: Quem concede `keys`? → A: a administração (console) e a linha de comando, como o `users`.
+
 ### Session 2026-11-04
 
 - Q: Quantos escopos a chave tem, e o grupo de administração continua valendo tudo? → A: Três, `inference`, `users` e `admin` ([ADR-057](../../docs/adr/ADR-057-escopos-da-chave-de-api.md)). Com chave, administrar exige o grupo **e** o escopo `admin`; com OIDC, só o grupo. As chaves existentes migram sem perder acesso: `{inference}`, e as do grupo de administração `{inference, admin}`.
@@ -434,6 +441,41 @@ a sobreposição tem uma versão nova sem `user:ana`. Repetir: zero em tudo e o 
 
 ---
 
+### User Story 16 - Um sistema integrado emite as chaves das pessoas dele (Priority: P2)
+
+Um sistema com autenticação própria (o Gris) leva o Axon às pessoas dele, e cada pessoa conversa com a própria chave.
+A chave do sistema, `svc:<s>`, recebe o escopo `keys`: com ele, o sistema emite chaves só de inferência no namespace
+`user:<s>/<id>`, com grupos que a própria chave tem, e lista, revoga e rotaciona só essas. Ele não administra nada além
+disso ([ADR-068](../../docs/adr/ADR-068-chaves-delegadas-por-sistema.md)).
+
+**Why this priority**: Sem ela, o sistema ou recebe a administração inteira (`admin`) ou conversa com uma chave só para
+todo mundo, e o Axon deixa de separar conversas, limite e uso por pessoa.
+
+**Independent Test**: Emitir pela administração `svc:gris` com `keys` e o grupo `gris`. Com ela, emitir
+`user:gris/p1` com o grupo `gris`: sai com `inference`. Listar: só ela aparece. Revogar ou rotacionar uma chave de outro
+subject: `NotFound`. Emitir `user:ana`, ou `user:gris/p2` com `users` ou com o grupo `chefia`: recusado nomeando o campo.
+
+**Acceptance Scenarios**:
+
+1. **Given** a administração ou a linha de comando, **When** emite `keys` para `svc:<s>`, **Then** a chave sai;
+   **When** emite `keys` para `user:<id>`, **Then** é recusado nomeando `scopes`.
+2. **Given** a chave delegada `svc:<s>`, **When** emite `user:<s>/<id>` sem escopos ou com `inference`, com grupos que
+   ela tem, **Then** a chave sai com `inference` e esses grupos.
+3. **Given** a chave delegada, **When** emite fora de `user:<s>/` ou com `<id>` fora do formato, **Then** é recusado
+   nomeando `subject`; com escopo além de `inference`, `scopes`; com grupo que ela não tem ou o de administração,
+   `groups`.
+4. **Given** a chave delegada, **When** lista as chaves, **Then** vê só as do namespace dela que cabem no teto da
+   emissão delegada; **When** revoga ou rotaciona uma de fora, ou uma do namespace acima do teto (emitida pelo operador
+   com outro escopo, outro grupo ou o de administração), **Then** recebe `NotFound`, como para uma inexistente.
+5. **Given** `keys` numa chave `user:`, ou uma chave sem `keys` e sem administrar, **When** chega à gestão de chaves,
+   **Then** recebe `NotFound`.
+6. **Given** um token OIDC cujo subject contém `/`, **When** é verificado, **Then** não autentica: só a chave delegada
+   chega ao namespace.
+7. **Given** uma instalação com chaves, **When** a migração `007` roda, **Then** nenhuma chave muda e a restrição dos
+   escopos passa a aceitar `keys`.
+
+---
+
 ### Edge Cases
 
 - Assistant de usuário com o mesmo nome de um Assistant de sistema: impossível por construção — nomes de usuário levam o prefixo `~`, que nome de sistema não pode usar (erro de configuração no boot). Dois usuários podem ter `~meu-rag`; cada um resolve e lista só o próprio.
@@ -522,6 +564,18 @@ a sobreposição tem uma versão nova sem `user:ana`. Repetir: zero em tudo e o 
   ([ADR-059](../../docs/adr/ADR-059-o-que-fica-do-apagamento-e-pseudonimizado.md)). O relatório DEVE contar essas trocas;
   repetido, devolve zero.
 - **FR-047**: O Subject Erasure NÃO DEVE ser exposto por superfície HTTP nem pela linha de comando da 003: quem o chama é o apagamento de contas da 012, ligado pela composition root (011), que é quem decide a autorização.
+- **FR-049**: O conjunto de escopos DEVE incluir `keys`, concedido só a chave `svc:<s>` (pela administração ou pela linha
+  de comando); em outro subject, a emissão DEVE ser recusada nomeando `scopes`
+  ([ADR-068](../../docs/adr/ADR-068-chaves-delegadas-por-sistema.md)).
+- **FR-050**: A chave delegada (com `keys`, sem administrar) DEVE emitir só `user:<s>/<id>`, com `<id>` em
+  `[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}`, escopos `{inference}` e grupos contidos nos dela, sem o de administração; senão,
+  recusa nomeando `subject`, `scopes` ou `groups`.
+- **FR-051**: A chave delegada DEVE listar, revogar e rotacionar só as chaves cujo subject começa com `user:<s>/` e que
+  cabem no teto do FR-050 (`{inference}`, grupos contidos nos dela, sem o de administração); a de fora DEVE responder
+  `NotFound`, como a inexistente.
+- **FR-052**: O subject OIDC que contém `/` NÃO DEVE autenticar.
+- **FR-053**: O `api.py` DEVE expor `delegated_prefix(principal)`, o namespace da chave delegada (`user:<s>/`) ou `None`,
+  para a 008 restringir o relatório de uso.
 
 
 ### Key Entities
@@ -552,6 +606,9 @@ a sobreposição tem uma versão nova sem `user:ana`. Repetir: zero em tudo e o 
 - **SC-010**: Uma sobreposição de `auth` vale na requisição seguinte, sem restart; suíte adversarial confirma que nenhuma sobreposição põe `*` num Assistant privado, deixa esquemas ou `allow` vazios, sobrepõe `auth` não liberado ou altera `visibility`.
 - **SC-011**: Em suíte adversarial, nenhuma chave sem o escopo `admin` é admin, nenhuma chave sem `inference` resolve ou lista um Assistant, e nenhuma emissão pela administração sai com `admin`; e, depois da migração, 100% das chaves existentes autenticam com o mesmo acesso de antes.
 - **SC-012**: Depois do apagamento de um subject, zero Assistants de usuário, chaves e entradas de sobreposição dele restam no armazenamento do módulo, em memória e no Postgres, e nenhuma linha do schema `assistants` cita o subject (ADR-059); a segunda execução devolve zero em todas as contagens.
+- **SC-013**: Em suíte adversarial, nenhuma chave delegada emite fora do namespace, com escopo além de `inference` ou
+  com grupo que não tem, nem lista, revoga ou rotaciona chave de outro subject; e nenhum token OIDC chega a um subject
+  com `/`.
 
 ## Assumptions
 

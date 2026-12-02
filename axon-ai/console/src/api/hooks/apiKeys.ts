@@ -26,7 +26,7 @@ function useKeyWrite<Vars, Result>(write: (vars: Vars) => Promise<Result>, { kee
 export function useCreateKey() {
   const api = useApi();
   return useKeyWrite(
-    (draft: { subject: string; label?: string; scopes: Scope[] }): Promise<IssuedKey> =>
+    (draft: { subject: string; label?: string; scopes: Scope[]; groups?: string[] }): Promise<IssuedKey> =>
       api.send("POST", "/keys", draft, issuedKeySchema),
     { keepResult: false },
   );

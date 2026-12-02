@@ -407,14 +407,14 @@ export type DeletionReport = z.infer<typeof deletionReportSchema>;
 
 // --- chaves e saúde -------------------------------------------------------------------------------------------------
 
-export const SCOPES = ["inference", "users", "admin"] as const;
+export const SCOPES = ["inference", "users", "admin", "keys"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export const apiKeySchema = z.object({
   key_id: z.string(),
   subject: z.string(),
   groups: z.array(z.string()),
-  /** Os escopos da chave (ADR-057; 013 R31). `admin` só a linha de comando concede. */
+  /** Os escopos da chave (ADR-057, ADR-068; 013 R31). `admin` só a linha de comando concede; `keys`, só a sistemas. */
   scopes: z.array(z.enum(SCOPES)),
   label: z.string().nullable(),
   created_at: instant,

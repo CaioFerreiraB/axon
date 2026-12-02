@@ -153,6 +153,12 @@ TEST_USERS_API_KEY: Final = "axn_7e57c0de00000002_provisionamento-de-teste"
 `users` — gerencia contas e grupos em `/admin/v1` e não alcança mais nada."""
 TEST_USERS_SUBJECT: Final = "svc:provisionamento-teste"
 TEST_USERS_SCOPES: Final[frozenset[Scope]] = frozenset({"users"})
+TEST_KEYS_API_KEY: Final = "axn_7e57c0de00000003_integracao-de-teste"
+"""Chave de integração (ADR-068): `svc:integra`, grupo `integra`, só o escopo `keys` — emite e gerencia chaves de
+inferência em `user:integra/<id>` (com grupos dela) e lê o uso desse namespace em `/admin/v1`; não alcança mais nada."""
+TEST_KEYS_SUBJECT: Final = "svc:integra"
+TEST_KEYS_GROUP: Final = "integra"
+TEST_KEYS_SCOPES: Final[frozenset[Scope]] = frozenset({"keys"})
 
 DEV_SUBJECT: Final = "user:dev"
 """Dono da chave de desenvolvimento do perfil `memory` (`AXON_DEV_API_KEY`)."""
@@ -431,6 +437,7 @@ def _test_profile() -> Profile:
             "api_keys": _seeded_keys(
                 (TEST_API_KEY, TEST_SUBJECT, (TEST_ADMIN_GROUP,), "teste"),
                 (TEST_USERS_API_KEY, TEST_USERS_SUBJECT, (), "provisionamento", TEST_USERS_SCOPES),
+                (TEST_KEYS_API_KEY, TEST_KEYS_SUBJECT, (TEST_KEYS_GROUP,), "integração", TEST_KEYS_SCOPES),
             ),
             "oidc": lambda s, _p: StaticOidcVerifier({TEST_OIDC_TOKEN: _test_claims(s)}),
             "user_assistants": lambda _s, _p: InMemoryUserAssistantStore(),

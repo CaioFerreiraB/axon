@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from scopes_kit import MountedRoute, mounted_routes, scopes_kit
 
-from axon_ai.http.domain.scopes import ACCOUNTS, ADMIN, ANY_KEY, INFERENCE
+from axon_ai.http.domain.scopes import ACCOUNTS, ADMIN, ANY_KEY, INFERENCE, KEYS
 
 pytestmark = pytest.mark.us13
 
@@ -26,6 +26,8 @@ def _expected(path: str) -> frozenset[str]:
     rest = path.removeprefix("/admin/v1")
     if rest == "/me" or rest.startswith(("/users", "/groups")):
         return ACCOUNTS
+    if rest == "/usage" or rest.startswith("/keys"):
+        return KEYS  # a chave delegada (ADR-068)
     return ADMIN
 
 

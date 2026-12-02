@@ -225,7 +225,13 @@ class UsageService:
     async def report(self, query: UsageQuery) -> UsageReport:
         start, end = window(query)
         aggregate_ = await self._store.daily(
-            start=start, end=end, tz=query.tz, by=query.by, origin=query.origin, subject=query.subject
+            start=start,
+            end=end,
+            tz=query.tz,
+            by=query.by,
+            origin=query.origin,
+            subject=query.subject,
+            subject_prefix=query.subject_prefix,
         )
         prices = tuple(await self._prices.all())
         before = previous(query)
@@ -237,6 +243,7 @@ class UsageService:
             by=query.by,
             origin=query.origin,
             subject=query.subject,
+            subject_prefix=query.subject_prefix,
         )
         previous_cost, _ = period_cost(previous_aggregate, prices)
         return build_report(query, aggregate_, prices, previous_cost=previous_cost)

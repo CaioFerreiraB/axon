@@ -298,12 +298,14 @@ paths:
       description: |
         Chamadas, requisições, tokens e custo por modelo, por Assistant ou por quem pediu (`subject`), no total e por
         dia; `subject=` restringe o relatório a uma pessoa ou sistema. O custo é o que o provider informou mais, pela
-        tabela de preços, os tokens das chamadas sem custo informado. Valores monetários em texto decimal.
+        tabela de preços, os tokens das chamadas sem custo informado. Valores monetários em texto decimal. A chave
+        delegada (`svc:<s>` com `keys`) lê só o uso de `user:<s>/…`.
       x-en-description: |
         Calls, requests, tokens and cost per model, per Assistant or per requester (`subject`), in total and per day;
         `subject=` narrows the report to one person or system. Cost is what the provider reported plus, from the price
-        table, the tokens of calls without a reported cost. Money values as decimal text.
-      x-axon-scopes: [admin]
+        table, the tokens of calls without a reported cost. Money values as decimal text. The delegated key
+        (`svc:<s>` with `keys`) reads only the usage of `user:<s>/…`.
+      x-axon-scopes: [admin, keys]
       parameters:
         - $ref: "#/components/parameters/From"
         - $ref: "#/components/parameters/To"
@@ -870,7 +872,9 @@ paths:
       tags: [admin-access]
       summary: "Listar as chaves de API"
       x-en-summary: "List API keys"
-      x-axon-scopes: [admin]
+      description: "A chave delegada (`svc:<s>` com `keys`) vê só as de `user:<s>/…`."
+      x-en-description: "The delegated key (`svc:<s>` with `keys`) sees only those of `user:<s>/…`."
+      x-axon-scopes: [admin, keys]
       responses:
         "200":
           description: "As chaves, sem o segredo nem o hash."
@@ -885,9 +889,15 @@ paths:
       tags: [admin-access]
       summary: "Emitir uma chave de API"
       x-en-summary: "Issue an API key"
-      description: "A chave em claro aparece só nesta resposta. Escopos `inference` e `users`; `admin` só pela CLI."
-      x-en-description: "The plain key appears only in this response. Scopes `inference` and `users`; `admin` only through the CLI."
-      x-axon-scopes: [admin]
+      description: |
+        A chave em claro aparece só nesta resposta. Escopos `inference`, `users` e `keys` (só em `svc:`); `admin` só
+        pela CLI. A chave delegada (`svc:<s>` com `keys`) emite só `user:<s>/<id>`, com `inference` e grupos que ela
+        tem.
+      x-en-description: |
+        The plain key appears only in this response. Scopes `inference`, `users` and `keys` (only on `svc:`); `admin`
+        only through the CLI. The delegated key (`svc:<s>` with `keys`) issues only `user:<s>/<id>`, with `inference`
+        and groups it has.
+      x-axon-scopes: [admin, keys]
       requestBody:
         required: true
         content:
@@ -911,7 +921,7 @@ paths:
       tags: [admin-access]
       summary: "Revogar uma chave de API"
       x-en-summary: "Revoke an API key"
-      x-axon-scopes: [admin]
+      x-axon-scopes: [admin, keys]
       responses:
         "200":
           description: "A chave, com `revoked_at`."
@@ -931,7 +941,7 @@ paths:
       x-en-summary: "Rotate a key's secret"
       description: "Mesmo `key_id`, segredo novo; o anterior deixa de valer na hora."
       x-en-description: "Same `key_id`, new secret; the previous one stops working immediately."
-      x-axon-scopes: [admin]
+      x-axon-scopes: [admin, keys]
       responses:
         "200":
           description: "A chave, com o segredo novo em `key`."
