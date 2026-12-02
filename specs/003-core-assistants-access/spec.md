@@ -464,8 +464,9 @@ subject: `NotFound`. Emitir `user:ana`, ou `user:gris/p2` com `users` ou com o g
 3. **Given** a chave delegada, **When** emite fora de `user:<s>/` ou com `<id>` fora do formato, **Then** é recusado
    nomeando `subject`; com escopo além de `inference`, `scopes`; com grupo que ela não tem ou o de administração,
    `groups`.
-4. **Given** a chave delegada, **When** lista as chaves, **Then** vê só as do namespace dela; **When** revoga ou
-   rotaciona uma de fora, **Then** recebe `NotFound`, como para uma inexistente.
+4. **Given** a chave delegada, **When** lista as chaves, **Then** vê só as do namespace dela que cabem no teto da
+   emissão delegada; **When** revoga ou rotaciona uma de fora, ou uma do namespace acima do teto (emitida pelo operador
+   com outro escopo, outro grupo ou o de administração), **Then** recebe `NotFound`, como para uma inexistente.
 5. **Given** `keys` numa chave `user:`, ou uma chave sem `keys` e sem administrar, **When** chega à gestão de chaves,
    **Then** recebe `NotFound`.
 6. **Given** um token OIDC cujo subject contém `/`, **When** é verificado, **Then** não autentica: só a chave delegada
@@ -569,8 +570,9 @@ subject: `NotFound`. Emitir `user:ana`, ou `user:gris/p2` com `users` ou com o g
 - **FR-050**: A chave delegada (com `keys`, sem administrar) DEVE emitir só `user:<s>/<id>`, com `<id>` em
   `[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}`, escopos `{inference}` e grupos contidos nos dela, sem o de administração; senão,
   recusa nomeando `subject`, `scopes` ou `groups`.
-- **FR-051**: A chave delegada DEVE listar, revogar e rotacionar só as chaves cujo subject começa com `user:<s>/`; a de
-  fora DEVE responder `NotFound`, como a inexistente.
+- **FR-051**: A chave delegada DEVE listar, revogar e rotacionar só as chaves cujo subject começa com `user:<s>/` e que
+  cabem no teto do FR-050 (`{inference}`, grupos contidos nos dela, sem o de administração); a de fora DEVE responder
+  `NotFound`, como a inexistente.
 - **FR-052**: O subject OIDC que contém `/` NÃO DEVE autenticar.
 - **FR-053**: O `api.py` DEVE expor `delegated_prefix(principal)`, o namespace da chave delegada (`user:<s>/`) ou `None`,
   para a 008 restringir o relatório de uso.

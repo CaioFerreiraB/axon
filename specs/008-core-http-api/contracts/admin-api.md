@@ -234,8 +234,8 @@ apagamento incompleto, até que um `DELETE` o conclua).
 | Rota | Comportamento |
 |---|---|
 | `POST /keys` | `subject` obrigatoriamente `user:<s>/<id>` (`<id>` em `[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}`), senão `422` `param: "subject"`; `scopes` ausente ou `["inference"]`, senão `422` `param: "scopes"`; `groups` contidos nos da chave delegada e sem o de administração, senão `422` `param: "groups"`. `201` com a chave em claro, como a emissão do admin |
-| `GET /keys` | só as chaves de `user:<s>/…` |
-| `DELETE /keys/{key_id}`, `POST /keys/{key_id}/rotate` | só as de `user:<s>/…`; a de fora → `404`, como a inexistente |
+| `GET /keys` | só as chaves de `user:<s>/…` que cabem no teto da emissão delegada |
+| `DELETE /keys/{key_id}`, `POST /keys/{key_id}/rotate` | só essas; a de fora, ou a do namespace acima do teto → `404`, como a inexistente |
 | `GET /usage` | o relatório só com os subjects de `user:<s>/…` (a API passa o prefixo; não há parâmetro para isso); `subject=` de fora → relatório vazio |
 
 **Campos novos**: `POST /keys` pela administração aceita `"scopes": ["keys"]` só com `subject` `svc:<nome>` (em `user:`,

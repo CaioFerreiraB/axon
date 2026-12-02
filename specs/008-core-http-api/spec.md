@@ -511,7 +511,7 @@ preços, Assistants, contas e na chave de outro subject.
 - **FR-021**: Falha do armazenamento de credenciais durante a autenticação DEVE responder 503 no formato de erro da OpenAI, com código `storage_unavailable`, antes de qualquer outra verificação; a mensagem nomeia o armazenamento e não expõe detalhe de infraestrutura (endereço, driver, mensagem do banco).
 - **FR-022**: O desfecho de uma execução DEVE ser decidido pela gravidade dos registros do evento final (005, ADR-018), nunca pelo tipo: só registros `notice` → sucesso (`finish_reason: "stop"`, 200 sem streaming); algum registro `error` → falha (`finish_reason: "error"` no stream; 502 sem streaming, com a resposta e os motivos no corpo). Toda resposta de falha de execução DEVE levar o cabeçalho `x-should-retry: false`, para que clientes que repetem 5xx automaticamente não reexecutem o loop nem tools de escrita.
 - **FR-023**: Nas duas superfícies, um pedido sem id de conversa e com o cabeçalho `x-axon-store: false` DEVE ser efêmero: executa e responde normalmente, mas não cria nem grava conversa e não devolve id de conversa. O cabeçalho com id de conversa, ou com valor diferente de `true`/`false`, DEVE ser recusado com 400 que o nomeia, antes de qualquer execução. Sem o cabeçalho (ou com `true`), vale o FR-013.
-- **FR-024**: A superfície de administração DEVE aceitar só o grupo de administração (003), em qualquer esquema que ela aceite; credencial inválida → 401 no envelope de erro; Principal autenticado fora do grupo → 404 em toda rota, igual a rota inexistente.
+- **FR-024**: A superfície de administração DEVE aceitar só o grupo de administração (003), em qualquer esquema que ela aceite; credencial inválida → 401 no envelope de erro; Principal autenticado fora do grupo → 404 em toda rota, igual a rota inexistente — salvo a chave com um escopo delegado nas rotas que o declaram: `users` nas de contas e grupos (FR-047) e `keys` nas de chaves e de uso (FR-058).
 - **FR-025**: A superfície de administração DEVE expor, sobre os seams dos módulos donos e sem regra própria: `me`; Assistants de sistema (lista e detalhe com YAML, sobreposições, efetivo, estado e seções permitidas; gravar e descartar sobreposição de `models` e de `mcp`; testar modelo pela verificação de saúde da 006); MCPs globais (o CRUD da superfície privada) com a lista de tools e a saúde de cada servidor; uso (período, fuso, agrupamento) e preços; ajustes do Langfuse e da captura de conteúdo, com teste de conexão; contas, grupos e ajustes de login (012). O formato fica no contrato `admin-api.md`.
 - **FR-026**: Toda escrita na superfície de administração sobre um recurso versionado (sobreposição, ajustes) DEVE exigir a versão lida; versão desatualizada → 409 com a versão atual. Recusa de validação → 422 que nomeia o campo; escrita em campo definido pela instalação → 409 que nomeia o campo e a origem.
 - **FR-027**: Nenhuma resposta da superfície de administração DEVE trazer valor de segredo (chaves do Langfuse, credenciais de MCP, hashes); a senha temporária de uma conta aparece só na resposta da operação que a definiu.
@@ -603,7 +603,7 @@ preços, Assistants, contas e na chave de outro subject.
 - **SC-006**: Em teste de carga acima do limite, 0 execuções além do limite configurado rodam ao mesmo tempo, e 100% das recusas por sobrecarga acontecem antes de qualquer chamada de modelo.
 - **SC-007**: 100% das conversas apagadas pelo usuário deixam de ser recuperáveis pela API imediatamente, e nenhuma conversa permanece armazenada além do prazo de retenção mais um ciclo de expiração (teste com relógio fixo).
 - **SC-008**: 100% das ações da console (013) têm rota na superfície de administração, e cada rota funciona também com chave de API de admin, sem console.
-- **SC-009**: Em teste, nenhum Principal fora do grupo de administração distingue uma rota de administração de uma inexistente, e nenhuma resposta de administração traz valor de segredo.
+- **SC-009**: Em teste, nenhum Principal fora do grupo de administração distingue uma rota de administração de uma inexistente — salvo a chave com escopo delegado nas rotas que o declaram (FR-047, FR-058) —, e nenhuma resposta de administração traz valor de segredo.
 - **SC-010**: Depois da passada da US10, zero ocorrências de `x-ai-core-store`, `x-ai-core-progress` e `x_ai_core` no código, nos testes e nos documentos vivos do workspace e das specs do core (fora do histórico do ADR-037, item 6, do contrato da instalação e dos testes e textos da recusa do FR-030), e 100% dos pedidos com um cabeçalho antigo são recusados antes de executar.
 - **SC-011**: Em teste, a chave em claro aparece só na resposta da emissão e na da rotação — nenhuma listagem, visão, erro ou registro a repete —, e o segredo anterior a uma rotação recebe 401 já na requisição seguinte; toda rota nova responde 404 a quem não administra.
 - **SC-012**: 100% das rotas de `/private/v1` e `/admin/v1` têm escopo declarado no mapa (a suíte enumera as rotas
@@ -612,8 +612,9 @@ preços, Assistants, contas e na chave de outro subject.
   administração ou uma conta dele respondem 403 e nada muda; 100% das demais rotas de `/admin/v1` e das rotas da privada
   (fora `/health`) respondem 404. Com uma chave `inference`, 100% das rotas de `/admin/v1` respondem 404.
 - **SC-014**: Depois do apagamento das conversas de um subject, 0 linhas do schema `http` citam o subject.
-- **SC-015**: Com a chave `keys`, 100% das rotas de `/admin/v1` fora das de chaves e de uso, e as da privada fora de
-  `/health`, respondem 404, e o relatório de uso nunca traz subject fora do namespace dela.
+- **SC-015**: Com uma chave cujo único escopo é `keys`, 100% das rotas de `/admin/v1` fora das de chaves e de uso, e as
+  da privada fora de `/health`, respondem 404; o relatório de uso nunca traz subject fora do namespace dela; e ela nunca
+  lista, revoga nem rotaciona uma chave acima do teto da emissão delegada, mesmo no namespace dela.
 
 ## Assumptions
 

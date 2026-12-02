@@ -75,15 +75,33 @@ def test_emissao_recusada(subject: str, groups: tuple[str, ...], scopes: list[st
     assert error.value.field == field
 
 
-def test_posse_pelo_prefixo() -> None:
-    def info(subject: str) -> ApiKeyInfo:
-        return ApiKeyInfo(key_id="0" * 16, subject=subject, created_at=T0)
+def test_posse_pelo_prefixo_e_pelo_teto() -> None:
+    def info(subject: str, *, groups: tuple[str, ...] = (), scopes: tuple[str, ...] = ("inference",)) -> ApiKeyInfo:
+        return ApiKeyInfo(
+            key_id="0" * 16,
+            subject=subject,
+            groups=frozenset(groups),
+            created_at=T0,
+            scopes=frozenset(scopes),  # type: ignore[arg-type]
+        )
 
-    assert owns(GRIS, info("user:gris/p1"))
-    assert not owns(GRIS, info("user:gris"))
-    assert not owns(GRIS, info("user:grisalho/p1"))
-    assert not owns(OUTRO, info("user:gris/p1"))
-    assert not owns(ADMIN, info("user:gris/p1"))
+    def owned(actor: Principal, key: ApiKeyInfo) -> bool:
+        return owns(actor, key, admin_group=ADMIN_GROUP)
+
+    assert owned(GRIS, info("user:gris/p1"))
+    assert owned(GRIS, info("user:gris/p1", groups=("gris",)))
+    assert not owned(GRIS, info("user:gris"))
+    assert not owned(GRIS, info("user:grisalho/p1"))
+    assert not owned(OUTRO, info("user:gris/p1"))
+    assert not owned(ADMIN, info("user:gris/p1"))
+    # Acima do teto da emissão delegada, mesmo no namespace (revisão do PR #29).
+    assert not owned(GRIS, info("user:gris/p1", scopes=("inference", "users")))
+    assert not owned(GRIS, info("user:gris/p1", scopes=("keys",)))
+    assert not owned(GRIS, info("user:gris/p1", groups=("chefia",)))
+    gris_admin = Principal(
+        subject="svc:gris", scheme="api_key", groups=frozenset({"gris", ADMIN_GROUP}), scopes=frozenset({"keys"})
+    )
+    assert not owns(gris_admin, info("user:gris/p1", groups=(ADMIN_GROUP,)), admin_group=ADMIN_GROUP)
 
 
 def test_oidc_com_barra_no_subject_e_recusado() -> None:
@@ -121,6 +139,24 @@ async def test_a_delegada_emite_lista_rotaciona_e_revoga_so_o_namespace() -> Non
             await service.revoke(actor=GRIS, key_id=key_id)
         with pytest.raises(NotFound):
             await service.rotate(actor=GRIS, key_id=key_id)
+
+
+async def test_a_delegada_nao_alcanca_chave_mais_poderosa_no_namespace() -> None:
+    """O operador emite no namespace uma chave acima do teto: a delegada não a lista, não a revoga e não recebe o
+    segredo dela numa rotação."""
+    service = access_service(admin_group=ADMIN_GROUP)
+    for kwargs in (
+        {"scopes": ["inference", "users"]},
+        {"groups": [ADMIN_GROUP], "scopes": ["inference", "admin"]},
+        {"groups": ["chefia"]},
+    ):
+        forte = await service.issue_as_operator(subject="user:gris/p9", **kwargs)
+        assert await service.keys(actor=GRIS) == []
+        with pytest.raises(NotFound):
+            await service.rotate(actor=GRIS, key_id=forte.info.key_id)
+        with pytest.raises(NotFound):
+            await service.revoke(actor=GRIS, key_id=forte.info.key_id)
+        assert (await service.keys(actor=ADMIN))[-1].active
 
 
 async def test_a_delegada_nao_emite_fora_das_regras() -> None:

@@ -835,8 +835,8 @@ com `flush` serializado). A console tem "Por usuário" em Uso e custo. O core 0.
 Chaves delegadas (ADR-068, também pedido pela integração com o Gris, que tem login próprio): o quarto escopo `keys`, só
 em chave `svc:<s>` (concedido pela console ou pela CLI), emite pela `/admin/v1/keys` chaves só de `inference` no
 namespace `user:<s>/<id>` (`<id>` opaco, `[A-Za-z0-9][A-Za-z0-9._@+-]{0,127}`), com grupos contidos nos da própria chave
-e nunca o de administração; lista, revoga e rotaciona só as desse namespace (a de fora é 404, como a inexistente; a
-posse vem do prefixo, sem coluna nova); e lê `GET /admin/v1/usage` só desse namespace. Na 003, a política pura é
+e nunca o de administração; lista, revoga e rotaciona só as desse namespace que cabem nesse teto (a de fora é 404, como a
+inexistente; a posse vem do prefixo e do teto, sem coluna nova, e a rotação nunca entrega segredo acima do teto); e lê `GET /admin/v1/usage` só desse namespace. Na 003, a política pura é
 `assistants/domain/delegation.py`, `delegated_prefix(principal)` está no `api.py`, o subject OIDC com `/` não autentica e
 a migração `007` troca a restrição dos escopos; na 008, `KEYS = {keys, admin}` e `DELEGATED = {users, keys}` em
 `http/domain/scopes.py`, e o handler de uso passa `subject_prefix` (nunca da query string); na 009,

@@ -733,7 +733,7 @@ class AccessService:
 
     async def keys(self, *, actor: Principal) -> Sequence[ApiKeyInfo]:
         if self._delegated(actor):
-            return [info for info in await self.keys_as_operator() if owns(actor, info)]
+            return [info for info in await self.keys_as_operator() if owns(actor, info, admin_group=self._admin_group)]
         self._require_admin(actor)
         return await self.keys_as_operator()
 
@@ -819,13 +819,13 @@ class AccessService:
         return not self.is_admin(actor) and delegated_prefix(actor) is not None
 
     async def _require_reach(self, actor: Principal, key_id: str) -> None:
-        """O administrador alcança toda chave; a delegada, só as do namespace dela — a de fora é `NotFound`, como a
-        inexistente (ADR-068)."""
+        """O administrador alcança toda chave; a delegada, só as do namespace dela e dentro do teto da emissão — a de
+        fora é `NotFound`, como a inexistente (ADR-068)."""
         if not self._delegated(actor):
             self._require_admin(actor)
             return
         record = await self._keys.get(key_id)
-        if record is None or not owns(actor, record.info):
+        if record is None or not owns(actor, record.info, admin_group=self._admin_group):
             raise NotFound(f"chave '{key_id}' não existe")
 
 

@@ -42,8 +42,10 @@ pessoa.
 3. **O que a chave emitida leva.** Só `{inference}` (outro escopo é 422 em `scopes`) e grupos contidos nos grupos da
    própria chave delegada, nunca o de administração (422 em `groups`). Os grupos da chave do sistema são, portanto, os
    que ele pode repassar; o Assistant que o sistema usa libera esse grupo na ACL.
-4. **Gestão restrita ao namespace.** A chave delegada lista, revoga e rotaciona só as chaves cujo subject começa com
-   `user:<s>/`. A de fora responde `NotFound`, como a inexistente. A posse vem do prefixo, sem coluna nova: trocar a
+4. **Gestão restrita ao namespace e ao teto.** A chave delegada lista, revoga e rotaciona só as chaves cujo subject
+   começa com `user:<s>/` **e** que cabem no teto do item 3 (só `inference`, grupos que ela tem, nunca o de
+   administração). A de fora responde `NotFound`, como a inexistente. Uma chave mais poderosa que o operador emita no
+   namespace fica fora do alcance dela: a rotação nunca lhe entrega um segredo acima do que ela poderia emitir. A posse vem do prefixo, sem coluna nova: trocar a
    chave do sistema por outra `svc:<s>` mantém a gestão.
 5. **Uso restrito ao namespace.** `GET /admin/v1/usage` aceita a chave delegada, e a 008 força
    `subject_prefix = "user:<s>/"` no `UsageQuery`. O filtro `subject=` continua valendo dentro do prefixo; fora dele, o

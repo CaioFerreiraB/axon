@@ -997,7 +997,9 @@ A conformidade de `pseudonymize` vai em `contract/test_override_store.py` (memó
 **Decision**: a política é pura em `domain/delegation.py` (`check_delegated_issue`, `owns`); o `AccessService` tem dois
 ramos em `issue`, `keys`, `revoke` e `rotate` — quem administra segue como antes, e a chave delegada (`keys` sem
 administrar, `delegated_prefix` não nulo) segue a política; o resto recebe `NotFound`. A posse vem do prefixo do subject,
-sem coluna nova. `key_scopes` recebe o `subject` para recusar `keys` fora de `svc:`. `principal_from_claims` recusa
+sem coluna nova, e o teto da emissão também vale na posse (`owns`): uma chave do namespace com outro escopo, outro grupo
+ou o de administração — que só o operador emite — fica fora do alcance da delegada, para que a rotação nunca lhe
+entregue um segredo acima do que ela poderia emitir (revisão do PR #29). `key_scopes` recebe o `subject` para recusar `keys` fora de `svc:`. `principal_from_claims` recusa
 subject com `/`. A migração `007_api_key_scope_keys.sql` troca a restrição `api_keys_scopes_check` (o nome que o
 Postgres deu à da `006`) pela mesma com `keys`.
 

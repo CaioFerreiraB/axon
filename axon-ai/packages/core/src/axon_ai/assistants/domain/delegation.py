@@ -45,7 +45,14 @@ def check_delegated_issue(
         )
 
 
-def owns(actor: Principal, info: ApiKeyInfo) -> bool:
-    """A chave está no namespace da chave delegada `actor`."""
+def owns(actor: Principal, info: ApiKeyInfo, *, admin_group: str | None) -> bool:
+    """A chave é da chave delegada `actor`: está no namespace dela **e** dentro do teto da emissão delegada — só
+    `inference`, grupos que `actor` tem, nunca o de administração. Uma chave mais poderosa que o operador emita no
+    namespace (pela CLI ou pela administração) fica fora do alcance dela: nem a lista, nem a revoga, nem recebe o
+    segredo dela numa rotação."""
     prefix = delegated_prefix(actor)
-    return prefix is not None and info.subject.startswith(prefix)
+    if prefix is None or not info.subject.startswith(prefix):
+        return False
+    if info.scopes != DEFAULT_SCOPES or not info.groups <= actor.groups:
+        return False
+    return admin_group is None or admin_group not in info.groups
