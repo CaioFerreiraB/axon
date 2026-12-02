@@ -19,13 +19,13 @@ const T = {
     auth: "Autenticação",
     authText: [
       "Todo pedido leva `Authorization: Bearer <credencial>`. A superfície decide qual credencial vale: o **token OIDC** do provedor de identidade da instalação (pessoas, pelo Open WebUI ou pela console) ou uma **chave de API** `axn_<id>_<segredo>` (sistemas).",
-      "Uma chave tem escopos: `inference` conversa, `users` gerencia contas e grupos, `admin` administra (junto com o grupo de administração). Sem o escopo, a rota responde 404, como se não existisse.",
+      "Uma chave tem escopos: `inference` conversa, `users` gerencia contas e grupos, `keys` emite e gerencia as chaves delegadas de um sistema (`user:<sistema>/<id>`) e lê o uso delas, `admin` administra (junto com o grupo de administração). Sem o escopo, a rota responde 404, como se não existisse.",
     ],
     surfaces: ["Superfície", "Prefixo", "Credencial", "Para quem"],
     rows: [
       ["Pública", "/v1", "token OIDC (audiência axon)", "pessoas: chat, conversas, Assistants e MCP próprios"],
       ["Privada", "/private/v1", "chave de API", "sistemas: chat, packs, chaves, MCP globais, saúde"],
-      ["Administração", "/admin/v1", "token da console (axon-admin) ou chave admin", "a console: Assistants, uso, acesso, observabilidade"],
+      ["Administração", "/admin/v1", "token da console (axon-admin) ou chave admin (users e keys, nas rotas deles)", "a console: Assistants, uso, acesso, observabilidade"],
     ],
     discovery: "O provedor de identidade publica a descoberta em `/.well-known/openid-configuration` (código com PKCE, renovação, `userinfo`, JWKS).",
     errors: "Erros",
@@ -60,13 +60,13 @@ const T = {
     auth: "Authentication",
     authText: [
       "Every request carries `Authorization: Bearer <credential>`. The surface decides which credential works: the **OIDC token** from the installation's identity provider (people, through Open WebUI or the console) or an **API key** `axn_<id>_<secret>` (systems).",
-      "A key has scopes: `inference` chats, `users` manages accounts and groups, `admin` administers (together with the administrators group). Without the scope, the route answers 404, as if it did not exist.",
+      "A key has scopes: `inference` chats, `users` manages accounts and groups, `keys` issues and manages a system's delegated keys (`user:<system>/<id>`) and reads their usage, `admin` administers (together with the administrators group). Without the scope, the route answers 404, as if it did not exist.",
     ],
     surfaces: ["Surface", "Prefix", "Credential", "For whom"],
     rows: [
       ["Public", "/v1", "OIDC token (audience axon)", "people: chat, conversations, their own Assistants and MCP"],
       ["Private", "/private/v1", "API key", "systems: chat, packs, keys, global MCP, health"],
-      ["Administration", "/admin/v1", "console token (axon-admin) or admin key", "the console: Assistants, usage, access, observability"],
+      ["Administration", "/admin/v1", "console token (axon-admin) or admin key (users and keys, on their routes)", "the console: Assistants, usage, access, observability"],
     ],
     discovery: "The identity provider publishes discovery at `/.well-known/openid-configuration` (code flow with PKCE, refresh, `userinfo`, JWKS).",
     errors: "Errors",
